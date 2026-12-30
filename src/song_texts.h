@@ -26,4 +26,7 @@ uint32_t SongPlaying(const uint8_t* base);
 // The texts of the song whose key is `song`; none when the game has no song of that key. On the game's main thread.
 std::optional<SongTexts> TextsOfSong(const uint8_t* base, uint32_t song);
 
+// The text in a struct's component (a string, a wide or localized one, a number); empty without one.
+std::string TextOfComponent(const uint8_t* base, uint32_t component);
+
 }  // namespace ghwor

@@ -24,4 +24,9 @@ void SetGlobals(uint8_t* base, guest_qb::Arena& arena);
 // Once a frame on the game's main thread (GHWoRMainFrameHook).
 void OnMainFrame();
 
+// For a screen of ours over the game's menus (src/ps5/guitar/guitar_screen.cpp), on the main thread: whether one may show
+// (no song, also not paused, and nothing loads), and, each frame that it shows, the main menu does not go to Party Play.
+bool OnMenu();
+void KeepMenu();
+
 }  // namespace ghwor::settings_menu

@@ -16,6 +16,8 @@ all mixed with the game's own. Any band, on any stage, playing any song.
 | Guitar Hero 5 | ✅ | ✅ | ✅ | ✅ | |
 | Band Hero | ✅ | ✅ | ✅ | ✅ | |
 
+On the PS5 the songs of Guitar Hero II, Guitar Hero III and Guitar Hero: Aerosmith come too (the phone page's Import tab).
+
 Songs come with their band, its moves and motion capture, and their camera shots. Guest artists (Ozzy, Kurt Cobain,
 Johnny Cash, Lemmy...) play their own songs. In Van Halen's "(Oh) Pretty Woman" your guitarist picks up Eddie's drill, as in Van
 Halen's own game (import its instruments to have it). Guitar Hero: Metallica's stage in the round is there for its six

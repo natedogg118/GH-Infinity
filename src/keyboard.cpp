@@ -40,12 +40,6 @@ bool InSong() {
 
 }  // namespace
 
-// [[midasm_hook]] 0x82180BA0 and 0x82173010: the entries of sub_82180BA0 (a guitar's or a bass's) and sub_82173010
-// (drums'), a player's update in a song.
-void GHWoRSongFrameHook() {
-  g_song_frame.store(Clock::now().time_since_epoch().count(), std::memory_order_relaxed);
-}
-
 namespace ghwor {
 
 void InitializeKeyboard(rex::hid::IInputSystem& input) {
@@ -56,5 +50,9 @@ void InitializeKeyboard(rex::hid::IInputSystem& input) {
 rex::hid::IInputSystem* InputSystem() { return g_input.load(std::memory_order_acquire); }
 
 bool PlayingSong() { return InSong() || SongRuns(); }
+
+// From the entries of sub_82180BA0 (a guitar's or a bass's) and sub_82173010 (drums'), a player's update in a song
+// (GHWoRSongFrameHook and GHWoRDrumsFrameHook, src/chart_guard.cpp).
+void MarkSongFrame() { g_song_frame.store(Clock::now().time_since_epoch().count(), std::memory_order_relaxed); }
 
 }  // namespace ghwor

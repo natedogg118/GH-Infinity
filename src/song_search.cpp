@@ -18,11 +18,13 @@
 #include "song_search.h"
 
 #include "guest_qb.h"
+#include "streamer.h"
 
 #include <rex/logging/log_category.h>
 #include <rex/ppc/context.h>
 
 #include <atomic>
+#include <cstring>
 #include <mutex>
 #include <string>
 #include <unordered_map>
@@ -158,18 +160,21 @@ bool Matches(const uint8_t* base, const Query& q, uint32_t ui) {
   return true;
 }
 
-// The query read once a filter pass (its text changes only between passes).
+// The query of the last song tested, read again when the text or the field is another. The text itself is compared: the
+// next search's text can take the address the last one's had (upstream's pull request 82).
 thread_local Query t_query;
-thread_local uint32_t t_query_text = 0;
+thread_local std::u16string t_query_text;
 thread_local uint32_t t_query_field = 0;
 
 const Query* CurrentQuery(const uint8_t* base) {
   const uint32_t text = GlobalNode(base, kTextKey), field = GlobalNode(base, kFieldKey);
-  const uint32_t text_value = text ? L32(base, text + 12) : 0, field_value = field ? L32(base, field + 12) : 0;
-  if (text_value != t_query_text || field_value != t_query_field) {
-    t_query_text = text_value;
-    t_query_field = field_value;
+  std::u16string typed;
+  if (!text || !TextAt(base, base[text + 2], L32(base, text + 12), typed)) return nullptr;
+  const uint32_t field_value = field ? L32(base, field + 12) : 0;
+  if (typed != t_query_text || field_value != t_query_field) {
     if (!ReadQuery(base, t_query)) t_query.words.clear();
+    t_query_text = std::move(typed);
+    t_query_field = field_value;
   }
   return t_query.words.empty() ? nullptr : &t_query;
 }
@@ -207,6 +212,59 @@ bool OnResolve(uint8_t* base, uint32_t component) {
   REXLOG_INFO("[song search] {} songs match", count);
   base[component + 2] = kTypeInteger;
   S32(base, component + 8, uint32_t(count));
+  return true;
+}
+
+bool SongsIfChanged(const uint8_t* base, bool again, std::vector<ghwor::phone::Song>& songs) {
+  static uint32_t last_source = 0, last_begin = 0, last_end = 0;
+  const uint32_t source = g_source.load(std::memory_order_acquire);
+  if (!source) return false;
+  const uint32_t begin = L32(base, source + 92), end = L32(base, source + 96);
+  if (!begin || end <= begin) return false;
+  if (!again && source == last_source && begin == last_begin && end == last_end) return false;
+  last_source = source;
+  last_begin = begin;
+  last_end = end;
+  const auto text = [&](uint32_t s, const char* key) { return ghwor::streamer::TextOf(base, Component(base, s, QbKey(key))); };
+  const auto number = [&](uint32_t s, const char* key) -> int32_t {
+    const uint32_t c = Component(base, s, QbKey(key));
+    if (!c) return 0;
+    const uint32_t v = L32(base, c + 8);
+    if (base[c + 2] == kTypeInteger) return int32_t(v);
+    if (base[c + 2] != kTypeFloat) return 0;
+    float f;
+    std::memcpy(&f, &v, 4);
+    return f > -1e9f && f < 1e9f ? int32_t(f + 0.5f) : 0;
+  };
+  const uint32_t sources = GlobalStruct(base, "gh_songlist");
+  std::unordered_map<uint32_t, std::string> names;  // a source's name, by its key
+  // The fields that the game sorts its list by ($g_songlist_sort_array).
+  for (uint32_t e = begin; e < end; e += 8) {  // as OnResolve
+    const uint32_t ui = L32(base, e);
+    if (!ui) continue;
+    const uint32_t s = Component(base, ui, kSongSource);
+    const uint32_t key = s ? L32(base, s + 8) : 0;
+    if (key == kGhTunes) continue;
+    ghwor::phone::Song song;
+    song.id = ChecksumOf(base, ui);
+    song.title = text(ui, "song_title");
+    if (!song.id || song.title.empty()) continue;
+    song.artist = text(ui, "song_artist");
+    song.album = text(ui, "song_album_title");
+    song.genre = text(ui, "song_genre_string");
+    const auto [name, first] = names.try_emplace(key);
+    if (first) {
+      name->second = text(ui, "song_source_txt");
+      const uint32_t c = name->second.empty() && sources && key ? Component(base, sources, key) : 0;
+      if (c && base[c + 2] == kTypeStruct) name->second = text(L32(base, c + 8), "frontend_desc");
+    }
+    song.source = name->second;
+    song.numbers = {number(ui, "song_year"), number(ui, "song_duration"), number(ui, "song_num_times_played"),
+                    number(ui, "song_stars"), number(ui, "song_guitar_difficulty_rating"),
+                    number(ui, "song_bass_difficulty_rating"), number(ui, "song_drums_difficulty_rating"),
+                    number(ui, "song_vocals_difficulty_rating")};
+    songs.push_back(std::move(song));
+  }
   return true;
 }
 

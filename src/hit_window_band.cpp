@@ -24,6 +24,7 @@
 
 #include "guest_call.h"
 #include "guest_qb.h"
+#include "highway_hits.h"
 #include "hit_engine.h"
 #include "settings.h"
 
@@ -224,7 +225,10 @@ void PlaceBand(PPCRegister& r1, uint32_t highway, bool reshaped) {
 
 // [[midasm_hook]] 0x8219F2E0 (hooks/hit_window_band.toml; sub_8219F240, a player's highway in a frame, its gems and beat
 // lines just placed): r31 = the highway object, +4 its player.
-void GHWoRHitWindowBandHook(PPCRegister& r1, PPCRegister& r31) { PlaceBand(r1, r31.u32, false); }
+void GHWoRHitWindowBandHook(PPCRegister& r1, PPCRegister& r31) {
+  PlaceBand(r1, r31.u32, false);
+  ghwor::highway_hits::Frame(r1, r31.u32);
+}
 
 namespace ghwor::hit_window_band {
 

@@ -5,6 +5,7 @@
 #include "settings.h"
 
 #include <native_x_renderer/native_x_renderer.h>
+#include <rex/platform.h>
 #include <rex/logging/log_category.h>
 #include <rex/platform/file.h>
 #include <rex/settings_registry.h>
@@ -29,6 +30,9 @@
 #endif
 
 #include "project.h"
+#ifdef __PROSPERO__
+#include "player_data.h"
+#endif
 #if GHWOR_WITH_PROFILES
 #include "gxnova_mode.h"    // the launcher's modes: standalone or started by RecompLauncher
 #include "profile_store.h"  // RecompLauncher's (recomp_launcher_add_profiles in CMakeLists.txt)
@@ -127,6 +131,10 @@ constexpr Default kDefaults[] = {
     // three frames). "immediate" and false = V-Sync off (tearing, or a G-Sync / FreeSync display following the game).
     {"native_x_renderer.present_mode", "vsync"},
     {"gpu.vblank_follows_display", "true"},
+#if REX_PLATFORM_PS5
+    // [parts] in the log: how long each part of a frame works (src/framerate.cpp).
+    {"gpu.xenos.time_frame_parts", "true"},
+#endif
     // V-Sync in a window that does not cover its display (NativeXRenderer D182; local_docs/74, 2.1b): MAILBOX there, the
     // compositor or a display plane showing one whole picture a refresh. Measured at 160 FPS in a 1280x720 window on a
     // display plane: every frame shown, the shown frames' 1 % low 158.3-158.7 FPS (FIFO 151.6-158.6) and 2.6-3.1 ms from
@@ -165,6 +173,22 @@ constexpr Default kDefaults[] = {
     // microseconds of their time (700 us of spinning each; without, up to half a millisecond late), as the display shows
     // each frame when it comes.
     {"gpu.vblank_timer_spin_us", "700"},
+#ifdef __PROSPERO__
+    // 120 is not steady yet (90 to 105 FPS in busy scenes with build 11). The output stays at 119.88 Hz where the
+    // display takes it, so each frame is shown for two refreshes, and a late one is only one refresh late.
+    {"ghwor.frame_rate", "60"},
+    // The picture (build 13): drawn at 2560x1440 instead of 1280x720, its edges smoothed (FXAA), then enlarged to 4K with
+    // contrast adaptive sharpening. Each can be changed in /app0/ps5-env.txt, without a new build:
+    // REX_GPU_RESOLUTION_SCALE_X=1 and REX_GPU_RESOLUTION_SCALE_Y=1, REX_GPU_XENOS_SWAP_POST_EFFECT=none,
+    // REX_GPU_XENOS_PRESENT_SHARPNESS=0, REX_GPU_ANISOTROPIC_OVERRIDE=-1.
+    {"gpu.resolution_scale_x", "2"},
+    {"gpu.resolution_scale_y", "2"},
+    {"gpu.xenos.swap_post_effect", "fxaa"},
+    {"gpu.xenos.present_sharpness", "60"},
+    // A pipeline seen for the first time is compiled in the background, its object shown a few frames later, instead of
+    // a held frame. The stored ones are compiled before the game draws. REX_GPU_VULKAN_ASYNC_NO_WAIT=false: as before.
+    {"gpu.vulkan.async_no_wait", "true"},
+#endif
     // (critical_section_spin_us = 20, the old SDK's: SDK 0.13 watches a held guest lock for a bounded spin before its
     // waiter sleeps by itself, the fork's change 75 upstream.)
     // Report a controller (and the keyboard's emulated one) as a guitar: the game gives a plain gamepad
@@ -173,7 +197,9 @@ constexpr Default kDefaults[] = {
     {"hid.gamepad_subtype", "6"},
     // A Guitar Hero guitar told as Windows tells it (7, with the flag of a touch slider): the game reads World Tour's
     // slider only then (docs/technical/touch-slider.md). A Rock Band guitar stays 6. 0 = every guitar 6, no slider.
+#ifndef __PROSPERO__  // the PS5 SDK has not taken the change (next-21): a guitar stays as it was
     {"hid.guitar_subtype", "-1"},
+#endif
     // A controller plays a song as in Guitar Hero III, which had a layout for one (the menus stay as they are: A, B, the
     // D-pad): the frets on LT (green), LB (red), RB (yellow), RT (blue) and A (orange), no strum (a change of the frets
     // held plays, while one is held: a fret pressed, or one released while another is held), Star Power on the D-pad or
@@ -186,7 +212,19 @@ constexpr Default kDefaults[] = {
     // the arrows (the D-pad) do nothing and the strum switch (mnk_tap_target) does not act. Star Power on Back's keys, the
     // whammy bar on the right stick's key. The menus keep the keys as they are. "guitar": an Xbox 360 guitar's, as before
     // (the arrows strum).
+#ifdef __PROSPERO__
+    // USB guitars as guitars (src/ps5/guitar). REX_HID_DRIVERS=sdl3 in ps5-env.txt turns them off.
+    {"hid.drivers", "sdl3,guitar"},
+    // On the PS5 the keyboard is a guitar with a strum bar (src/ps5/ps5_keyboard.cpp).
+    {"hid.mnk_mode", "true"},
+    // "strum": as an Xbox 360 guitar, and the whammy bar swings while its key is held.
+    {"hid.keyboard_guitar_layout", "strum"},
+    // The CRKD Les Paul's own keys on dial 9: the whammy bar is /, the CTRL button and the tilt are Page Down.
+    {"hid.keybind_song_whammy", "Slash"},
+    {"hid.keybind_song_star", "PageDown,Space,Backspace"},
+#else
     {"hid.keyboard_guitar_layout", "gh3"},
+#endif
     // Buttons and keys for songs apart from the menus' for every controller and the keyboard playing guitar or drums
     // (GXNova's Controls, Gustavo 2026-12-11): a song plays on them, the menus on the menus' own. "strum" in the two
     // layouts above (the launcher's Auto strum off) plays a guitar strummed from them as an Xbox 360 guitar, without
@@ -221,7 +259,9 @@ constexpr Default kDefaults[] = {
     // and always looks at the first one first: with a PC microphone two ended together every 40 ms, it took them the
     // wrong way round, and the singer's voice crackled in the speakers (docs/technical/microphone.md). false = the SDK
     // default, as up to 2.2.0.
+#ifndef __PROSPERO__  // no microphone there
     {"apu.usb_microphone_in_turn", "true"},
+#endif
     // Start pressed on a second controller: the game asks that controller to sign in, and only the first
     // has a profile. The sign-in UI closes as when the player cancels it, and the game shows its "not
     // signed in" message (sign in / continue without saving); the SDK default reported a sign-in change
@@ -243,9 +283,23 @@ constexpr Default kDefaults[] = {
     {"hid.keybind_left_shoulder", "L"},
     {"hid.keybind_dpad_up", "Up"},
     {"hid.keybind_dpad_down", "Down"},
+    // On the PS5, Space is the CRKD Les Paul's D-pad left and right. Its CTRL button, D-pad up and tilt are one key,
+    // Page Down, left out here: a tilt in a song's pause opened the highway's menu (build 16).
     {"hid.keybind_back", "Space,Backspace"},
+#ifdef __PROSPERO__
+    // Escape: the CRKD Les Paul's knob pressed in, on dial 9. B: its D-pad down.
+    {"hid.keybind_start", "Return,X,Escape,B"},
+#else
     {"hid.keybind_start", "Return,X"},
+#endif
+#ifdef __PROSPERO__
+    // The CRKD Les Paul's knob moves in the menus with the arrows (and pressed in is Escape, Start).
+    {"hid.keybind_dpad_left", "Left"},
+    {"hid.keybind_dpad_right", "Right"},
+    {"hid.keybind_rstick_right", ""},
+#else
     {"hid.keybind_rstick_right", "Right"},
+#endif
     {"hid.keybind_rstick_up", ""},
     {"hid.keybind_rstick_down", ""},
     {"hid.keybind_rstick_left", ""},
@@ -313,17 +367,18 @@ constexpr Default kDefaults[] = {
     // The videos at the start shortened (src/intro.cpp): the logos, played while the game loads, end as soon as the game has
     // loaded, and the intro movie after them is not played: the autosave notice and the main menu right after the loading.
     // false = as on the console.
+#ifdef __PROSPERO__
+    {"ghwor.skip_intro", "true"},
+    // The page for a phone (src/phone_page.cpp).
+    {"ghwor.phone_page", "true"},
+#else
     {"ghwor.skip_intro", "false"},
+#endif
     // The launcher's settings inside the game (src/settings_menu.cpp, docs/technical/settings-menu.md).
     {"ghwor.settings_menu", "true"},
     // The other players join at the bottom of the main menu (src/player_slots.cpp, docs/technical/player-slots.md).
     // false = as on the console, on the game's own screens.
     {"ghwor.player_slots", "true"},
-    // The online menus as on the PlayStation 3, as online play here is through Steam (src/online_text.cpp): "FIND ONLINE
-    // PLAYERS" and the band lobby's other texts that name Xbox LIVE in the game's PS3 words (in the game's language), and
-    // no Xbox LIVE Party item in Options (the console's party chat); with online play, no question about Facebook and
-    // Twitter (services that are gone) at a profile's first online start. false = as on the Xbox 360.
-    {"ghwor.online_text", "true"},
     // Guitar Hero World Tour's Star Power sound (src/star_power_reverb.cpp): while a player's Star Power is on, his
     // instrument goes through World Tour's echo timed to the song, reverb and high pass, with World Tour's settings for each
     // instrument and for one or more players, instead of the venue's reverb. The band, the crowd and the vocals do not
@@ -394,9 +449,6 @@ constexpr Default kDefaults[] = {
     // Chords in a tap phrase, and notes on a lower fret than a sustain still held, can be hit
     // (src/clonehero_notes.cpp); false = as on the console, where neither can be hit.
     {"ghwor.clonehero_notes", "true"},
-    // With others online, the player's own songs that all of them have too, matched by their notes
-    // (src/clonehero_online.cpp, docs/technical/own-songs-online.md); false = none of the player's own songs online.
-    {"ghwor.own_songs_online", "true"},
     // A song of the player's own with four drum lanes on the four-lane highway with any kit (src/drums.cpp).
     {"ghwor.song_drum_lanes", "true"},
     // Images that replace the game's textures (NativeXRenderer's D176, docs/technical/mods.md): a folder next to the executable, each
@@ -407,7 +459,9 @@ constexpr Default kDefaults[] = {
     // the folder, the picture (a file of it, "<random>" for a random one at each song, "<dark>" for a black highway, empty
     // for the game's own), where a random one comes from ("all" or "favorites"), the favorites (names separated by |), and how bright pictures are
     // darkened toward black for all ("off", "auto" or a percent) and for some (name:value separated by |).
+#ifndef __PROSPERO__
     {"ghwor.highway_folder", ""},
+#endif
     {"ghwor.highway_image", ""},
     {"ghwor.highway_random_from", "all"},
     {"ghwor.highway_favorites", ""},
@@ -416,6 +470,16 @@ constexpr Default kDefaults[] = {
     // The notes' colours (src/gem_colors.cpp; the launcher's Customize > Highway): a profile's file in the user data's
     // GemColors folder, one of the disc's own sets ("<pink>", ...), or empty for the game's.
     {"ghwor.gem_colors", ""},
+    // The highway's style (src/highway_style.cpp): "modern", or "classic", the game's own.
+    {"ghwor.lane_style", "classic"},
+    // A controller's buttons in a song (src/song_buttons.cpp): Guitar Hero III's.
+    {"ghwor.pad_green", "lt"},
+    {"ghwor.pad_red", "lb"},
+    {"ghwor.pad_yellow", "rb"},
+    {"ghwor.pad_blue", "rt"},
+    {"ghwor.pad_orange", "south"},
+    {"ghwor.pad_open", "east"},
+    {"ghwor.pad_star", "dpad"},
     // The mouse cursor hidden over the game after 2 seconds without moving it (SDK 0.13's cursor timeout; before it the
     // fork's cursor_auto_hide and cursor_auto_hide_ms). 0 = always shown.
     {"ui.cursor_timeout", "2"},
@@ -460,6 +524,9 @@ std::wstring Hex32(uint32_t value) {
 }  // namespace
 
 std::filesystem::path DefaultGameRoot() {
+#ifdef __PROSPERO__
+  return player_data::Folder() / "assets";
+#endif
   std::filesystem::path next_to_exe = rex::platform::GetExecutableFolder() / "assets";
   if (std::filesystem::exists(next_to_exe / GAME_XEX)) {
     return next_to_exe;
@@ -477,7 +544,11 @@ std::filesystem::path DefaultGameRoot() {
 }
 
 std::filesystem::path DataFolder() {
-#if GHWOR_WITH_PROFILES
+#ifdef __PROSPERO__
+  // In the title's folder everything is as without a folder of its own: next to the program.
+  const player_data::Choice& choice = player_data::Current();
+  return choice.folder == rex::platform::GetExecutableFolder() ? std::filesystem::path() : choice.folder;
+#elif GHWOR_WITH_PROFILES
   return gxnova::DataFolder();
 #else
   return {};
@@ -522,6 +593,9 @@ rex::Result<void> SetDefaults(rex::SettingsRegistry& registry) {
       const std::u8string text = path.generic_u8string();
       set(name, std::string_view(reinterpret_cast<const char*>(text.data()), text.size()));
     };
+#ifdef __PROSPERO__
+    set_path("app.root", data);  // whatever else the SDK keeps there
+#endif
     set_path("app.user_root", data / "userdata");
     set_path("app.log_root", data / "logs");
     set_path("app.config_file", data / GAME_CONFIG);
@@ -539,6 +613,11 @@ rex::Result<void> SetDefaults(rex::SettingsRegistry& registry) {
   for (const Default& entry : kDefaults) {
     set(entry.name, entry.value);
   }
+#ifdef __PROSPERO__
+  // The imported highways (ps5/import): BACK in a song's pause opens the menu that picks one.
+  const std::u8string highways = (player_data::Folder() / "userdata" / "Highways").generic_u8string();
+  set("ghwor.highway_folder", std::string_view(reinterpret_cast<const char*>(highways.data()), highways.size()));
+#endif
   return rex::Ok();
 }
 

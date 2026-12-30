@@ -65,33 +65,40 @@ struct Texts {
   const char* as_launcher;  // before the launcher's value in parentheses
   const char* note_colors;
   std::array<const char*, 12> color_sets;  // gem_color_profile.h's kPresets, in their order
+  const char* lane_style;
+  const char* classic;
 };
 
 // The game's languages (XLanguage), the presets' names as the launcher's (launcher/game.cpp).
 const Texts& TextsFor(uint32_t language) {
   static const Texts kEnglish = {"Player", "Guest", "Hit window", {"Default (WoR)", "Casual", "Precise", "Custom"},
-                                 "Highway picture", "Original", "Random", "Dark", "As in the launcher", "Note colors",
+                                 "Highway picture", "Original", "Random", "Dark", "As in the settings", "Note colors",
                                  {"Pink", "Pastel", "Dark", "Outline", "Black", "Stealth", "Solid gold", "Platinum",
-                                  "Diabolic", "Toxic waste", "Old glory", "Eggs and bacon"}};
+                                  "Diabolic", "Toxic waste", "Old glory", "Eggs and bacon"},
+                                 "Highway style", "Classic"};
   static const Texts kGerman = {"Spieler", "Gast", "Trefferfenster", {"Standard (WoR)", "Locker", "Präzise", "Eigene"},
-                                "Highway-Bild", "Original", "Zufällig", "Dunkel", "Wie im Launcher", "Notenfarben",
+                                "Highway-Bild", "Original", "Zufällig", "Dunkel", "Wie in den Einstellungen", "Notenfarben",
                                 {"Rosa", "Pastell", "Dunkel", "Umriss", "Schwarz", "Stealth", "Massivgold", "Platin",
-                                 "Diabolisch", "Giftmüll", "Old Glory", "Eier und Speck"}};
+                                 "Diabolisch", "Giftmüll", "Old Glory", "Eier und Speck"},
+                                "Highway-Stil", "Klassisch"};
   static const Texts kFrench = {"Joueur", "Invité", "Fenêtre de frappe",
                                 {"Par défaut (WoR)", "Décontracté", "Précis", "Personnalisé"},
-                                "Image du highway", "Originale", "Aléatoire", "Sombre", "Comme dans le launcher", "Couleurs des notes",
+                                "Image du highway", "Originale", "Aléatoire", "Sombre", "Comme dans les réglages", "Couleurs des notes",
                                 {"Rose", "Pastel", "Sombre", "Contour", "Noir", "Furtif", "Or massif", "Platine",
-                                 "Diabolique", "Déchets toxiques", "Old Glory", "Œufs au bacon"}};
+                                 "Diabolique", "Déchets toxiques", "Old Glory", "Œufs au bacon"},
+                                "Style du highway", "Classique"};
   static const Texts kSpanish = {"Jugador", "Invitado", "Ventana de golpeo",
                                  {"Predeterminado (WoR)", "Casual", "Preciso", "Personalizado"},
-                                 "Fondo del highway", "Original", "Aleatorio", "Oscuro", "Como en el launcher", "Colores de las notas",
+                                 "Fondo del highway", "Original", "Aleatorio", "Oscuro", "Como en los ajustes", "Colores de las notas",
                                  {"Rosa", "Pastel", "Oscuro", "Contorno", "Negro", "Sigilo", "Oro macizo", "Platino",
-                                  "Diabólico", "Desecho tóxico", "Old Glory", "Huevos con tocino"}};
+                                  "Diabólico", "Desecho tóxico", "Old Glory", "Huevos con tocino"},
+                                 "Estilo del highway", "Clásico"};
   static const Texts kItalian = {"Giocatore", "Ospite", "Finestra di colpo",
                                  {"Predefinito (WoR)", "Casual", "Preciso", "Personalizzato"},
-                                 "Sfondo dell'highway", "Originale", "Casuale", "Scuro", "Come nel launcher", "Colori delle note",
+                                 "Sfondo dell'highway", "Originale", "Casuale", "Scuro", "Come nelle impostazioni", "Colori delle note",
                                  {"Rosa", "Pastello", "Scuro", "Contorno", "Nero", "Furtivo", "Oro massiccio",
-                                  "Platino", "Diabolico", "Rifiuti tossici", "Old Glory", "Uova e pancetta"}};
+                                  "Platino", "Diabolico", "Rifiuti tossici", "Old Glory", "Uova e pancetta"},
+                                 "Stile dell'highway", "Classico"};
   switch (language) {
     case 3:
       return kGerman;
@@ -120,6 +127,7 @@ struct Choices {
   std::string hit_preset;
   std::string picture;
   std::string note_colors;
+  std::string lane_style;
   bool changed = false;  // since they were read or written
 };
 
@@ -135,7 +143,7 @@ std::filesystem::path FileIn(const std::filesystem::path& profile) {
   return profile / "41560883" / "player_choices.toml";
 }
 
-// --- The file: three keys, one a line, as the launcher's options are written.
+// --- The file: four keys, one a line, as the launcher's options are written.
 
 std::string Quoted(std::string_view value) {
   std::string out = "\"";
@@ -160,6 +168,7 @@ void Read(Choices& choices) {
   choices.hit_preset.clear();
   choices.picture.clear();
   choices.note_colors.clear();
+  choices.lane_style.clear();
   choices.changed = false;
   std::ifstream in(choices.file, std::ios::binary);
   for (std::string line; std::getline(in, line);) {
@@ -170,6 +179,8 @@ void Read(Choices& choices) {
       choices.picture = Unquoted(line);
     } else if (line.rfind("note_colors", 0) == 0) {
       choices.note_colors = Unquoted(line);
+    } else if (line.rfind("lane_style", 0) == 0) {
+      choices.lane_style = Unquoted(line);
     }
   }
 }
@@ -184,7 +195,8 @@ void Write(const Choices& choices) {
     out << "# What this profile's player chose in the players' panel of GHWoR's main menu. Empty: as in the launcher.\n"
         << "hit_preset = " << Quoted(choices.hit_preset) << "\n"
         << "highway_image = " << Quoted(choices.picture) << "\n"
-        << "note_colors = " << Quoted(choices.note_colors) << "\n";
+        << "note_colors = " << Quoted(choices.note_colors) << "\n"
+        << "lane_style = " << Quoted(choices.lane_style) << "\n";
     if (!out.flush()) {
       REXLOG_WARN("[players] {} not written: the choices last until the game closes", temporary.string());
       return;
@@ -202,7 +214,7 @@ void Write(const Choices& choices) {
 
 void Changed() { g_generation.fetch_add(1, std::memory_order_release); }
 
-// A choice (one of Choices' three): a player's own, or the launcher's setting by a player alone. `value` empty: as in the
+// A choice (one of Choices' four): a player's own, or the launcher's setting by a player alone. `value` empty: as in the
 // launcher.
 void Choose(uint32_t user, std::string Choices::* own, const std::string& value, rex::Setting<std::string>& setting,
             const char* launcher_name) {
@@ -424,6 +436,32 @@ Row NoteColorsRow(uint32_t user, uint32_t language) {
   return row;
 }
 
+Row LaneStyleRow(uint32_t user, uint32_t language) {
+  const Texts& t = TextsFor(language);
+  std::vector<std::string> values = {kClassic, kModern};
+  Row row;
+  row.kind = Row::Kind::kChoice;
+  row.label = t.lane_style;
+  row.values = {t.classic, "Modern"};
+  if (!g_alone) {
+    values.insert(values.begin(), std::string());
+    row.values.insert(row.values.begin(), AsLauncher(t, GetSettings().lane_style.Get() == kModern ? "Modern" : t.classic));
+  }
+  row.default_index = 0;
+  row.get = [user, values] {
+    std::string own;
+    {
+      std::lock_guard lock(g_mutex);
+      own = g_choices[user].lane_style;
+    }
+    return IndexOf(values, Shown(own, GetSettings().lane_style.Get()));
+  };
+  row.set = [user, values](int32_t index) {
+    if (index >= 0 && size_t(index) < values.size()) SetLaneStyle(user, values[size_t(index)]);
+  };
+  return row;
+}
+
 void Register() {
 #if GHWOR_WITH_PROFILES
   const launcher::profiles::Store store = launcher::profiles::Load();
@@ -486,7 +524,10 @@ std::vector<Row> Rows(uint32_t user, uint32_t language) {
   }
   if (user != 0 && people) rows.push_back(PlayerRow(user, t));
   rows.push_back(HitWindowRow(user, t));
-  if (player_gem_colors::Ready()) rows.push_back(NoteColorsRow(user, language));
+  if (player_gem_colors::Ready()) {
+    rows.push_back(LaneStyleRow(user, language));
+    rows.push_back(NoteColorsRow(user, language));
+  }
   // NativeXRenderer draws the pictures (nothing on the Xenos path).
   if (native_x_renderer::Renders()) rows.push_back(PictureRow(user, language));
   return rows;
@@ -579,6 +620,22 @@ void SetNoteColors(uint32_t user, const std::string& choice) {
   Choose(user, &Choices::note_colors, choice, GetSettings().gem_colors, "ghwor_gem_colors");
   Changed();
 }
+
+std::string LaneStyle(uint32_t user) {
+  if (On() && !g_alone && user < kUsers) {
+    std::lock_guard lock(g_mutex);
+    if (!g_choices[user].lane_style.empty()) return g_choices[user].lane_style;
+  }
+  return GetSettings().lane_style.Get();
+}
+
+void SetLaneStyle(uint32_t user, const std::string& style) {
+  if (user >= kUsers) return;
+  Choose(user, &Choices::lane_style, style, GetSettings().lane_style, "ghwor_lane_style");
+  Changed();
+}
+
+void LauncherChanged() { Changed(); }
 
 uint32_t Generation() { return g_generation.load(std::memory_order_acquire); }
 

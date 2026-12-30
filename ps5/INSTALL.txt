@@ -1,0 +1,17 @@
+GH: Infinity for PS5
+====================
+
+You need a disc image (.iso) of your own Xbox 360 disc of Guitar Hero: Warriors of Rock, USA, Europe version.
+This package has no songs and no original game files.
+
+NEW INSTALL
+1. Copy the folder homebrew/PPSA99883 to the homebrew folder of your PS5's drive.
+2. Refresh your homebrew list and start GH: Infinity.
+3. The first screen says where to put the disc image. Follow it.
+
+UPDATE
+1. Close the game.
+2. Replace homebrew/PPSA99883. If your userdata and assets folders are inside it, copy over it and delete nothing.
+3. Never delete the folder ghwor-infinity: it has your saves, songs and settings.
+
+Guides, source code and licences: https://github.com/natedogg118/GH-Infinity

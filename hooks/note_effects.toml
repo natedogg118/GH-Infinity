@@ -14,3 +14,7 @@ address = 0x822B78E0   # mflr r12 (the entry of sub_822B78E0, Create2DParticleSy
 name = "GHWoRParticleSystemHook"
 registers = ["r3"]
 return_on_true = true
+[[midasm_hook]]
+address = 0x821E6CDC   # li r3,1 (WhammyFXOff, sub_821E6BC0, past its loop: the pattern at [r1 + 80], the player at 84)
+name = "GHWoRWhammyFxOffHook"
+registers = ["r1"]

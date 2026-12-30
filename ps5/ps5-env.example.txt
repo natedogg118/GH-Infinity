@@ -1,0 +1,5 @@
+# Copy this file to ps5-env.txt to use it. One NAME=value per line. Lines with # are ignored.
+# A PS5 title gets no environment variables, so src/ps5/ps5_title.cpp reads them from here.
+# The folder with the player's saves, songs and imports, for example on another drive (docs/PS5-player-data.md). Copy the data
+# there first: the game moves nothing, and it does not start when this folder is not there.
+#GHWOR_PLAYER_DATA=/mnt/usb0/ghwor-infinity/PPSA99883

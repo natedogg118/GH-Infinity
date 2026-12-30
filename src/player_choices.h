@@ -36,6 +36,7 @@ uint32_t PlayersInGame();
 rex::ui::GameMenuRow PictureRow(uint32_t user, uint32_t language);
 // The notes' colours' row alone, there too; only with player_gem_colors::Ready.
 rex::ui::GameMenuRow NoteColorsRow(uint32_t user, uint32_t language);
+rex::ui::GameMenuRow LaneStyleRow(uint32_t user, uint32_t language);
 
 // The user of one of the game's players (1-8), by its player info's controller; kUsers for one without a controller
 // here (a remote player), who has the launcher's choices.
@@ -54,7 +55,14 @@ void SetPicture(uint32_t user, const std::string& picture);
 // The notes' colours (gem_colors::ColorsOf's choice), empty for the launcher's.
 std::string NoteColors(uint32_t user);
 void SetNoteColors(uint32_t user, const std::string& choice);
+// The highway's style (src/highway_style.cpp): kModern, or the game's own look; the launcher's where the player has none.
+inline constexpr const char* kClassic = "classic";
+inline constexpr const char* kModern = "modern";
+std::string LaneStyle(uint32_t user);
+void SetLaneStyle(uint32_t user, const std::string& style);
 // Changes with each new choice.
 uint32_t Generation();
+// A setting that the players' choices stand on was changed elsewhere (the web page): what is made from them is made again.
+void LauncherChanged();
 
 }  // namespace ghwor::player_choices

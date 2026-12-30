@@ -14,8 +14,10 @@
 #include "streamer.h"
 
 #include "guest_qb.h"
+#include "phone_page.h"
 #include "settings.h"
 #include "song_texts.h"
+#include "timing_report.h"
 
 #include <rex/logging/log_category.h>
 
@@ -126,6 +128,8 @@ bool g_showing = false;  // the main thread's: a song's texts are in the file
 
 namespace ghwor::streamer {
 
+std::string TextOf(const uint8_t* base, uint32_t component) { return TextOfComponent(base, component); }
+
 void Start() {
   if (!On()) return;
   REXLOG_INFO("[streamer] the song playing written to {} (format \"{}\")", FilePath().string(),
@@ -134,7 +138,8 @@ void Start() {
 }
 
 void SongStarted() {
-  if (!On()) return;
+  const bool phone = !phone_page::Address().empty();
+  if (!On() && !phone) return;
   uint8_t* base = GuestBase();
   if (!base) return;
   const uint32_t song = SongPlaying(base);
@@ -142,11 +147,14 @@ void SongStarted() {
     REXLOG_INFO("[streamer] the music starts but no player has a song, or it is the calibration's: nothing written");
     return;
   }
+  if (phone) timing_report::Begin(song);
   const std::optional<SongTexts> texts = TextsOfSong(base, song);
   if (!texts) {
     REXLOG_INFO("[streamer] song {:08X} has no props: nothing written", song);
     return;
   }
+  if (phone) phone_page::Playing(texts->title, texts->artist);
+  if (!On()) return;
   const std::string text = Formatted(ghwor::GetSettings().streamer_format.Get(), *texts);
   REXLOG_INFO("[streamer] now playing: {} - {}{}", texts->title, texts->artist,
               texts->cover.empty() ? "" : " (with a cover)");
@@ -154,7 +162,14 @@ void SongStarted() {
   Post(text);
 }
 
+std::string TitleOf(const uint8_t* base, uint32_t song) {
+  const std::optional<SongTexts> texts = TextsOfSong(base, song);
+  return texts ? texts->title : std::string();
+}
+
 void SongEnded() {
+  timing_report::End();
+  phone_page::Playing({}, {});
   if (!On() || !g_showing) return;
   g_showing = false;
   Post({});

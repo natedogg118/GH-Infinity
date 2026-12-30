@@ -23,6 +23,9 @@
 
 #include "player_slots.h"
 #include "players.h"
+#ifdef __PROSPERO__
+#include "ps5/guitar/guitar_screen.h"
+#endif
 
 #include <rex/logging/log_category.h>
 #include <rex/ppc/context.h>
@@ -106,6 +109,9 @@ void GHWoRQuitPromptHook() {
   }
   ghwor::UpdatePressWindow(dialog);
   ghwor::player_slots::Update(main_menu, FindElement(base, kPlayMenu) != 0, dialog);
+#ifdef __PROSPERO__
+  ghwor::guitar_screen::OnMainMenu(main_menu && !dialog);
+#endif
   if (main_menu && !dialog) {
     if (rex::ui::IUISystem* ui = g_ui.load(std::memory_order_acquire)) {
       ui->OfferQuitPrompt();

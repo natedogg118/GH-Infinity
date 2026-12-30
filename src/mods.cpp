@@ -562,6 +562,13 @@ void GHWoRHighwayPrepassHook(PPCRegister& r30) {
 // [[midasm_hook]] 0x8218CB3C (sub_8218C8A8, bl sub_820D6CE0: the local player's whammy bend): f1 = the pitch.
 void GHWoRWhammySoundHook(PPCRegister& f1) {
   if (WhammySound()) {
+    // Each bend's start, to see a bar that bends with nobody at it.
+    static std::atomic<bool> bent{false};
+    static std::atomic<int> logged{0};
+    const bool bends = f1.f64 < 0.9995;
+    if (bends != bent.exchange(bends) && logged.fetch_add(1) < 40) {
+      REXLOG_INFO("[mods] the whammy's bend: the pitch at {:.3f}", f1.f64);
+    }
     return;
   }
   if (f1.f64 != 1.0 && g_whammy_logged.fetch_add(1) < 2) {

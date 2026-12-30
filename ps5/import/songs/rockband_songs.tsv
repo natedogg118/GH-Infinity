@@ -1,0 +1,633 @@
+# From Wikipedia (CC BY-SA 4.0), Green Day from rockband.fandom.com (CC BY-SA 3.0), made by rockband_table.py.
+game	version	title	artist	year
+rb1		Are You Gonna Be My Girl	Jet	2003
+rb1		Ballroom Blitz	Sweet	1973
+rb1		Black Hole Sun	Soundgarden	1994
+rb1		Blitzkrieg Bop	Ramones	1976
+rb1		Celebrity Skin	Hole	1998
+rb1		Cherub Rock	Smashing Pumpkins	1993
+rb1		Creep	Radiohead	1992
+rb1		Dani California	Red Hot Chili Peppers	2006
+rb1		Dead on Arrival	Fall Out Boy	2003
+rb1		Detroit Rock City	Kiss	1976
+rb1		(Don't Fear) The Reaper	Blue Öyster Cult	1976
+rb1		Electric Version	The New Pornographers	2003
+rb1		Enter Sandman	Metallica	1991
+rb1		Epic	Faith No More	1989
+rb1		Flirtin' with Disaster	Molly Hatchet	1979
+rb1		Foreplay/Long Time	Boston	1977
+rb1		Gimme Shelter	The Rolling Stones	1969
+rb1		Go with the Flow	Queens of the Stone Age	2002
+rb1		Green Grass and High Tides	The Outlaws	1975
+rb1		Here It Goes Again	OK Go	2005
+rb1		Highway Star	Deep Purple	1972
+rb1		I Think I'm Paranoid	Garbage	1998
+rb1		In Bloom	Nirvana	1991
+rb1		Learn to Fly	Foo Fighters	1999
+rb1		Main Offender	The Hives	2000
+rb1		Maps	Yeah Yeah Yeahs	2003
+rb1		Mississippi Queen	Mountain	1970
+rb1		Next to You	The Police	1978
+rb1		Orange Crush	R.E.M.	1988
+rb1		Paranoid	Black Sabbath	1970
+rb1		Reptilia	The Strokes	2003
+rb1		Run to the Hills	Iron Maiden	1982
+rb1		Sabotage	Beastie Boys	1994
+rb1		Say It Ain't So	Weezer	1994
+rb1		Should I Stay or Should I Go	The Clash	1982
+rb1		Suffragette City	David Bowie	1972
+rb1		The Hand That Feeds	Nine Inch Nails	2005
+rb1		Tom Sawyer	Rush	1981
+rb1		Train Kept A-Rollin'	Aerosmith	1974
+rb1		Vasoline	Stone Temple Pilots	1994
+rb1		Wanted Dead or Alive	Bon Jovi	1986
+rb1		Wave of Mutilation	Pixies	1989
+rb1		Welcome Home	Coheed and Cambria	2005
+rb1		When You Were Young	The Killers	2006
+rb1		Won't Get Fooled Again	The Who	1971
+rb1	Bonus	29 Fingers	The Konks	2005
+rb1	Bonus	Blood Doll	Anarchy Club	2007
+rb1	Bonus	Brainpower	Freezepop	2007
+rb1	Bonus	Can't Let Go	Death of the Cool	2007
+rb1	Bonus	Day Late, Dollar Short	The Acro-Brats	2006
+rb1	Bonus	I Get By	Honest Bob and the Factory to Dealer Incentives	2007
+rb1	Bonus	I'm So Sick	Flyleaf	2005
+rb1	Bonus	Nightmare	Crooked X	2008
+rb1	Bonus	Outside	Tribe	1989
+rb1	Bonus	Pleasure (Pleasure)	Bang Camaro	2007
+rb1	Bonus	Seven	Vagiant	2007
+rb1	Bonus	Time We Had	The Mother Hips	2007
+rb1	Bonus	Timmy and the Lords of the Underworld	Timmy and the Lords of the Underworld	2000
+rb1	Wii	Dirty Little Secret	The All-American Rejects	2005
+rb1	Wii	Don't Look Back in Anger	Oasis	1995
+rb1	Wii	Roam	The B-52's	1989
+rb1	Wii	Rockaway Beach	Ramones	1977
+rb1	Wii	Roxanne	The Police	1978
+rb1	Europe	Beetlebum	Blur	1997
+rb1	Europe	Countdown to Insanity	H-Blockx	2007
+rb1	Europe	Hier Kommt Alex	Die Toten Hosen	1988
+rb1	Europe	Hysteria	Muse	2003
+rb1	Europe	Manu Chao	Les Wampas	2003
+rb1	Europe	Monsoon	Tokio Hotel	2007
+rb1	Europe	New Wave	Pleymo	2002
+rb1	Europe	Perfekte Welle	Juli	2004
+rb1	Europe	Rock 'n' Roll Star	Oasis	1994
+rb2		A Jagged Gorgeous Winter	The Main Drag	2007
+rb2		Ace of Spades '08	Motörhead	2008
+rb2		Alabama Getaway	The Grateful Dead	1980
+rb2		Alex Chilton	The Replacements	1987
+rb2		Alive	Pearl Jam	1991
+rb2		Almost Easy	Avenged Sevenfold	2007
+rb2		American Woman	The Guess Who	1970
+rb2		Any Way You Want It	Journey	1980
+rb2		Aqualung	Jethro Tull	1971
+rb2		Bad Reputation	Jett	1980
+rb2		Battery	Metallica	1986
+rb2		Bodhisattva	Steely Dan	1973
+rb2		Carry On Wayward Son	Kansas	1976
+rb2		Chop Suey	System of a Down	2001
+rb2		Colony of Birchmen	Mastodon	2006
+rb2		Come Out and Play (Keep 'Em Separated)	The Offspring	1994
+rb2		Conventional Lover	Speck	2007
+rb2		Cool for Cats	Squeeze	1979
+rb2		De-Luxe	Lush	1990
+rb2		Down with the Sickness	Disturbed	2000
+rb2		Drain You	Nirvana	1991
+rb2		E-Pro	Beck	2005
+rb2		Everlong	Foo Fighters	1997
+rb2		Eye of the Tiger	Survivor	1982
+rb2		Feel the Pain	Dinosaur Jr.	1994
+rb2		Float On	Modest Mouse	2004
+rb2		Get Clean	Anarchy Club	2008
+rb2		Girl's Not Grey	AFI	2003
+rb2		Give It All	Rise Against	2004
+rb2		Give It Away	Red Hot Chili Peppers	1991
+rb2		Go Your Own Way	Fleetwood Mac	1977
+rb2		Hello There	Cheap Trick	1977
+rb2		Hungry Like the Wolf	Duran Duran	1982
+rb2		I Was Wrong	Social Distortion	1996
+rb2		Kids in America	The Muffs	1995
+rb2		Lazy Eye	Silversun Pickups	2006
+rb2		Let There Be Rock	AC/DC	1977
+rb2		Livin' on a Prayer	Bon Jovi	1986
+rb2		Lump	Presidents of the United States of America	1995
+rb2		Man in the Box	Alice in Chains	1990
+rb2		Master Exploder	Tenacious D	2006
+rb2		Mountain Song	Jane's Addiction	1988
+rb2		My Own Worst Enemy	Lit	1999
+rb2		New Kid in School	The Donnas	2007
+rb2		Night Lies	Bang Camaro	2008
+rb2		Nine in the Afternoon	Panic! at the Disco	2008
+rb2		One Step Closer	Linkin Park	2000
+rb2		One Way or Another	Blondie	1978
+rb2		Our Truth	Lacuna Coil	2006
+rb2		Painkiller	Judas Priest	1990
+rb2		Panic Attack	Dream Theater	2005
+rb2		PDA	Interpol	2002
+rb2		Peace Sells	Megadeth	1986
+rb2		Pinball Wizard	The Who	1969
+rb2		Pretend We're Dead	L7	1992
+rb2		Psycho Killer	Talking Heads	1977
+rb2		Pump It Up	Elvis Costello	1978
+rb2		Ramblin' Man	The Allman Brothers Band	1973
+rb2		Rebel Girl	Bikini Kill	1993
+rb2		Rob the Prez-O-Dent	That Handsome Devil	2008
+rb2		Rock'n Me	Steve Miller Band	1976
+rb2		Round and Round	Ratt	1984
+rb2		Shackler's Revenge	Guns N' Roses	2008
+rb2		Shooting Star	Bad Company	1975
+rb2		Shoulder to the Plow	Breaking Wheel	2008
+rb2		So What'cha Want	Beastie Boys	1992
+rb2		Souls of Black	Testament	1990
+rb2		Spirit in the Sky	Greenbaum	1969
+rb2		Spoonman	Soundgarden	1994
+rb2		Supreme Girl	The Sterns	2006
+rb2		Tangled Up in Blue	Bob Dylan	1975
+rb2		Teen Age Riot	Sonic Youth	1988
+rb2		Testify	Rage Against the Machine	1999
+rb2		That's What You Get	Paramore	2007
+rb2		The Middle	Jimmy Eat World	2001
+rb2		The Trees (Vault Edition)	Rush	1978
+rb2		Today	The Smashing Pumpkins	1993
+rb2		Uncontrollable Urge	Devo	1978
+rb2		Visions	Abnormality	2007
+rb2		We Got the Beat	The Go-Go's	1981
+rb2		Welcome to the Neighborhood	Libyans	2008
+rb2		Where'd You Go?	The Mighty Mighty Bosstones	1991
+rb2		White Wedding (Part 1)	Idol	1982
+rb2		You Oughta Know	Morissette	1995
+rb3		20th Century Boy	T. Rex	1973
+rb3		25 or 6 to 4	Chicago	1970
+rb3		Antibodies	Poni Hoax	2008
+rb3		Beast and the Harlot	Avenged Sevenfold	2005
+rb3		The Beautiful People	Marilyn Manson	1996
+rb3		Been Caught Stealing	Jane's Addiction	1990
+rb3		Before I Forget	Slipknot	2004
+rb3		Bohemian Rhapsody	Queen	1975
+rb3		Break on Through (To the Other Side)	The Doors	1967
+rb3		Caught in a Mosh	Anthrax	1987
+rb3		Centerfold	The J. Geils Band	1981
+rb3		China Grove	The Doobie Brothers	1973
+rb3		Cold as Ice	Foreigner	1977
+rb3		Combat Baby	Metric	2003
+rb3		The Con	Tegan and Sara	2007
+rb3		Crazy Train	Ozzy Osbourne	1980
+rb3		Crosstown Traffic	The Jimi Hendrix Experience	1968
+rb3		Dead End Friends	Them Crooked Vultures	2009
+rb3		Don't Bury Me... I'm Still Not Dead	Riverboat Gamblers	2006
+rb3		Don't Stand So Close to Me	The Police	1980
+rb3		Du Hast	Rammstein	1997
+rb3		Everybody Wants to Rule the World	Tears for Fears	1985
+rb3		False Alarm	The Bronx	2003
+rb3		Fly Like an Eagle	Steve Miller Band	1976
+rb3		Foolin'	Def Leppard	1983
+rb3		Free Bird	Lynyrd Skynyrd	1973
+rb3		Get Free	The Vines	2002
+rb3		Get Up, Stand Up	Bob Marley and the Wailers	1973
+rb3		Good Vibrations (Live)	The Beach Boys	1968
+rb3		The Hardest Button to Button	The White Stripes	2003
+rb3		Heart of Glass	Blondie	1978
+rb3		Here I Go Again	Whitesnake	1987
+rb3		Hey Man, Nice Shot	Filter	1995
+rb3		Humanoid	Tokio Hotel	2009
+rb3		I Can See for Miles	The Who	1967
+rb3		I Got You (I Feel Good)	James Brown	1974
+rb3		I Love Rock N' Roll	Joan Jett & The Blackhearts	1981
+rb3		I Need to Know	Tom Petty and the Heartbreakers	1978
+rb3		I Wanna Be Sedated	Ramones	1978
+rb3		Imagine	John Lennon	1971
+rb3		In a Big Country	Big Country	1983
+rb3		In the Meantime	Spacehog	1995
+rb3		Jerry Was a Race Car Driver	Primus	1991
+rb3		Just Like Heaven	The Cure	1987
+rb3		Killing Loneliness	HIM	2005
+rb3		The Killing Moon	Echo & the Bunnymen	1984
+rb3		King George	Dover	2001
+rb3		Lasso	Phoenix	2009
+rb3		Last Dance	The Raveonettes	2009
+rb3		Living in America	The Sounds	2002
+rb3		Llama	Phish	1992
+rb3		The Look	Roxette	1988
+rb3		Low Rider	WAR	1975
+rb3		Me Enamora	Juanes	2007
+rb3		MidLife Crisis	Faith No More	1992
+rb3		Misery Business	Paramore	2007
+rb3		Need You Tonight	INXS	1987
+rb3		No One Knows	Queens of the Stone Age	2002
+rb3		Oh My God	Ida Maria	2008
+rb3		One Armed Scissor	At the Drive-In	2000
+rb3		Outer Space	The Muffs	1997
+rb3		Oye Mi Amor	Maná	1992
+rb3		Plush	Stone Temple Pilots	1992
+rb3		Portions for Foxes	Rilo Kiley	2004
+rb3		The Power of Love	Huey Lewis and the News	1985
+rb3		Radar Love	Golden Earring	1973
+rb3		Rainbow in the Dark	Dio	1983
+rb3		Rehab	Amy Winehouse	2006
+rb3		Rock Lobster	The B-52's	1979
+rb3		Roundabout	Yes	1971
+rb3		Saturday Night's Alright for Fighting	Elton John	1973
+rb3		Sister Christian	Night Ranger	1983
+rb3		Smoke on the Water	Deep Purple	1972
+rb3		Something Bigger, Something Brighter	Pretty Girls Make Graves	2003
+rb3		Space Oddity	David Bowie	1969
+rb3		Stop Me If You Think You've Heard This One Before	The Smiths	1987
+rb3		This Bastard's Life	Swingin' Utters	1998
+rb3		Viva la Resistance	Hypernova	2010
+rb3		Walk of Life	Dire Straits	1985
+rb3		Walkin' on the Sun	Smash Mouth	1997
+rb3		Werewolves of London	Warren Zevon	1978
+rb3		Whip It	Devo	1980
+rb3		Yoshimi Battles the Pink Robots Pt. 1	The Flaming Lips	2002
+rb4		Ain't Messin 'Round	Gary Clark Jr.	2012
+rb4		Albert	Eddie Japan	2015
+rb4		All Over You	Live	1994
+rb4		Arabella	Arctic Monkeys	2013
+rb4		At Night In Dreams	White Denim	2013
+rb4		Birth In Reverse	St. Vincent	2014
+rb4		Brown Eyed Girl	Van Morrison	1967
+rb4		Caught Up in You	.38 Special	1982
+rb4		Cedarwood Road	U2	2014
+rb4		Centuries	Fall Out Boy	2015
+rb4		Cold Clear Light	Johnny Blazes and the Pretty Boys	2015
+rb4		Dead Black (Heart of Ice)	Soul Remnants	2013
+rb4		Dream Genie	Lightning Bolt	2015
+rb4		The Feast and the Famine	Foo Fighters	2014
+rb4		Fever	The Black Keys	2014
+rb4		Follow You Down	Gin Blossoms	1996
+rb4		Free Falling	The Warning	2015
+rb4		Friday I'm In Love	The Cure	1992
+rb4		Hail to the King	Avenged Sevenfold	2013
+rb4		Halls of Valhalla	Judas Priest	2014
+rb4		I Am Electric	Heaven's Basement	2013
+rb4		I Bet My Life	Imagine Dragons	2015
+rb4		I Miss the Misery	Halestorm	2012
+rb4		I Will Follow	U2	1980
+rb4		The Impression That I Get	The Mighty Mighty Bosstones	1997
+rb4		Kick It Out	Heart	1977
+rb4		Knock Em Down	Duck & Cover	2014
+rb4		Lazaretto	Jack White	2014
+rb4		Light the Fuse	Slydigs	2015
+rb4		Light Up the Night	The Protomen	2009
+rb4		Little Miss Can't Be Wrong	Spin Doctors	1991
+rb4		Little White Church	Little Big Town	2010
+rb4		Mainstream Kid	Brandi Carlile	2015
+rb4		Metropolis - Part 1 "The Miracle And The Sleeper"	Dream Theater	1992
+rb4		Milwaukee	The Both	2014
+rb4		Miracle Man	Ozzy Osbourne	1988
+rb4		My God Is the Sun	Queens of the Stone Age	2013
+rb4		No One Like You	Scorpions	1982
+rb4		The One I Love	R.E.M.	1987
+rb4		Panama	Van Halen	1984
+rb4		A Passage to Bangkok	Rush	1976
+rb4		Pistol Whipped	Tijuana Sweetheart	2012
+rb4		Prayer	Disturbed	2002
+rb4		Recession	Jeff Allen ft. Noelle LeBlanc and Naoko Takamoto	2015
+rb4		Rock and Roll, Hoochie Koo	Rick Derringer	1973
+rb4		The Seeker	The Who	1970
+rb4		Short Skirt/Long Jacket	Cake	2001
+rb4		Somebody Told Me	The Killers	2004
+rb4		Spiders	System of a Down	1998
+rb4		Start a Band	Brad Paisley ft. Keith Urban	2008
+rb4		Still Into You	Paramore	2013
+rb4		Superunknown	Soundgarden	1994
+rb4		Suspicious Minds	Elvis Presley	1969
+rb4		That Smell	Lynyrd Skynyrd	1977
+rb4		Tongue Tied	Grouplove	2011
+rb4		Toys in the Attic	Aerosmith	1975
+rb4		Turn It Around	Lucius	2013
+rb4		Uptown Funk	Mark Ronson ft. Bruno Mars	2015
+rb4		V-Bomb	Dark Wheels	2015
+rb4		Violent Shiver	Benjamin Booker	2014
+rb4		The Warrior	Scandal	1984
+rb4		What's Up?	4 Non Blondes	1992
+rb4		The Wolf	Mumford & Sons	2015
+rb4		You Make Loving Fun	Fleetwood Mac	1977
+rb4		Your Love	The Outfield	1985
+tbrb		A Hard Day's Night	The Beatles	1964
+tbrb		And Your Bird Can Sing	The Beatles	1966
+tbrb		Back in the U.S.S.R.	The Beatles	1968
+tbrb		Birthday	The Beatles	1968
+tbrb		Boys	The Beatles	1963
+tbrb		Can't Buy Me Love	The Beatles	1964
+tbrb		Come Together	The Beatles	1969
+tbrb		Day Tripper	The Beatles	1965
+tbrb		Dear Prudence	The Beatles	1968
+tbrb		Dig a Pony	The Beatles	1970
+tbrb		Do You Want to Know a Secret	The Beatles	1963
+tbrb		Don't Let Me Down	The Beatles	1969
+tbrb		Drive My Car	The Beatles	1965
+tbrb		Eight Days a Week	The Beatles	1964
+tbrb		Get Back	The Beatles	1970
+tbrb		Getting Better	The Beatles	1967
+tbrb		Good Morning Good Morning	The Beatles	1967
+tbrb		Hello, Goodbye	The Beatles	1967
+tbrb		Helter Skelter	The Beatles	1968
+tbrb		Here Comes the Sun	The Beatles	1969
+tbrb		Hey Bulldog	The Beatles	1969
+tbrb		I Am the Walrus	The Beatles	1967
+tbrb		I Feel Fine	The Beatles	1964
+tbrb		I Me Mine	The Beatles	1970
+tbrb		I Saw Her Standing There	The Beatles	1963
+tbrb		I Wanna Be Your Man	The Beatles	1963
+tbrb		I Want to Hold Your Hand	The Beatles	1963
+tbrb		I Want You (She's So Heavy)	The Beatles	1969
+tbrb		If I Needed Someone	The Beatles	1965
+tbrb		I'm Looking Through You	The Beatles	1965
+tbrb		I've Got a Feeling	The Beatles	1970
+tbrb		Lucy in the Sky with Diamonds	The Beatles	1967
+tbrb		Octopus's Garden	The Beatles	1969
+tbrb		Paperback Writer	The Beatles	1966
+tbrb		Revolution	The Beatles	1968
+tbrb		Sgt. Pepper's Lonely Hearts Club Band / With a Little Help from My Friends	The Beatles	1967
+tbrb		Something	The Beatles	1969
+tbrb		Taxman	The Beatles	1966
+tbrb		The End	The Beatles	1969
+tbrb		Ticket to Ride	The Beatles	1965
+tbrb		Twist and Shout	The Beatles	1963
+tbrb		While My Guitar Gently Weeps	The Beatles	1968
+tbrb		Within You Without You / Tomorrow Never Knows	The Beatles	2006
+tbrb		Yellow Submarine	The Beatles	1966
+tbrb_dlc		All You Need Is Love	The Beatles	1967
+tbrb_dlc		Maxwell's Silver Hammer	The Beatles	1969
+tbrb_dlc		Oh! Darling	The Beatles	1969
+tbrb_dlc		Because	The Beatles	1969
+tbrb_dlc		You Never Give Me Your Money	The Beatles	1969
+tbrb_dlc		Sun King / Mean Mr. Mustard	The Beatles	1969
+tbrb_dlc		Polythene Pam / She Came in Through the Bathroom Window	The Beatles	1969
+tbrb_dlc		Golden Slumbers / Carry That Weight / The End	The Beatles	1969
+tbrb_dlc		Her Majesty	The Beatles	1969
+tbrb_dlc		Abbey Road Medley	The Beatles	1969
+tbrb_dlc		Fixing a Hole	The Beatles	1967
+tbrb_dlc		She's Leaving Home	The Beatles	1967
+tbrb_dlc		Being for the Benefit of Mr. Kite!	The Beatles	1967
+tbrb_dlc		Within You Without You	The Beatles	1967
+tbrb_dlc		When I'm Sixty-Four	The Beatles	1967
+tbrb_dlc		Lovely Rita	The Beatles	1967
+tbrb_dlc		Sgt. Pepper's Lonely Hearts Club Band (Reprise)	The Beatles	1967
+tbrb_dlc		A Day in the Life	The Beatles	1967
+tbrb_dlc		Norwegian Wood (This Bird Has Flown)	The Beatles	1965
+tbrb_dlc		You Won't See Me	The Beatles	1965
+tbrb_dlc		Nowhere Man	The Beatles	1965
+tbrb_dlc		Think for Yourself	The Beatles	1965
+tbrb_dlc		The Word	The Beatles	1965
+tbrb_dlc		Michelle	The Beatles	1965
+tbrb_dlc		What Goes On	The Beatles	1965
+tbrb_dlc		Girl	The Beatles	1965
+tbrb_dlc		In My Life	The Beatles	1965
+tbrb_dlc		Wait	The Beatles	1965
+tbrb_dlc		Run for Your Life	The Beatles	1965
+gdrb		21st Century Breakdown	Green Day	2009
+gdrb		American Eulogy	Green Day	2009
+gdrb		American Idiot	Green Day	2004
+gdrb		Are We the Waiting / St. Jimmy	Green Day	2004
+gdrb		Basket Case	Green Day	1994
+gdrb		Before the Lobotomy	Green Day	2009
+gdrb		Boulevard of Broken Dreams	Green Day	2004
+gdrb		Brain Stew / Jaded	Green Day	1995
+gdrb		Burnout	Green Day	1994
+gdrb		Chump	Green Day	1994
+gdrb		Coming Clean	Green Day	1994
+gdrb		Emenius Sleepus	Green Day	1994
+gdrb		Extraordinary Girl	Green Day	2004
+gdrb		F.O.D.	Green Day	1994
+gdrb		Geek Stink Breath	Green Day	1995
+gdrb		Give Me Novacaine / She's A Rebel	Green Day	2004
+gdrb		Good Riddance (Time of Your Life)	Green Day	1997
+gdrb		Having a Blast	Green Day	1994
+gdrb		Hitchin' a Ride	Green Day	1997
+gdrb		Holiday	Green Day	2004
+gdrb		Homecoming	Green Day	2004
+gdrb		Horseshoes and Handgrenades	Green Day	2009
+gdrb		In the End	Green Day	1994
+gdrb		Jesus of Suburbia	Green Day	2004
+gdrb		Last Night on Earth	Green Day	2009
+gdrb		Letterbomb	Green Day	2004
+gdrb		Longview	Green Day	1994
+gdrb		Minority	Green Day	2000
+gdrb		Murder City	Green Day	2009
+gdrb		Nice Guys Finish Last	Green Day	1997
+gdrb		Peacemaker	Green Day	2009
+gdrb		Pulling Teeth	Green Day	1994
+gdrb		Restless Heart Syndrome	Green Day	2009
+gdrb		Sassafras Roots	Green Day	1994
+gdrb		See the Light	Green Day	2009
+gdrb		She	Green Day	1994
+gdrb		Song of the Century	Green Day	2009
+gdrb		The Static Age	Green Day	2009
+gdrb		¿Viva La Gloria? (Little Girl)	Green Day	2009
+gdrb		Wake Me Up When September Ends	Green Day	2004
+gdrb		Warning	Green Day	2000
+gdrb		Welcome to Paradise	Green Day	1994
+gdrb		Whatsername	Green Day	2004
+gdrb		When I Come Around	Green Day	1994
+lrb		A-Punk	Vampire Weekend	2008
+lrb		Accidentally in Love	Counting Crows	2004
+lrb		Aliens Exist	Blink-182	1999
+lrb		Breakout	Foo Fighters	2000
+lrb		Check Yes Juliet	We the Kings	2007
+lrb		Crash	The Primitives	1988
+lrb		Crocodile Rock	Elton John	1973
+lrb		Dig	Incubus	2006
+lrb		Dreaming of You	The Coral	2002
+lrb		Every Little Thing She Does Is Magic	The Police	1981
+lrb		Fire	The Jimi Hendrix Experience	1967
+lrb		Free Fallin'	Tom Petty	1989
+lrb		Ghostbusters	Ray Parker Jr.	1984
+lrb		Girls & Boys	Good Charlotte	2002
+lrb		Grace	Supergrass	2002
+lrb		I Want You Back	The Jackson 5	1969
+lrb		In Too Deep	Sum 41	2001
+lrb		Kung Fu Fighting	Carl Douglas	1974
+lrb		Let's Dance	David Bowie	1983
+lrb		Life Is a Highway	Rascal Flatts	2006
+lrb		Make Me Smile (Come Up and See Me)	Steve Harley & Cockney Rebel	1975
+lrb		Monster	The Automatic	2006
+lrb		Naïve	The Kooks	2006
+lrb		Real Wild Child	Everlife	2007
+lrb		Ride a White Swan	T. Rex	1972
+lrb		Rooftops (A Liberation Broadcast)	Lostprophets	2006
+lrb		Ruby	Kaiser Chiefs	2007
+lrb		Short and Sweet	Spinal Tap	2009
+lrb		So What	Pink	2008
+lrb		Song 2	Blur	1997
+lrb		Stumble and Fall	Razorlight	2004
+lrb		Suddenly I See	KT Tunstall	2004
+lrb		Summer of '69	Bryan Adams	1984
+lrb		Swing, Swing	The All-American Rejects	2003
+lrb		The Final Countdown	Europe	1986
+lrb		The Passenger	Iggy Pop	1977
+lrb		Thunder	Boys Like Girls	2006
+lrb		Tick Tick Boom	The Hives	2007
+lrb		Two Princes	Spin Doctors	1991
+lrb		Valerie	The Zutons	2006
+lrb		Walking on Sunshine	Katrina & the Waves	1985
+lrb		We Are the Champions	Queen	1977
+lrb		We Will Rock You	Queen	1977
+lrb		Word Up!	Korn	2004
+lrb		You Give Love a Bad Name	Bon Jovi	1986
+rbb		A Little Less Sixteen Candles, a Little More "Touch Me"	Fall Out Boy	2005
+rbb		Always	Blink-182	2003
+rbb		Bang Your Head (Metal Health)	Quiet Riot	1983
+rbb		Cult of Personality	Living Colour	1988
+rbb		Death on Two Legs (Dedicated To...)	Queen	1975
+rbb		Diamond Eyes (Boom-Lay Boom-Lay Boom)	Shinedown	2010
+rbb		Give It Away	Red Hot Chili Peppers	1991
+rbb		I'm Still Standing	Elton John	1983
+rbb		Jessie's Girl	Rick Springfield	1981
+rbb		Jungle Boogie	Kool & the Gang	1973
+rbb		Kids in the Street	All-American Rejects	2012
+rbb		Moves Like Jagger	Maroon 5 ft. Christina Aguilera	2011
+rbb		Once Bitten, Twice Shy	Great White	1989
+rbb		One Week	Barenaked Ladies	1998
+rbb		Pumped Up Kicks	Foster the People	2011
+rbb		Raise Your Glass	P!nk	2010
+rbb		Shine	Collective Soul	1994
+rbb		Shout	Tears for Fears	1985
+rbb		Sing	My Chemical Romance	2010
+rbb		So Far Away	Avenged Sevenfold	2010
+rbb		Spoonman	Soundgarden	1994
+rbb		Stronger (What Doesn't Kill You)	Kelly Clarkson	2011
+rbb		These Days	Foo Fighters	2011
+rbb		We Are Young	fun. ft. Janelle Monáe	2012
+rbb		The Wicker Man	Iron Maiden	2000
+rbtp1		All the Small Things	Blink-182	1990
+rbtp1		Buddy Holly	Weezer	1990
+rbtp1		Calling Dr. Love	Kiss	1970
+rbtp1		Crushcrushcrush	Paramore	2000
+rbtp1		Die, All Right!	The Hives	2000
+rbtp1		Gimme Three Steps	Lynyrd Skynyrd	1970
+rbtp1		Interstate Love Song	Stone Temple Pilots	1990
+rbtp1		Joker & the Thief	Wolfmother	2000
+rbtp1		Little Sister	Queens of the Stone Age	2000
+rbtp1		Live Forever	Oasis	1990
+rbtp1		March of the Pigs	Nine Inch Nails	1990
+rbtp1		Moonage Daydream	David Bowie	1970
+rbtp1		More Than a Feeling	Boston	1970
+rbtp1		Move Along	The All-American Rejects	2000
+rbtp1		Siva	The Smashing Pumpkins	1990
+rbtp1		Synchronicity II	The Police	1980
+rbtp1		Teenage Lobotomy	Ramones	1970
+rbtp1		The Kill	Thirty Seconds to Mars	2000
+rbtp1		Truckin'	Grateful Dead	1970
+rbtp1		We Care a Lot	Faith No More	1980
+rbacdc		Back in Black (Live)	AC/DC	1990
+rbacdc		Dirty Deeds Done Dirt Cheap (Live)	AC/DC	1990
+rbacdc		Fire Your Guns (Live)	AC/DC	1990
+rbacdc		For Those About to Rock (We Salute You) (Live)	AC/DC	1990
+rbacdc		Heatseeker (Live)	AC/DC	1990
+rbacdc		Hell Ain't a Bad Place to Be (Live)	AC/DC	1990
+rbacdc		Hells Bells (Live)	AC/DC	1990
+rbacdc		High Voltage (Live)	AC/DC	1990
+rbacdc		Highway to Hell (Live)	AC/DC	1990
+rbacdc		Jailbreak (Live)	AC/DC	1990
+rbacdc		Let There Be Rock (Live)	AC/DC	1990
+rbacdc		Moneytalks (Live)	AC/DC	1990
+rbacdc		Shoot to Thrill (Live)	AC/DC	1990
+rbacdc		T.N.T. (Live)	AC/DC	1990
+rbacdc		The Jack (Live)	AC/DC	1990
+rbacdc		Thunderstruck (Live)	AC/DC	1990
+rbacdc		Whole Lotta Rosie (Live)	AC/DC	1970
+rbacdc		You Shook Me All Night Long (Live)	AC/DC	1980
+rbtp2		Afterlife	Avenged Sevenfold	2000
+rbtp2		Call Me	Blondie	1980
+rbtp2		El Scorcho	Weezer	1990
+rbtp2		Girl U Want	Devo	1980
+rbtp2		Girls Who Play Guitars	Maxïmo Park	2000
+rbtp2		Indestructible	Disturbed	2000
+rbtp2		It Hurts	Angels & Airwaves	2000
+rbtp2		Just What I Needed	The Cars	1970
+rbtp2		Message in a Bottle	The Police	1970
+rbtp2		Monkey Gone to Heaven	Pixies	1980
+rbtp2		Rio	Duran Duran	1980
+rbtp2		Saints of Los Angeles	Mötley Crüe	2000
+rbtp2		Simple Man	Lynyrd Skynyrd	1970
+rbtp2		Snow ((Hey Oh))	Red Hot Chili Peppers	2000
+rbtp2		The Perfect Drug	Nine Inch Nails	1990
+rbtp2		This Ain't a Scene, It's an Arms Race	Fall Out Boy	2000
+rbtp2		Time Is Running Out	Papa Roach	2000
+rbtp2		Why Do You Love Me	Garbage	2000
+rbtp2		You've Got Another Thing Comin'	Judas Priest	1980
+rbtp2		Zero	The Smashing Pumpkins	1990
+rbtp_classic		All Right Now	Free	1970
+rbtp_classic		Baba O'Riley	The Who	1970
+rbtp_classic		Bad to the Bone	George Thorogood & the Destroyers	1980
+rbtp_classic		Behind Blue Eyes	The Who	1970
+rbtp_classic		California Über Alles	Dead Kennedys	1980
+rbtp_classic		Can't Stand Losing You	The Police	1970
+rbtp_classic		Closer to the Heart	Rush	1970
+rbtp_classic		Funk #49	James Gang	1970
+rbtp_classic		Hit Me with Your Best Shot	Pat Benatar	1980
+rbtp_classic		Holiday in Cambodia	Dead Kennedys	1980
+rbtp_classic		Hymn 43	Jethro Tull	1970
+rbtp_classic		Kiss Them for Me	Siouxsie and the Banshees	1990
+rbtp_classic		Let Love Rule	Lenny Kravitz	1980
+rbtp_classic		Love Spreads	The Stone Roses	1990
+rbtp_classic		Peace of Mind	Boston	1970
+rbtp_classic		Red Barchetta	Rush	1980
+rbtp_classic		Rock and Roll Band	Boston	1970
+rbtp_classic		Take the Money and Run	Steve Miller Band	1970
+rbtp_classic		The Joker	Steve Miller Band	1970
+rbtp_classic		Truth Hits Everybody	The Police	1970
+rbtp_country		3 Dimes Down	Drive-By Truckers	2000
+rbtp_country		Any Man of Mine	Shania Twain	1990
+rbtp_country		Can't Let Go	Lucinda Williams	1990
+rbtp_country		Cry Lonely	Cross Canadian Ragweed	2000
+rbtp_country		Free and Easy (Down the Road I Go)	Dierks Bentley	2000
+rbtp_country		Gone	Montgomery Gentry	2000
+rbtp_country		Good Time	Alan Jackson	2000
+rbtp_country		Gunpowder & Lead	Miranda Lambert	2000
+rbtp_country		Hillbilly Deluxe	Brooks & Dunn	2000
+rbtp_country		I Told You So	Keith Urban	2000
+rbtp_country		Me and My Gang	Rascal Flatts	2000
+rbtp_country		Mud on the Tires	Brad Paisley	2000
+rbtp_country		On the Road Again	Willie Nelson	1980
+rbtp_country		Satellite Radio	Steve Earle	2000
+rbtp_country		She's Country	Jason Aldean	2000
+rbtp_country		She Thinks My Tractor's Sexy	Kenny Chesney	1990
+rbtp_country		Sin Wagon	Dixie Chicks	1990
+rbtp_country		Swing	Trace Adkins	2000
+rbtp_country		Suds in the Bucket	Sara Evans	2000
+rbtp_country		The Gambler	Kenny Rogers	1970
+rbtp_country		This One's for the Girls	Martina McBride	2000
+rbtp_metal		3's & 7's	Queens of the Stone Age	2000
+rbtp_metal		Are You Dead Yet?	Children of Bodom	2000
+rbtp_metal		Blinded by Fear	At the Gates	1990
+rbtp_metal		Bulls on Parade	Rage Against the Machine	1990
+rbtp_metal		Closer	Lacuna Coil	2000
+rbtp_metal		D.O.A.	The Haunted	2000
+rbtp_metal		Forever	In This Moment	2000
+rbtp_metal		Hair of the Dog	Nazareth	1970
+rbtp_metal		I Stand Alone	Godsmack	2000
+rbtp_metal		Killed by Death '08	Motörhead	1980
+rbtp_metal		Laid to Rest	Lamb of God	2000
+rbtp_metal		Levitate	I Mother Earth	1990
+rbtp_metal		Master of the Universe	Hawkwind	1970
+rbtp_metal		Red Devil	Yngwie Malmsteen's Rising Force	2000
+rbtp_metal		Screaming for Vengeance	Judas Priest	1980
+rbtp_metal		Shockwave	Black Tide	2000
+rbtp_metal		Thrasher	Evile	2000
+rbtp_metal		Transmaniacon MC	Blue Öyster Cult	1970
+rbtp_metal		Two Weeks	All That Remains	2000
+rbtp_metal		Waking the Demon	Bullet for My Valentine	2000
+rbtp_country2		That's How Country Boys Roll	Billy Currington	2000
+rbtp_country2		Single White Female	Chely Wright	1990
+rbtp_country2		Alright	Darius Rucker	2000
+rbtp_country2		Awful, Beautiful Life	Darryl Worley	2000
+rbtp_country2		Sideways	Dierks Bentley	2000
+rbtp_country2		Intentional Heartache	Dwight Yoakam	2000
+rbtp_country2		Man of Me	Gary Allan	2000
+rbtp_country2		Twang	George Strait	2000
+rbtp_country2		Crazy Town	Jason Aldean	2010
+rbtp_country2		Ring of Fire	Johnny Cash	1960
+rbtp_country2		Backwoods	Justin Moore	2000
+rbtp_country2		Kiss a Girl	Keith Urban	2000
+rbtp_country2		Perfect Day	Lady Antebellum	2010
+rbtp_country2		Giddy On Up	Laura Bell Bundy	2010
+rbtp_country2		Rain is a Good Thing	Luke Bryan	2000
+rbtp_country2		Mama Tried	Merle Haggard	1960
+rbtp_country2		Summer Nights	Rascal Flatts	2000
+rbtp_country2		The Night the Lights Went Out in Georgia	Reba McEntire	1990
+rbtp_country2		Party for Two (with Billy Currington)	Shania Twain	2000
+rbtp_country2		Settlin'	Sugarland	2000
+rbtp_country2		Ride	Trace Adkins	2000

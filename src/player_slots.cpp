@@ -118,6 +118,9 @@ void Register(rex::ui::IUISystem& ui) {
   player_choices::Register();
   rex::ui::PlayerBarConfig config;
   config.name = UserName;
+#ifdef __PROSPERO__
+  config.other_button = rex::hid::kPadY;  // held: a controller may have no touch pad (docs/PS5.md)
+#endif
   config.rows = player_choices::Rows;
   config.closed = player_choices::Save;
   ui.SetPlayerBar(std::move(config));

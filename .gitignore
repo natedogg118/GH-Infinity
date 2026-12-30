@@ -24,3 +24,4 @@ CLAUDE.local.md
 local_docs/
 
 *.log
+__pycache__/

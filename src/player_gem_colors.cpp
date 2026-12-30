@@ -25,8 +25,12 @@
 
 #include "gem_colors.h"
 #include "guest_qb.h"
+#include "highway_style.h"
+#include "keyboard.h"
 #include "player_choices.h"
+#include "song_buttons.h"
 #include "settings.h"
+#include <rex/hid/input_system.h>
 #include <rex/kernel/heap.h>
 #include <rex/kernel/title_runtime.h>
 #include <rex/logging/log_category.h>
@@ -88,8 +92,10 @@ constexpr std::string_view kDrumNames[] = {
 // alone without a multipass entry).
 struct Material {
   uint32_t name;
+  int lane;  // whose copy it is: the lanes can share a material (Star Power's), and Modern's pictures are a lane's
   bool overlay;
   std::vector<uint32_t> passes;
+  int effect = 0;  // highway_style::Part's
 };
 // A colour a definition reads: its property's name and where from (gem_colors::NoteColors' key).
 struct Property {
@@ -99,11 +105,14 @@ struct Property {
 struct Name {
   uint32_t component;  // the lane's component that holds it
   uint32_t original;
+  int lane;
 };
 struct Place {
   uint32_t address;
   uint32_t color;
 };
+
+constexpr size_t kHitMaterials = std::size(highway_style::kEffects);
 
 struct Player {
   std::array<std::vector<Name>, kFamilies> names;
@@ -112,6 +121,11 @@ struct Player {
   std::vector<Place> places;
   uint32_t user = player_choices::kUsers;
   std::optional<std::string> written;  // the choice its copies have
+  std::vector<highway_style::Part> parts;  // a guitar's copies, for the highway's style
+  bool lefty = false;
+  highway_style::Look look;  // the one its copies have
+  std::array<gem_colors::NoteColors::mapped_type, 5> lit{};  // the lanes' colours for a hit
+  std::array<std::array<uint32_t, kHitMaterials>, 5> hits{};  // where a hit's sprites keep theirs
 };
 
 // All of it on the game's main thread, where its scripts run.
@@ -157,31 +171,40 @@ uint32_t NameOf(const uint8_t* base, uint32_t s) {
   return c ? L32(base, c + 8) : 0;
 }
 
-uint32_t CopyName(uint32_t name, size_t family, uint32_t player) {
-  return QbKeyAppend(QbKeyAppend(name, kSuffix[family]), std::to_string(player));
+uint32_t CopyName(uint32_t name, size_t family, uint32_t player, int lane) {
+  const uint32_t copy = QbKeyAppend(QbKeyAppend(name, kSuffix[family]), std::to_string(player));
+  return family == kGuitar ? QbKeyAppend(copy, "_l" + std::to_string(lane)) : copy;
 }
 
-// Each material that is made for a player's copies: each(its definition, its name, its first pass's name).
+// A lane by its colour's name in button_models: 0 green to 4 orange, 5 the open note.
+int LaneOf(uint32_t name) {
+  static const std::array<uint32_t, 5> lanes = {QbKey("green"), QbKey("red"), QbKey("yellow"), QbKey("blue"),
+                                                QbKey("orange")};
+  return int(std::find(lanes.begin(), lanes.end(), name) - lanes.begin());
+}
+
+// Each material that is made for a player's copies: each(its definition, its name, its first pass's name, whose it is).
 template <typename Each>
 void EachCopy(size_t family, uint32_t player, Each&& each) {
   for (const Material& m : g_materials[family]) {
-    uint32_t first = CopyName(m.name, family, player);
+    uint32_t first = CopyName(m.name, family, player, m.lane);
     if (m.overlay) first = QbKeyAppend(first, kOverlay);
     for (size_t i = 0; i < m.passes.size(); ++i) {
-      each(m.passes[i], i == 0 ? first : QbKeyAppend(first, "_pass" + std::to_string(i + 1)), first);
+      each(m.passes[i], i == 0 ? first : QbKeyAppend(first, "_pass" + std::to_string(i + 1)), first, m);
     }
   }
 }
 
-// The lanes' names of materials: named(the component, the lane's name for it).
+// The lanes' names of materials: named(the component, the lane's name for it, the lane).
 template <typename Named>
 void EachName(const uint8_t* base, const char* global, uint32_t player, Named&& named) {
   const std::vector<uint32_t> players = ArrayStructs(base, GlobalArray(base, global));
   if (player > players.size()) return;
   for (uint32_t lane = L32(base, players[player - 1] + 4); lane; lane = L32(base, lane + 12)) {
     if (base[lane + 2] != kTypeStruct) continue;
+    const int number = LaneOf(L32(base, lane + 4));
     for (uint32_t c = L32(base, L32(base, lane + 8) + 4); c; c = L32(base, c + 12)) {
-      if (base[c + 2] == kTypeName) named(c, L32(base, c + 4));
+      if (base[c + 2] == kTypeName) named(c, L32(base, c + 4), number);
     }
   }
 }
@@ -215,7 +238,7 @@ uint32_t Ask(uint8_t* base) {
   p.user = player_choices::UserOfPlayer(player);
   if (p.user >= player_choices::kUsers || p.made[family] || p.failed[family]) return 0;
   uint32_t count = 0;
-  EachCopy(family, player, [&](uint32_t definition, uint32_t name, uint32_t first) {
+  EachCopy(family, player, [&](uint32_t definition, uint32_t name, uint32_t first, const Material&) {
     S32(base, g_lists[kFrom] + 4 * count, definition);
     S32(base, g_lists[kCopy] + 4 * count, name);
     S32(base, g_lists[kFirst] + 4 * count, first);
@@ -231,21 +254,11 @@ uint32_t Ask(uint8_t* base) {
 // each, and pass, 160 bytes each; a parameter's place counts vectors in the pixel shader's (+132) or the vertex
 // shader's (+124).
 void AddPlaces(const uint8_t* base, uint32_t material, const Property& property, std::vector<Place>& places) {
-  const uint32_t shader = L32(base, material + 116), technique = L32(base, material + 152);
-  if (!shader || technique >= L32(base, shader + 24)) return;
-  const uint32_t t = L32(base, shader + 28) + 88 * technique;
-  const uint32_t passes = L32(base, t + 12), list = L32(base, t + 16);
-  for (uint32_t i = 0; i < passes; ++i) {
-    const uint32_t count = L32(base, list + 160 * i + 56), parameters = L32(base, list + 160 * i + 60);
-    for (uint32_t n = 0; n < count; ++n) {
-      const uint32_t parameter = parameters + 52 * n;
-      if (L32(base, parameter + 12) != property.name) continue;
-      const uint32_t kind = L32(base, parameter + 20), at = 16 * L32(base, parameter + 28);
-      if (kind & 2) places.push_back({L32(base, material + 132) + at, property.color});
-      if (kind & 1) places.push_back({L32(base, material + 124) + at, property.color});
-      return;
-    }
-  }
+  const uint32_t parameter = highway_style::FindParameter(base, material, property.name);
+  if (!parameter) return;
+  const uint32_t kind = L32(base, parameter + 20), at = 16 * L32(base, parameter + 28);
+  if (kind & 2) places.push_back({L32(base, material + 132) + at, property.color});
+  if (kind & 1) places.push_back({L32(base, material + 124) + at, property.color});
 }
 
 // $ghwor_gem_done: the copies just made taken in, and the player's lanes given their names, or the game's own for a
@@ -256,14 +269,22 @@ void Done(uint8_t* base) {
   const size_t family = Global(base, "ghwor_gem_drums") ? kDrums : kGuitar;
   if (player < 1 || player > kPlayers) return;
   Player& p = g_players[player - 1];
+  p.lefty = Global(base, "ghwor_gem_lefty") != 0;
   if (!g_made.empty()) {
     size_t missing = 0;
     std::vector<Place> places;
-    EachCopy(family, player, [&](uint32_t definition, uint32_t name, uint32_t) {
+    std::vector<highway_style::Part> parts;
+    EachCopy(family, player, [&](uint32_t definition, uint32_t name, uint32_t, const Material& m) {
       const auto made = g_made.find(name);
       if (made == g_made.end()) {
         ++missing;
         return;
+      }
+      if (family == kGuitar) {
+        if (m.effect) p.hits[size_t(m.lane)][size_t(m.effect - 1)] = highway_style::ColorOf(base, made->second);
+        parts.push_back({made->second, definition, m.lane,
+                         std::any_of(m.passes.begin(), m.passes.end(), highway_style::IsHammerPass),
+                         std::any_of(m.passes.begin(), m.passes.end(), highway_style::IsTapPass), m.effect});
       }
       const auto properties = g_properties.find(definition);
       if (properties == g_properties.end()) return;
@@ -275,6 +296,7 @@ void Done(uint8_t* base) {
     } else {
       p.made[family] = true;
       p.places.insert(p.places.end(), places.begin(), places.end());
+      p.parts.insert(p.parts.end(), parts.begin(), parts.end());
       p.written.reset();
       const uint32_t manager = L32(base, kMemoryManager);
       const uint32_t heap = g_heap == kNoHeap ? 0 : L32(base, manager + 4 * g_heap);
@@ -287,9 +309,10 @@ void Done(uint8_t* base) {
   for (size_t f = 0; f < kFamilies; ++f) {
     if (!p.made[f]) continue;
     for (const Name& name : p.names[f]) {
-      S32(base, name.component + 8, own ? CopyName(name.original, f, player) : name.original);
+      S32(base, name.component + 8, own ? CopyName(name.original, f, player, name.lane) : name.original);
     }
   }
+  if (const uint32_t node = GlobalNode(base, QbKey("ghwor_gem_hits"))) S32(base, node + 12, own && p.made[kGuitar] && family == kGuitar);
   g_dirty = true;
 }
 
@@ -317,6 +340,18 @@ void WriteShared(uint8_t* base) {
   }
   WriteColors(base, places, gem_colors::ColorsOf(base, {}));
   REXLOG_INFO("[gem colors] the flames and Star Power's bolts: {} colours", places.size());
+}
+
+highway_style::Look LookOf(const Player& p) {
+  if (p.parts.empty() || p.user >= player_choices::kUsers) return {};
+  highway_style::Look look;
+  look.modern = player_choices::LaneStyle(p.user) == player_choices::kModern;
+  if (!look.modern) return {};
+  rex::hid::IInputSystem* input = InputSystem();
+  look.labels = input && input->PlaysGh3Layout(p.user);
+  look.lefty = p.lefty;
+  look.buttons = song_buttons::Lanes();
+  return look;
 }
 
 }  // namespace
@@ -365,21 +400,31 @@ void Prepare(uint8_t* base) {
     return all ? passes : std::vector<uint32_t>();
   };
   // The ones each player's lanes name; every player's lanes name the same.
-  std::array<std::set<uint32_t>, kFamilies> taken;
+  std::array<std::set<std::pair<uint32_t, int>>, kFamilies> taken;
   for (uint32_t player = 1; player <= kPlayers; ++player) {
     for (const char* global : {"button_models", "button_up_models"}) {
-      EachName(base, global, player, [&](uint32_t component, uint32_t use) {
+      EachName(base, global, player, [&](uint32_t component, uint32_t use, int lane) {
         const uint32_t name = L32(base, component + 8), overlay = QbKeyAppend(name, kOverlay);
         const std::vector<uint32_t> passes = passes_of(name), over = passes_of(overlay);
         const bool colored = std::any_of(passes.begin(), passes.end(),
                                          [](uint32_t pass) { return g_properties.contains(pass); });
-        if (!colored || (over.empty() && multipass.contains(overlay))) return;
+        const bool styled = !passes.empty() && !IsDrum(use) && highway_style::NeedsCopy(name);
+        if ((!colored && !styled) || (over.empty() && multipass.contains(overlay))) return;
         const size_t family = IsDrum(use) ? kDrums : kGuitar;
-        g_players[player - 1].names[family].push_back({component, name});
-        if (!taken[family].insert(name).second) return;
-        g_materials[family].push_back({name, false, passes});
-        if (!over.empty()) g_materials[family].push_back({name, true, over});
+        g_players[player - 1].names[family].push_back({component, name, lane});
+        if (!taken[family].insert({name, family == kGuitar ? lane : 0}).second) return;
+        g_materials[family].push_back({name, lane, false, passes});
+        if (!over.empty()) g_materials[family].push_back({name, lane, true, over});
       });
+    }
+  }
+  // A hit's sprites of the Modern style: ours, by names of our own.
+  if (defined.contains(QbKey(highway_style::kEffectMaterial)) && !g_materials[kGuitar].empty()) {
+    for (int lane = 0; lane < 5; ++lane) {
+      for (int i = 0; i < int(std::size(highway_style::kEffects)); ++i) {
+        g_materials[kGuitar].push_back(
+            {QbKey(highway_style::kEffects[i]), lane, false, {QbKey(highway_style::kEffectMaterial)}, i + 1});
+      }
     }
   }
   if (g_materials[kGuitar].empty() || g_materials[kDrums].empty()) {
@@ -393,13 +438,13 @@ void Prepare(uint8_t* base) {
     EachCopy(f, 1, [&count](auto&&...) { ++count; });
     longest = std::max(longest, count);
   }
-  const uint32_t size = uint32_t(8 * 20 + kLists * (16 + 4 * longest));
+  const uint32_t size = uint32_t(10 * 20 + kLists * (16 + 4 * longest));
   const uint32_t block = memory->SystemHeapAlloc(size);
   if (!block) return;
   Arena arena(base, block, size);
   bool ok = longest > 1;
   for (const char* name :
-       {"ghwor_gem_player", "ghwor_gem_drums", "ghwor_gem_ask", "ghwor_gem_done", "ghwor_gem_count"}) {
+       {"ghwor_gem_player", "ghwor_gem_drums", "ghwor_gem_lefty", "ghwor_gem_hits", "ghwor_gem_ask", "ghwor_gem_done", "ghwor_gem_count"}) {
     ok = SetGlobal(base, arena, QbKey(name), kTypeInteger, 0) && ok;
   }
   for (size_t i = 0; ok && i < kLists; ++i) {
@@ -421,6 +466,10 @@ void Prepare(uint8_t* base) {
               g_materials[kGuitar].size(), g_materials[kDrums].size(), g_shared.size());
 }
 
+void OnTexture(uint32_t material, uint32_t sampler, uint32_t picture, uint32_t texture) {
+  if (t_making) highway_style::Taken(material, sampler, picture, texture);
+}
+
 bool OnResolve(uint8_t* base, uint32_t component) {
   if (!g_ready) return false;
   static const uint32_t kAsk = QbKey("ghwor_gem_ask"), kDone = QbKey("ghwor_gem_done");
@@ -439,9 +488,34 @@ bool OnResolve(uint8_t* base, uint32_t component) {
   return true;
 }
 
+bool Modern(uint32_t player) { return player >= 1 && player <= kPlayers && g_players[player - 1].look.modern; }
+
+bool Lefty(uint32_t player) { return player >= 1 && player <= kPlayers && g_players[player - 1].lefty; }
+
+void TintHits(uint32_t player, int lane, bool star_power, float white) {
+  uint8_t* base = GuestBase();
+  if (!base || player < 1 || player > kPlayers || lane < 0 || lane >= 5) return;
+  const Player& p = g_players[player - 1];
+  std::array<float, 4> c = p.lit[size_t(lane)];
+  if (star_power) c = {0.2f, 1.0f, 1.2f, 1.0f};
+  for (size_t i = 0; i < kHitMaterials; ++i) {
+    const float w = i == 0 ? std::max(white, 0.45f) : white;  // the outline is never the bare colour
+    const auto mix = [&](int n) { return (std::min(c[size_t(n)], 1.3f) * (1 - w) + w) * 1.5f; };
+    if (i + 1 == kHitMaterials) {
+      highway_style::Tint(base, p.hits[size_t(lane)][i], 1.5f, 1.32f, 0.76f);  // the sparks
+    } else {
+      highway_style::Tint(base, p.hits[size_t(lane)][i], mix(0), mix(1), mix(2));
+    }
+  }
+}
+
 void OnMainFrame() {
   if (!g_ready) return;
   const uint32_t generation = player_choices::Generation();
+  // A controller taken up in the place of a guitar, or the other way round: the labels with it.
+  for (const Player& p : g_players) {
+    if (p.look.modern && LookOf(p) != p.look) g_dirty = true;
+  }
   if (!g_dirty && generation == g_generation) return;
   g_dirty = false;
   g_generation = generation;
@@ -454,8 +528,23 @@ void OnMainFrame() {
     if (p.places.empty() || p.user >= player_choices::kUsers) continue;
     const std::string own = player_choices::NoteColors(p.user);
     std::string choice = !own.empty() ? own : !launcher.empty() ? launcher : gem_colors::kGameColors;
-    if (p.written == choice) continue;
-    WriteColors(base, p.places, gem_colors::ColorsOf(base, choice));
+    const highway_style::Look look = LookOf(p);
+    if (p.written == choice && p.look == look) continue;
+    const gem_colors::NoteColors colors = gem_colors::ColorsOf(base, choice);
+    WriteColors(base, p.places, colors);
+    static constexpr const char* kLit[] = {"col_now_green_brite", "col_now_red_brite", "col_now_yellow_brite",
+                                           "col_now_blue_brite", "col_now_orange_brite"};
+    for (size_t lane = 0; lane < p.lit.size(); ++lane) {
+      if (const auto lit = colors.find(QbKey(kLit[lane])); lit != colors.end()) p.lit[lane] = lit->second;
+    }
+    if (look.modern || p.look.modern) highway_style::Apply(base, p.parts, look);
+    for (const highway_style::Part& part : p.parts) {
+      if (!look.modern || part.lane > 4 || part.definition != QbKey(highway_style::kNeckMaterial)) continue;
+      const auto& c = p.lit[size_t(part.lane)];
+      const auto dark = [&c](size_t n) { return std::min(c[n], 1.0f) * 0.5f; };
+      highway_style::Tint(base, highway_style::ColorOf(base, part.material), dark(0), dark(1), dark(2));
+    }
+    p.look = look;
     REXLOG_INFO("[gem colors] player {}: {}{}", i + 1, choice, own.empty() ? ", the launcher's" : "");
     p.written = std::move(choice);
   }

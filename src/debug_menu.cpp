@@ -1,5 +1,5 @@
 // ghwor - the game's own debug menu, offered in the main menu and the pause menu; and the script interpreter's hooks
-// that src/intro.cpp, src/online_text.cpp and the mods (src/mods.cpp, through src/script_globals.cpp) share.
+// that src/intro.cpp and the mods (src/mods.cpp, through src/script_globals.cpp) share.
 //
 // The game ships Neversoft's debug menu (scripts\guitar\debug_menu_data.qb and debug_menu_funcs.qb): UIstate_debug
 // (its layout in ui_debug.pak) opens debug_submenus' "main" menu: In Game (Play Song, Skip Into Song, Change Venue,
@@ -28,6 +28,7 @@
 #include "settings.h"
 #include "boot_timing.h"
 #include "broken_songs.h"
+#include "phone_page.h"
 #include "song_search.h"
 #include <rex/logging/log_category.h>
 #include <rex/ppc/context.h>
@@ -41,7 +42,8 @@
 
 #include "intro.h"
 #include "mods.h"
-#include "online_text.h"
+#include "own_menus.h"
+#include "player_records.h"
 #include "player_gem_colors.h"
 #include "script_globals.h"
 
@@ -73,7 +75,7 @@ bool ModReads() {
 // movie, the sharing prompt's skip with online play, or the start's timing until its content search is logged. ModReads first, so the mods are configured before
 // script::Pending() is asked.
 bool Active() {
-  return ModReads() || DebugMenu() || ghwor::IntroSkipPending() || ghwor::SocialPromptSkipActive() ||
+  return ModReads() || DebugMenu() || ghwor::IntroSkipPending() ||
          ghwor::boot_timing::Watching();
 }
 
@@ -155,13 +157,14 @@ void GHWoRScriptEvalLeaveHook() {
 // [[midasm_hook]] 0x8239B040 (the entry of sub_8239B040: a "$name" component resolved to the global's value),
 // return_on_true: r3 = the component. enable_button_cheats read by the menus' scripts, enable_debug_menus by the main
 // menu's (with ghwor_debug_menu), and autolaunch_go and g_skip_intro_movie by the boot's scripts (with
-// ghwor_skip_intro, src/intro.cpp), and g_skip_social_networks by the boot's sharing prompt (with ghwor_online_text and
-// online play, src/online_text.cpp) become the integer 1. The mods' changes of script data are written before the first
+// ghwor_skip_intro, src/intro.cpp) become the integer 1. The mods' changes of script data are written before the first
 // read of any global they change, and their reads as another value made (src/script_globals.cpp); after those changes
 // only the reads need the hook.
 bool GHWoRGlobalResolveHook(PPCRegister& r3) {
   // The song list's search (src/song_search.cpp): $ghwor_song_search_count, whatever else is on.
-  if (uint8_t* base = GuestBase(); base && r3.u32 && song_search::OnResolve(base, r3.u32)) {
+  if (uint8_t* base = GuestBase(); base && r3.u32 && (song_search::OnResolve(base, r3.u32) || ghwor::phone_page::OnResolve(base, r3.u32) ||
+                                                       ghwor::own_menus::OnResolve(base, r3.u32) ||
+                                                       ghwor::player_records::OnResolve(base, r3.u32))) {
     return true;
   }
   // Each player's own notes' colours (src/player_gem_colors.cpp): $ghwor_gem_ask and $ghwor_gem_done.
@@ -197,8 +200,7 @@ bool GHWoRGlobalResolveHook(PPCRegister& r3) {
     return false;
   }
   ghwor::boot_timing::OnRead(script, global);
-  if (!DebugMenuReadsAsOne(script, global) && !ghwor::IntroReadsAsOne(script, global) &&
-      !ghwor::OnlineReadsAsOne(script, global)) {
+  if (!DebugMenuReadsAsOne(script, global) && !ghwor::IntroReadsAsOne(script, global)) {
     return false;
   }
   base[component + 2] = kTypeInteger;

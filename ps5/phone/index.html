@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080404">
+<title>GH: Infinity</title>
+<link rel="icon" type="image/png" href="emblem.png">
+<link rel="apple-touch-icon" href="emblem.png">
+<style>
+/* GH: Infinity — PS5 Companion Web UI (mobile-first & desktop-friendly) */
+@font-face{font-family:Display;src:url(display.ttf);font-display:swap}
+@font-face{font-family:Body;src:url(body.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Body;src:url(bold.ttf);font-weight:700;font-display:swap}
+:root{
+  color-scheme:dark;
+  --bg:#080404;
+  --surface:#140d0c;
+  --surface-2:#1d1412;
+  --surface-3:#281c19;
+  --glass:rgba(16,10,9,.86);
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.18);
+  --text:#f6f0ea;
+  --soft:#cbbeb7;
+  --dim:#9a8d87;
+  --fire:#f26b3a;
+  --fire-hi:#ff9460;
+  --fire-bg:rgba(242,107,58,.16);
+  --on:#1a0703;
+  --ok:#4eca84;
+  --ok-bg:rgba(78,202,132,.14);
+  --warn:#ebc447;
+  --warn-bg:rgba(235,196,71,.14);
+  --bad:#f27366;
+  --bad-bg:rgba(242,115,102,.15);
+  --r-sm:10px;--r-md:14px;--r-lg:18px;--r-pill:999px;
+  --nav-h:calc(62px + env(safe-area-inset-bottom));
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--text);font:500 15px/1.4 Body,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;min-height:100dvh;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none}
+button:disabled{cursor:default;opacity:.42}
+:focus-visible{outline:2px solid var(--fire-hi);outline-offset:2px}
+h1,h2{font-family:Display,Body,sans-serif;font-weight:400;margin:0;letter-spacing:-.02em}
+h3{margin:0;font-size:15px;font-weight:700}
+p{margin:0}
+ul{list-style:none;margin:0;padding:0}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--soft)}
+.dim{color:var(--dim)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Ambient artwork */
+#art{position:fixed;inset:0 0 auto;height:340px;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,4,4,.10),rgba(8,4,4,.35) 55%,var(--bg)),
+             url(title.jpg) 60% 24%/cover no-repeat;opacity:.9;transition:opacity .25s,height .25s}
+body.locked #art{height:100dvh;opacity:1}
+
+/* Lock Screen */
+#lock-wrap{min-height:100dvh;display:grid;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+#lock{width:100%;max-width:380px;padding:28px 24px;border-radius:24px;background:rgba(16,10,9,.90);backdrop-filter:blur(16px);border:1px solid var(--line-2);box-shadow:0 20px 60px rgba(0,0,0,.65);text-align:center}
+#lock .eyebrow{color:var(--fire-hi);letter-spacing:.26em;font-size:12px;font-weight:700;text-transform:uppercase;margin-bottom:6px}
+#lock h1{line-height:0;margin-bottom:14px}
+#lock h1 img{width:min(100%,260px);height:auto}
+#lock .sub{color:var(--soft);font-size:14px;margin-bottom:20px}
+#pin{width:100%;height:62px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--surface-2);font-size:30px;font-weight:700;letter-spacing:.35em;text-align:center;padding:0 12px 0 22px;margin-bottom:12px}
+#pin:focus{border-color:var(--fire);outline:none;box-shadow:0 0 0 3px var(--fire-bg)}
+#lock-err{min-height:1.4em;color:var(--bad);font-size:14px;font-weight:700;margin-top:12px}
+#lock-retry{margin-top:10px;width:100%}
+#lock .foot{color:var(--dim);font-size:12.5px;margin-top:16px}
+
+/* Shared Controls */
+.btn,.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r-pill);font-weight:700;font-size:14px;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.btn-fire{background:var(--fire);color:var(--on)}
+.btn-fire:hover:not(:disabled){background:var(--fire-hi)}
+.btn-fire:disabled{background:var(--surface-3);color:var(--dim);opacity:1}
+.btn-sec,.pill{background:var(--surface-2);border:1px solid var(--line);color:var(--text)}
+.btn-sec:hover:not(:disabled),.pill:hover:not(:disabled){border-color:var(--line-2);background:var(--surface-3)}
+.btn-danger{background:var(--bad-bg);border:1px solid rgba(242,115,102,.4);color:var(--bad)}
+.btn-ghost{background:transparent;color:var(--soft);padding:0 12px}
+.btn-ghost:hover:not(:disabled){color:var(--text);background:rgba(255,255,255,.06)}
+.btn-sm{min-height:36px;padding:0 12px;font-size:13px}
+.pill[aria-pressed=true]{background:var(--fire-bg);border-color:var(--fire);color:var(--fire-hi)}
+.pill small{color:var(--dim);font-weight:500;font-size:12.5px}
+.pill[aria-pressed=true] small{color:var(--fire-hi);opacity:.85}
+.ico-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--text);display:grid;place-items:center;transition:background .12s,border-color .12s}
+.ico-btn:hover:not(:disabled){background:var(--surface-3);border-color:var(--line-2)}
+.ico-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.ico-btn[aria-pressed=true]{background:var(--fire-bg);border-color:var(--fire);color:var(--fire-hi)}
+.ico-btn.go{background:var(--fire);border-color:transparent;color:var(--on)}
+.ico-btn.go:hover:not(:disabled){background:var(--fire-hi)}
+.ico-btn.go svg{fill:currentColor}
+.ico-btn.go:disabled{background:var(--surface-3);color:var(--dim);opacity:1}
+.ico-btn.sm{width:38px;height:38px}
+.input,select{height:44px;min-width:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);padding:0 14px;color:var(--text)}
+.input:focus,select:focus{border-color:var(--fire);outline:none}
+.input::placeholder{color:var(--dim)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:var(--r-pill);font-size:12px;font-weight:700;background:var(--surface-3);color:var(--soft);white-space:nowrap}
+.badge.fire{background:var(--fire-bg);color:var(--fire-hi)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.fps-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:var(--r-pill);font-size:12px;font-weight:700;letter-spacing:.02em;background:var(--surface-3);border:1px solid var(--line);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fps-badge.hi{border-color:rgba(78,202,132,.4);background:var(--ok-bg);color:var(--ok)}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.dot.play{background:var(--fire);box-shadow:0 0 12px var(--fire)}
+.dot.warn{background:var(--warn)}
+.dot.bad{background:var(--bad)}
+
+/* Top Header + Persistent Now Playing Bar */
+#topbar{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top-inner{max-width:1440px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{display:flex;align-items:center;gap:8px;flex:none}
+.brand img{width:36px;height:36px;flex:none}
+.brand-name{font-family:Display,Body,sans-serif;font-size:clamp(16px,4.6vw,20px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+@media (max-width:480px){.brand img{width:42px;height:42px}.brand-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+#desk-nav{display:none;gap:4px;padding:3px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line)}
+#desk-nav button{position:relative;min-height:38px;padding:0 16px;border-radius:var(--r-pill);color:var(--soft);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+#desk-nav button[aria-current=page]{background:var(--text);color:var(--on)}
+#desk-nav button:hover:not([aria-current=page]){color:var(--text)}
+.nav-count{font-size:12px;padding:1px 7px;border-radius:var(--r-pill);background:rgba(255,255,255,.14);font-variant-numeric:tabular-nums}
+#desk-nav button[aria-current=page] .nav-count{background:rgba(26,7,3,.18);color:var(--on)}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:none}
+#now-btn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line);text-align:left;min-height:42px;transition:border-color .15s}
+#now-btn:hover{border-color:var(--line-2)}
+#now-text{min-width:0;flex:1}
+#now-l1,#now-l2{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#now-l1{font-size:13.5px;font-weight:700;line-height:1.25}
+#now-l2{font-size:12px;color:var(--soft);line-height:1.25}
+#restart-bar{padding:8px max(16px,calc((100% - 1408px)/2));background:rgba(235,196,71,.12);border-top:1px solid rgba(235,196,71,.28);color:#f7df8a;font-size:13px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+#restart-bar span{flex:1;min-width:0}
+
+/* Mobile Bottom Nav */
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--glass);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:12px;color:var(--dim);font-size:11px;font-weight:700;padding:0 2px}
+#tabbar button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabbar button[aria-current=page]{color:var(--fire-hi)}
+#tabbar .tab-badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--fire);color:var(--on);font-size:11px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+#tabbar .tab-dot{position:absolute;top:6px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--warn)}
+
+/* Main Container */
+main{max-width:1440px;margin:0 auto;padding:16px 16px calc(var(--nav-h) + 84px)}
+.seg{display:inline-flex;padding:4px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);gap:2px}
+.seg button{min-height:38px;padding:0 16px;border-radius:var(--r-pill);color:var(--soft);font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--text);color:var(--on)}
+.seg button small{opacity:.7;font-weight:500}
+.seg.full{display:flex;width:100%}
+.seg.full button{flex:1}
+
+/* Search Input with Clear Button */
+.search-box{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+.search-box input{width:100%;padding-left:38px;padding-right:38px}
+.search-box .s-ico{position:absolute;left:12px;width:17px;height:17px;color:var(--dim);pointer-events:none}
+.search-box .s-clr{position:absolute;right:4px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--dim)}
+.search-box .s-clr:hover{color:var(--text);background:rgba(255,255,255,.08)}
+.search-box .s-clr svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+
+/* Library Layout */
+.lib-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.lib-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:2px 16px 4px}
+.chip-row::-webkit-scrollbar{display:none}
+.active-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.meta-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px;color:var(--soft);font-size:13.5px}
+.lib-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.lib-grid>*{min-width:0}
+.lib-main{min-width:0}
+
+/* Downloads Tray */
+#dl-tray{margin:12px 0;padding:12px 14px}
+#dl-tray .dl-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.dl-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.dl-item:first-child{border-top:0}
+.dl-info{flex:1;min-width:0}
+.dl-info b,.dl-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-info span{font-size:13px;color:var(--soft)}
+progress{width:100%;height:5px;margin-top:6px;accent-color:var(--fire);border-radius:99px}
+.imp-row{padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.imp-row>div:first-child{flex:1;min-width:200px}
+.imp-row b{overflow-wrap:anywhere}
+.imp-row p{margin:3px 0 0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.imp-row p.warn{color:#f7df8a}
+.imp-acts{display:flex;gap:8px;flex-wrap:wrap}
+.imp-how{margin:6px 0 12px;padding-left:18px;display:grid;gap:6px;font-size:14px}
+#import-body h2{margin:26px 0 8px;font-size:17px}
+#import-body h2:first-child{margin-top:4px}
+#import-body code{overflow-wrap:anywhere}
+#upload-bar{margin:10px 0;padding:12px 14px;display:flex;align-items:center;gap:12px}
+
+/* Song Parts Badges */
+.parts{display:inline-flex;gap:3px;flex:none}
+.parts i{font:700 11px Body,sans-serif;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;background:var(--surface-3);color:#7b706b}
+.parts i.y{background:#7d2e14;color:#ffd8c4}
+
+/* Song Rows (Mobile Cards) & Table (Desktop) */
+.song-list{display:flex;flex-direction:column}
+.group-hd{padding:18px 0 6px;color:var(--fire-hi);font:400 14px Display,Body,sans-serif;letter-spacing:.02em;border-bottom:1px solid var(--line)}
+.song-row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:10px;transition:background .1s}
+.song-row:hover{background:rgba(255,255,255,.03)}
+.song-row.sel{background:linear-gradient(90deg,var(--fire-bg),transparent);box-shadow:inset 3px 0 var(--fire)}
+.song-pick{flex:1;min-width:0;text-align:left;padding:2px 0;display:flex;flex-direction:column;gap:2px}
+.song-pick b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.song-pick .sub{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--soft)}
+.song-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.song-acts{display:flex;align-items:center;gap:6px;flex:none}
+.chk{width:40px;height:40px;display:grid;place-items:center;flex:none;cursor:pointer}
+.chk input{width:19px;height:19px;accent-color:var(--fire);margin:0;cursor:pointer}
+
+/* Desktop Table */
+.tbl-wrap{display:none}
+table.lib-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+table.lib-tbl th{padding:0;text-align:left;border-bottom:1px solid var(--line-2)}
+table.lib-tbl th button{width:100%;min-height:42px;padding:0 8px;text-align:left;color:var(--dim);font-size:12.5px;font-weight:700;white-space:nowrap}
+table.lib-tbl th[aria-sort] button{color:var(--fire-hi)}
+table.lib-tbl td{padding:7px 8px;border-bottom:1px solid var(--line);height:54px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+table.lib-tbl tbody tr{cursor:pointer}
+table.lib-tbl tbody tr:hover{background:rgba(255,255,255,.04)}
+table.lib-tbl tbody tr.sel{background:linear-gradient(90deg,var(--fire-bg),rgba(242,107,58,.03));box-shadow:inset 3px 0 var(--fire)}
+.c-chk{width:42px;padding:0!important}.c-title{width:auto}.c-artist{width:22%}.c-genre{width:13%}.c-year{width:62px}.c-len{width:68px}.c-parts{width:106px}.c-hard{width:96px}.c-act{width:108px;text-align:right}
+.c-title-btn{display:block;width:100%;text-align:left;color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}
+.c-title-sub{display:block;font-size:12px;color:var(--fire-hi);font-weight:700}
+
+/* Detail Drawer / Inspector */
+#detail-backdrop{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
+#detail{padding:18px;background:var(--surface);border:1px solid var(--line-2)}
+#detail.drawer{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;max-width:540px;margin:0 auto;max-height:80dvh;overflow-y:auto;border-radius:22px;box-shadow:0 16px 60px rgba(0,0,0,.85)}
+.detail-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+#detail .art{display:block;width:100%;max-width:220px;aspect-ratio:1;border-radius:14px;object-fit:cover;background:var(--surface-3);margin:0 auto 14px}
+#detail h2{font-size:24px;line-height:1.1;overflow-wrap:anywhere}
+#detail dl{margin:12px 0 16px}
+#detail dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+#detail dt{color:var(--dim)}
+#detail dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
+.detail-acts{display:flex;flex-direction:column;gap:8px}
+.detail-acts>*{width:100%}
+
+/* Bulk Action Bar */
+#bulk{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 12px);display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--r-pill);background:var(--surface-3);border:1px solid var(--line-2);box-shadow:0 10px 36px rgba(0,0,0,.78);max-width:calc(100% - 24px)}
+
+/* Queue & Playlists */
+.q-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.q-grid>*{min-width:0}
+.panel{padding:18px}
+.panel-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.panel-hd h2{font-size:26px;line-height:1.05}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.q-item{display:flex;align-items:center;gap:8px;padding:10px 6px;border-bottom:1px solid var(--line);border-radius:10px}
+.q-item.drag-over{outline:2px solid var(--fire)}
+.q-idx{width:24px;text-align:right;color:var(--dim);font-size:13px;font-weight:700;flex:none}
+.pl-card{padding:14px;border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--line);margin-bottom:10px}
+.pl-card.drop{outline:2px solid var(--fire)}
+.pl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.pl-top b{font-size:16px;overflow-wrap:anywhere}
+.pl-acts{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Timing Report */
+#guitar-body{margin-bottom:16px}#guitar-body:empty{display:none}
+.guitar-keys{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.guitar-key{--key:#8b8f98;border:2px solid var(--key);border-radius:999px;padding:6px 12px;font-size:14px;opacity:.55}
+.guitar-key.seen{opacity:1}.guitar-key.on{background:var(--key);color:#000;opacity:1}
+.guitar-axis{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:14px}.guitar-axis>span:first-child{width:64px}
+.guitar-bar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}.guitar-bar i{display:block;height:100%;background:#ee8722}
+.timing-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.advice-card{padding:18px;border-color:rgba(242,107,58,.4)}
+.advice-card.ok{border-color:rgba(78,202,132,.4)}
+.advice-card.warn{border-color:rgba(235,196,71,.4)}
+.advice-card h3{font-size:18px;margin:4px 0 6px}
+.advice-card ol{margin:10px 0 6px;padding-left:20px;color:var(--text)}
+.advice-card ol li{margin:4px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{padding:14px}
+.tile b{display:block;font-size:clamp(18px,4.5vw,24px);line-height:1.15;margin-bottom:2px}
+.tile span{font-size:12.5px;color:var(--soft)}
+.hist-card{padding:18px}
+.hist-wrap{position:relative;margin-top:24px}
+.bars{display:flex;gap:2px;height:164px;border-bottom:1px solid var(--line-2);background:linear-gradient(90deg,transparent calc(50% - .5px),rgba(255,255,255,.35) 0,rgba(255,255,255,.35) calc(50% + .5px),transparent 0)}
+.bar{flex:1;min-width:0;height:100%;padding:0;display:flex;align-items:flex-end;border-radius:4px 4px 0 0;position:relative}
+.bar i{display:block;width:100%;background:var(--fire);border-radius:3px 3px 0 0;transition:background .1s}
+.bar:hover i,.bar:focus-visible i,.bar[aria-pressed=true] i{background:var(--fire-hi)}
+.median-pin{position:absolute;top:0;bottom:0;width:2px;background:var(--ok);pointer-events:none;box-shadow:0 0 8px var(--ok)}
+.median-pin::after{content:"Median";position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:var(--ok);white-space:nowrap}
+.axis{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;margin-top:6px}
+.grades{width:100%;border-collapse:collapse;margin-top:12px}
+.grades th,.grades td{padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.grades th{text-align:left;font-weight:700}
+.grades td:nth-child(2){color:var(--dim)}
+.grades td:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.t-song-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 10px;border-bottom:1px solid var(--line);border-radius:10px;text-align:left}
+.t-song-btn:hover{background:rgba(255,255,255,.04)}
+.t-song-btn[aria-current=true]{background:var(--fire-bg);box-shadow:inset 3px 0 var(--fire)}
+
+/* Rewards & Records */
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;padding:20px;border-color:rgba(242,107,58,.4);background:radial-gradient(120% 140% at 0 0,rgba(242,107,58,.16),transparent 60%),var(--surface)}
+.ring{--p:0;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--surface) 83%,transparent 84%),conic-gradient(var(--fire) calc(var(--p)*1%),var(--surface-3) 0)}
+.ring div{text-align:center;line-height:1}
+.ring b{display:block;font:400 34px Display,Body,sans-serif}
+.ring span{font-size:12px;color:var(--soft)}
+.lvl h2{font-size:24px;line-height:1.1;margin-bottom:4px}
+.rw{padding:12px 0;border-top:1px solid var(--line)}
+.rw:first-of-type{border-top:0}
+.rw-top{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;font-weight:700}
+.rw-top span{color:var(--soft);font-weight:500}
+.meter{height:8px;border-radius:99px;background:var(--surface-3);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--fire)}
+.meter.done i{background:var(--ok)}
+.rw small{display:block;margin-top:5px;font-size:12.5px;color:var(--dim)}
+.rec-tools{display:flex;gap:8px}
+.rec-parts{margin-top:-6px}
+.rec{border-bottom:1px solid var(--line)}
+.rec:last-child{border-bottom:0}
+.rec-btn{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;text-align:left;padding:12px 4px}
+.rec-btn b,.rec-btn .sub{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-btn .sub{font-size:13px;color:var(--soft)}
+.rec-btn .val{text-align:right;font-size:15px;font-weight:700}
+.stars{color:var(--warn);font-size:13px;letter-spacing:1px;text-align:right}
+.stars i{font-style:normal;color:#5a4d47}
+.rec .grades{margin:0 0 14px}
+@media (min-width:900px){.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:420px){.lvl{gap:14px;padding:16px}.ring{width:96px;height:96px}.ring b{font-size:28px}}
+
+/* Settings */
+.set-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;max-width:1120px;margin:0 auto}
+.set-layout>*{min-width:0}
+.set-side{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:100%}
+.set-pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.set-pills::-webkit-scrollbar{display:none}
+.set-pills button{flex:none;min-height:40px;padding:0 14px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);color:var(--soft);font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.set-pills button[aria-current=true]{background:var(--text);color:var(--on);border-color:transparent}
+.set-body{min-width:0;display:flex;flex-direction:column;gap:16px}
+.set-card{padding:4px 18px 8px}
+.set-card-hd{padding:14px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.set-card-hd h3{color:var(--fire-hi);font-family:Display,Body,sans-serif;font-weight:400;font-size:18px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0}
+.opt-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.opt-help{color:var(--soft);font-size:13px;margin-top:2px;max-width:60ch}
+.opt select{max-width:48vw}
+.opt-full{grid-column:1/-1}
+.sw{position:relative;width:52px;height:30px;padding:0;border:1px solid var(--line-2);border-radius:var(--r-pill);background:var(--surface-3);transition:background .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:var(--soft);transition:transform .15s,background .15s}
+.sw[aria-checked=true]{background:var(--fire);border-color:transparent}
+.sw[aria-checked=true]::after{transform:translateX(22px);background:var(--on)}
+.sw::before{content:"";position:absolute;inset:-8px 0}
+.range-row{display:flex;align-items:center;gap:8px;grid-column:1/-1}
+.range-row input[type=range]{flex:1;height:40px;accent-color:var(--fire);background:none;border:0;padding:0}
+.step-btn{width:36px;height:36px;border-radius:50%;background:var(--surface-3);border:1px solid var(--line);font-weight:700;font-size:18px;display:grid;place-items:center;flex:none}
+.step-btn:hover:not(:disabled){border-color:var(--line-2)}
+details.fold{border-top:1px solid var(--line)}
+details.fold:first-of-type{border-top:0}
+details.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 0;cursor:pointer;font-weight:700}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"\25BE";color:var(--dim);transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+.fold-body{padding-bottom:8px}
+.keys-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pending-dot{width:7px;height:7px;border-radius:50%;background:var(--warn);display:inline-block}
+
+/* Dialogs */
+dialog{width:100%;max-width:620px;max-height:86dvh;margin:auto auto 0;padding:0;border:1px solid var(--line-2);border-bottom:0;border-radius:24px 24px 0 0;background:var(--surface);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.85)}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+.dlg-box{display:flex;flex-direction:column;max-height:86dvh}
+.dlg-hd,.dlg-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;flex:none}
+.dlg-hd{border-bottom:1px solid var(--line)}
+.dlg-hd h2{font-size:22px}
+.dlg-ft{border-top:1px solid var(--line);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.dlg-body{overflow-y:auto;padding:14px 18px 18px;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px}
+.dlg-body h3{font-size:13.5px;color:var(--soft);margin-top:6px}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 14px);transform:translateX(-50%);z-index:50;max-width:calc(100% - 28px);padding:11px 18px;border-radius:var(--r-pill);background:var(--text);color:var(--on);font-weight:700;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .18s,bottom .18s;text-align:center}
+#toast.on{opacity:1}
+body.has-bulk #toast{bottom:calc(var(--nav-h) + 76px)}
+
+/* Responsive Breakpoints */
+@media(min-width:600px){
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  dialog{margin:auto;border-bottom:1px solid var(--line-2);border-radius:22px}
+  .dlg-ft{padding-bottom:16px}
+}
+@media(min-width:900px){
+  #desk-nav{display:flex}
+  #tabbar{display:none}
+  main{padding:22px 24px 72px}
+  #now-btn{flex:0 1 340px;margin-left:auto}
+  .song-list{display:none}
+  .tbl-wrap{display:block}
+  #sel-toggle{display:none}
+  .q-grid{grid-template-columns:minmax(0,1.2fr) minmax(300px,.85fr)}
+  .set-layout{grid-template-columns:220px minmax(0,1fr)}
+  .set-side{position:sticky;top:76px}
+  .set-pills{flex-direction:column;margin:0;padding:0;overflow:visible}
+  .set-pills button{justify-content:flex-start;border-radius:12px;width:100%}
+  #bulk{bottom:20px}
+  #toast{bottom:22px}
+  body.has-bulk #toast{bottom:84px}
+}
+@media(min-width:1280px){
+  .lib-grid.has-detail{grid-template-columns:minmax(0,1fr) 320px}
+  #detail.pinned{position:sticky;top:76px;border-radius:var(--r-lg);max-height:calc(100dvh - 96px);overflow-y:auto}
+}
+@media(max-width:1100px){.c-genre{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body class="locked">
+<div id="art"></div>
+
+<!-- Lock / PIN Screen -->
+<div id="lock-wrap">
+  <form id="lock" novalidate>
+    <h1><img src="shield.png" alt="GH: Infinity" width="560" height="560"></h1>
+    <p class="sub">Enter the 6-digit PIN shown on the TV in Quickplay. You only enter it once.</p>
+    <input id="pin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="12" aria-label="6-digit PIN" placeholder="••••••">
+    <button id="pin-go" class="btn btn-fire" style="width:100%">Connect</button>
+    <p id="lock-err" role="alert"></p>
+    <button id="lock-retry" type="button" class="btn btn-sec" hidden>Retry connection</button>
+    <p class="foot">Local home network only · Plain HTTP</p>
+  </form>
+</div>
+
+<!-- Main App Shell -->
+<div id="app" hidden>
+  <header id="topbar">
+    <div class="top-inner">
+      <div class="brand">
+        <img src="emblem.png" alt="" width="36" height="36"><span class="brand-name">GH: Infinity</span>
+        <span id="fps-badge" class="fps-badge" title="Frame rate now. Change it in Settings, Bands &amp; Venues." hidden></span>
+      </div>
+      <nav id="desk-nav" aria-label="Main navigation"></nav>
+      <button id="now-btn" type="button" aria-label="Now playing status, open queue">
+        <i id="now-dot" class="dot"></i>
+        <div id="now-text"><b id="now-l1">Connecting…</b><span id="now-l2">Checking PS5</span></div>
+      </button>
+    </div>
+    <div id="restart-bar" role="status" hidden>
+      <span id="restart-text"></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Tab 1: Library -->
+    <section id="view-library" aria-label="Song library">
+      <div class="lib-head">
+        <div id="lib-seg" class="seg" role="tablist" aria-label="Library mode"></div>
+        <button id="upload-btn" type="button" class="btn btn-sec btn-sm" hidden>Upload .sng</button>
+        <input id="upload-file" type="file" accept=".sng" hidden>
+      </div>
+
+      <form id="lib-search-form" class="lib-toolbar">
+        <div class="search-box">
+          <svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="lib-find" class="input" type="search" placeholder="Search songs, artists, albums…" aria-label="Search songs" autocomplete="off">
+          <button id="lib-clr" type="button" class="s-clr" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <button id="lib-go" type="submit" class="btn btn-fire" hidden>Search</button>
+        <button id="lib-filter-btn" type="button" class="pill">Filter &amp; sort</button>
+      </form>
+
+      <div id="lib-chips" class="chip-row" role="group" aria-label="Quick filters"></div>
+      <div id="lib-active" class="active-chips"></div>
+
+      <div id="upload-bar" class="card" hidden>
+        <div class="dl-info"><b id="upload-name">Uploading…</b><span id="upload-pct">0%</span><progress id="upload-prog" max="100" value="0"></progress></div>
+        <button id="upload-cancel" type="button" class="btn btn-sec btn-sm">Cancel</button>
+      </div>
+
+      <div id="dl-tray" class="card" hidden></div>
+
+      <div class="meta-bar">
+        <span id="lib-count" role="status"></span>
+        <button id="sel-toggle" type="button" class="btn btn-ghost btn-sm" hidden>Select</button>
+      </div>
+
+      <div id="lib-grid" class="lib-grid">
+        <div class="lib-main">
+          <ul id="song-cards" class="song-list"></ul>
+          <div class="tbl-wrap">
+            <table class="lib-tbl" id="song-tbl">
+              <thead><tr id="tbl-head"></tr></thead>
+              <tbody id="tbl-body"></tbody>
+            </table>
+          </div>
+          <p id="lib-empty" class="muted" style="padding:28px 4px;text-align:center" hidden></p>
+          <button id="lib-more" type="button" class="pill" style="width:100%;margin-top:14px" hidden>Show more</button>
+          <p id="lib-leftout" class="dim" style="font-size:13px;margin-top:14px" hidden></p>
+          <p id="lib-legal" class="dim" style="font-size:12.5px;margin-top:14px" hidden>Charts come from Chorus Encore (community uploads). Make sure you have rights to any commercial audio.</p>
+        </div>
+        <aside id="detail" class="card" aria-label="Song details" hidden></aside>
+      </div>
+    </section>
+
+    <!-- Tab 2: Queue & Playlists -->
+    <section id="view-queue" aria-label="Queue and playlists" hidden>
+      <div class="q-grid">
+        <div class="card panel">
+          <div class="panel-hd">
+            <div>
+              <h2 id="q-title">Queue</h2>
+              <p id="q-sub" class="muted" style="font-size:13.5px;margin-top:2px"></p>
+            </div>
+            <span id="q-mode" class="badge"></span>
+          </div>
+          <div class="btn-row">
+            <button id="q-play" type="button" class="btn btn-fire">Play queue</button>
+            <button id="q-shuffle" type="button" class="btn btn-sec">Shuffle</button>
+            <button id="q-save" type="button" class="btn btn-sec">Save playlist</button>
+            <button id="q-clear" type="button" class="btn btn-ghost">Clear</button>
+          </div>
+          <ul id="q-list"></ul>
+          <p id="q-empty" class="muted" style="padding:20px 0" hidden></p>
+        </div>
+
+        <div class="card panel">
+          <div class="panel-hd">
+            <h2>Saved playlists</h2>
+            <button id="pl-new" type="button" class="btn btn-sec btn-sm">+ New</button>
+          </div>
+          <div id="pl-list"></div>
+          <p id="pl-empty" class="muted" style="padding:12px 0;font-size:14px" hidden>No saved playlists yet. Save your current queue or create one from Library.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Rewards and statistics -->
+    <section id="view-rewards" aria-label="Rewards and statistics" hidden>
+      <div id="rewards-body" class="timing-wrap"></div>
+    </section>
+
+    <!-- Tab 4: Song records -->
+    <section id="view-records" aria-label="Song records" hidden>
+      <div class="timing-wrap">
+        <div class="rec-tools">
+          <div class="search-box">
+            <svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="rec-find" class="input" type="search" placeholder="Search your records…" aria-label="Search your records" autocomplete="off">
+          </div>
+          <select id="rec-sort" aria-label="Sort records"><option value="plays">Most played</option><option value="score">Best score</option><option value="stars">Most stars</option><option value="title">Title</option></select>
+        </div>
+        <div id="rec-parts" class="chip-row rec-parts"></div>
+        <div id="records-body" class="set-body"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Timing -->
+    <section id="view-timing" aria-label="Timing report" hidden>
+      <div id="guitar-body" class="timing-wrap"></div>
+      <div id="timing-body" class="timing-wrap"></div>
+    </section>
+
+    <!-- Tab: Import -->
+    <section id="view-import" aria-label="Import games" hidden>
+      <div id="import-body" class="timing-wrap"></div>
+    </section>
+
+    <!-- Tab 6: Settings -->
+    <section id="view-settings" aria-label="Settings" hidden>
+      <div class="set-layout">
+        <aside class="set-side">
+          <div class="search-box">
+            <svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="set-find" class="input" type="search" placeholder="Search settings…" aria-label="Search settings" autocomplete="off">
+            <button id="set-clr" type="button" class="s-clr" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+          <div id="set-pills" class="set-pills" role="navigation" aria-label="Settings sections"></div>
+        </aside>
+        <div id="set-body" class="set-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="tabbar" aria-label="Mobile navigation"></nav>
+</div>
+
+<!-- Backdrop for mobile song detail sheet -->
+<div id="detail-backdrop" hidden></div>
+
+<!-- Bulk Selection Bar -->
+<div id="bulk" role="region" aria-label="Selected songs" hidden></div>
+
+<!-- Reusable Dialog (Filter & Sort / Confirm / Prompt / Checklist / Playlist Editor) -->
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg-box">
+    <header class="dlg-hd">
+      <h2 id="dlg-title"></h2>
+      <div id="dlg-hd-act"></div>
+    </header>
+    <div id="dlg-body" class="dlg-body"></div>
+    <footer id="dlg-ft" class="dlg-ft"></footer>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const PAGE=100, MAX_UPLOAD=400*1024*1024;
+const ID=0,TITLE=1,ARTIST=2,ALBUM=3,GENRE=4,GAME=5,YEAR=6,LENGTH=7,PLAYS=8,STARS=9,GUITAR=10;
+const PARTS=['Guitar','Bass','Drums','Vocals'];
+const FINDER='https://api.enchor.us/v1/search', FILES='https://files.enchor.us/';
+const OVER=/over\s*-?\s*chart/i;
+
+// --- Helpers ---
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const plain=t=>String(t||'').replace(/<[^>]*>/g,'').trim();
+const time=s=>s>0?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'';
+const dur=sec=>sec>=3600?Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m':Math.ceil(sec/60)+' min';
+const many=(n,w)=>n+' '+w+(n===1?'':'s');
+const collate=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}).compare;
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e};
+const qbKey=t=>{let c=0xFFFFFFFF;for(const x of t.toLowerCase()){c^=x.charCodeAt(0);for(let i=0;i<8;i++)c=c&1?(c>>>1)^0xEDB88320:c>>>1}return c>>>0};
+const sameSong=s=>fold([s.title,s.artist,s.charter].join('|'));
+
+const SVG_ICONS={
+  library:'M4 6h16M4 12h16M4 18h10',
+  queue:'M4 6h16M4 12h10M4 18h10M17 11l4 3-4 3z',
+  rewards:'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.700l5.600-.7z',
+  records:'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.200 4.500 3.700 4.800M16 6h3.500c0 3-1.200 4.500-3.700 4.800M12 14v4M8.500 20h7',
+  timing:'M4 19h16M7 15v-5M12 15V6M17 15v-3',
+  import:'M12 3v12M7 10l5 5 5-5M4 19h16',
+  settings:'M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6',
+  play:'M7 4.5v15l12-7.5z',
+  next:'M5 5v14l9-7zM18 5v14',
+  add:'M12 5v14M5 12h14',
+  check:'M5 12.5l4.5 4.5L19 7.5',
+  up:'M12 19V5M6 11l6-6 6 6',
+  down:'M12 5v14M6 13l6 6 6-6',
+  x:'M6 6l12 12M18 6L6 18',
+  dl:'M12 4v12M7 11l5 5 5-5M5 20h14'
+};
+function svgIcon(name){
+  const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+  s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',SVG_ICONS[name]);s.append(p);return s;
+}
+function icoBtn(name,label,act,cls=''){
+  const b=el('button','ico-btn'+(cls?' '+cls:''));b.type='button';b.setAttribute('aria-label',label);b.title=label;b.append(svgIcon(name));b.onclick=e=>{e.stopPropagation();act(b)};return b;
+}
+function mkPill(text,count,pressed,act){
+  const b=el('button','pill',text);b.type='button';
+  if(count!==null&&count!==undefined)b.append(' ',el('small','',String(count)));
+  if(pressed!==null&&pressed!==undefined)b.setAttribute('aria-pressed',String(!!pressed));
+  b.onclick=act;return b;
+}
+
+// --- Toast ---
+let toastTimer=0;
+function toast(msg){
+  $('toast').textContent=msg;$('toast').classList.add('on');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),3800);
+}
+
+// --- App State ---
+let pin=''; try{pin=localStorage.getItem('pin')||''}catch{}
+let page='library'; // library | queue | rewards | records | timing | settings
+let libMode='game'; // game | custom | find
+let setSec='gameplay'; // a heading of the game's own settings table (src/settings_table.cpp)
+let state=null, revision=-1, songs=[], byId=new Map(), catalog=null;
+let have=null, listsRead=false, saved=[], listEdit=0, storingLists=false;
+let queue=load('queue',[]), sendingQueue=false, wantQueue=null, queueSends=0, merging=[], seenAt=0;
+let busyPlay=false, pollTimer=0, libTimer=0, lockCountdown=0, lockUntil=0;
+
+// Library UI state
+let shown=PAGE, searchField=0, sortIdx=0, sortDesc=false, diffPart=0, selectMode=false;
+let findPart='', findAsked=null, findResults=[], findTotal=0, findPage=0, findAsking=false;
+let hideOver=load('hideOver',true);
+let detailSong=null;
+const ticked=new Set();
+
+// Timing & Settings state
+let timing=null, timingErr=false, timedKey=null;
+let options=null, optLayout=[], optLists={}, optPending=new Set(), optGame=false, optSong=false, optErr=false;
+let records=null, recErr=false, recTimer=0, recPart=-1, recSort='plays', recShown=60, recOpen='';
+let saves=null, savesErr=false;
+let uploadXhr=null;
+
+// Filters & Sorts (unified across Library)
+const letter=t=>{const c=fold(t).replace(/^[^a-z0-9]+/,'')[0]||'#';return c>='a'?c.toUpperCase():'#'};
+const decade=y=>y?Math.floor(y/10)*10+'s':'Unknown year';
+const LENGTHS=['Under 3 min','3–4 min','4–5 min','5–7 min','Over 7 min'];
+const lenBucket=s=>!s?'Unknown length':LENGTHS[s<180?0:s<240?1:s<300?2:s<420?3:4];
+const starLabel=n=>n?many(n,'star'):'Not played';
+const hardLabel=n=>n>0?'Level '+n:'No chart';
+
+const FIELDS=[['Everything',-1],['Title',TITLE],['Artist',ARTIST],['Album',ALBUM],['Genre',GENRE]];
+const GROUPS=[
+  {name:'Game',of:s=>s.game||'Other'},
+  {name:'Genre',of:s=>s.genre||'No genre'},
+  {name:'Year',of:s=>decade(s.year),order:(a,b)=>(a>'9')-(b>'9')||a.localeCompare(b)},
+  {name:'Length',of:s=>lenBucket(s.length),order:(a,b)=>(LENGTHS.indexOf(a)+9)%9-(LENGTHS.indexOf(b)+9)%9},
+  {name:'Difficulty',of:s=>hardLabel(s.levels[diffPart]||0),order:(a,b)=>a.localeCompare(b,undefined,{numeric:true}),parts:true},
+  {name:'Stars',of:s=>starLabel(s.stars||0),order:(a,b)=>b.localeCompare(a,undefined,{numeric:true})}
+];
+const picked=GROUPS.map(()=>new Set());
+
+const cmpStr=(k)=>(a,b)=>collate(a[k]||'',b[k]||'')||collate(a.title,b.title);
+const cmpNum=(k,lastZero)=>(a,b)=>(lastZero&&(!a[k]-!b[k]))||(a[k]-b[k])||collate(a.title,b.title);
+const SORTS=[
+  {id:'title',name:'Title',fn:cmpStr('title'),head:s=>letter(s.title)},
+  {id:'artist',name:'Artist',fn:cmpStr('artist'),head:s=>s.artist||'No artist'},
+  {id:'game',name:'Game',fn:cmpStr('game'),head:s=>s.game||'Other'},
+  {id:'genre',name:'Genre',fn:cmpStr('genre'),head:s=>s.genre||'No genre'},
+  {id:'year',name:'Year',fn:cmpNum('year',true),head:s=>decade(s.year)},
+  {id:'length',name:'Length',fn:cmpNum('length',true),head:s=>lenBucket(s.length)},
+  {id:'hard',name:'Difficulty',fn:(a,b)=>{const x=a.levels[diffPart]||0,y=b.levels[diffPart]||0;return(!x-!y)||x-y||collate(a.title,b.title)},head:s=>PARTS[diffPart]+': '+hardLabel(s.levels[diffPart]||0)},
+  {id:'plays',name:'Most played',fn:(a,b)=>(b.plays||0)-(a.plays||0)||collate(a.title,b.title),head:()=>''},
+  {id:'stars',name:'Most stars',fn:(a,b)=>(b.stars||0)-(a.stars||0)||collate(a.title,b.title),head:s=>starLabel(s.stars||0)}
+];
+
+// --- Network & Auth ---
+async function api(path,post,body){
+  const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),8000);
+  try{
+    const r=await fetch('/api/'+path,{method:post?'POST':'GET',headers:{'X-Pin':pin},body:post?(body??''):undefined,signal:ctrl.signal});
+    let data={};try{data=await r.json()}catch{}
+    return{status:r.status,body:data};
+  }finally{clearTimeout(t)}
+}
+function showLock(msg,retry=false){
+  clearTimeout(pollTimer);clearTimeout(libTimer);
+  if($('dlg').open)$('dlg').close();
+  closeDetail(false);
+  document.body.classList.add('locked');
+  $('app').hidden=true;$('lock-wrap').hidden=false;
+  $('lock-err').textContent=msg||'';
+  $('lock-retry').hidden=!retry;
+  if(!retry){$('pin').value='';$('pin').focus()}
+}
+function startLockoutTimer(){
+  lockUntil=Date.now()+60000;
+  clearInterval(lockCountdown);
+  const upd=()=>{
+    const left=Math.max(0,Math.ceil((lockUntil-Date.now())/1000));
+    if(left<=0){clearInterval(lockCountdown);$('pin-go').disabled=false;$('lock-err').textContent='';return}
+    $('pin-go').disabled=true;
+    $('lock-err').textContent='Too many wrong PINs. Try again in '+left+'s.';
+  };
+  upd();lockCountdown=setInterval(upd,1000);
+}
+function handleAuth(r){
+  if(r.status===401){
+    pin='';try{localStorage.removeItem('pin')}catch{}
+    showLock(r.body.error==='wrong'?'Incorrect PIN. Check the TV in Quickplay.':'');
+    return true;
+  }
+  if(r.status===429){
+    if($('app').hidden){startLockoutTimer()}
+    else{toast('Too many wrong PIN attempts on the network. Locked for 1 minute.')}
+    return true;
+  }
+  return false;
+}
+async function postOk(path,body){
+  try{
+    const r=await api(path,true,body);
+    if(handleAuth(r))return false;
+    if(r.status===200)return true;
+    const errs={there:'Already downloading.',elsewhere:'Song is not in the custom songs folder.',limit:'Too many items at once.',changed:'Playlists changed on another device. Try again.',value:'Invalid setting value.',backup:'Backup no longer exists.',drive:'PS5 storage error.',setting:'This setting is not available on PS5.',song:'Not during a song. Try again after it.'};
+    toast(errs[r.body.error]||'Request failed.');
+  }catch{toast("Can't reach the PS5.")}
+  return false;
+}
+
+// --- Live Queue & State ---
+const isLive=()=>!!state&&state.running;
+const activeQueue=()=>isLive()?state.next:queue;
+const playableQueue=()=>activeQueue().filter(i=>byId.has(i));
+
+async function pushLiveQueue(ids,prev){
+  state.next=ids;wantQueue=ids;queueSends++;
+  if(sendingQueue)return;
+  sendingQueue=true;
+  let lastGood=prev;
+  try{
+    while(wantQueue){
+      const w=wantQueue;wantQueue=null;
+      const r=await api('next/'+state.edit+'/'+w.join(','),true);
+      if(handleAuth(r))return;
+      if(r.status===200){state.edit=r.body.edit;lastGood=w;merging=[]}
+      else{
+        wantQueue=null;state.next=lastGood;
+        toast(r.status===413?'Queue limit is '+(state.limit-1)+' upcoming songs.':'Queue changed on the TV. Refreshed.');
+      }
+    }
+  }catch{
+    wantQueue=null;state.next=lastGood;toast("Can't reach the PS5.");
+  }finally{
+    sendingQueue=false;queueSends++;
+    if(merging.length){queue=[...merging,...queue];merging=[];keep('queue',queue)}
+    drawAll();tick();
+  }
+}
+function setQueue(next){
+  if(isLive()){const prev=[...state.next];pushLiveQueue(next,prev)}
+  else{queue=next;keep('queue',queue)}
+  drawAll();
+}
+function toggleInQueue(id){
+  const q=activeQueue();
+  setQueue(q.includes(id)?q.filter(x=>x!==id):[...q,id]);
+}
+function mergePreQueue(){
+  if(!isLive()||sendingQueue||!queue.length)return;
+  const haveIds=new Set([state.song,...state.next]);
+  const left=queue.filter(i=>!haveIds.has(i));
+  const room=Math.max(0,(state.limit||100)-1-state.next.length);
+  const add=left.filter(i=>byId.has(i)).slice(0,room);
+  if(!add.length&&left.length===queue.length)return;
+  queue=left.filter(i=>!add.includes(i));keep('queue',queue);
+  if(add.length){
+    merging=add;
+    const prev=[...state.next];
+    pushLiveQueue([...state.next,...add],prev);
+    toast(many(add.length,'song')+' moved to Up next');
+  }
+}
+async function playIds(ids,label){
+  if(busyPlay)return;
+  const valid=ids.filter(i=>byId.has(i));
+  if(!valid.length){toast('No playable songs in that list.');return}
+  busyPlay=true;drawTopbar();
+  try{
+    const r=await api('play/'+valid.join(','),true);
+    if(handleAuth(r))return;
+    if(r.status===200){
+      if(!isLive()){queue=queue.filter(i=>!valid.includes(i));keep('queue',queue)}
+      toast('Starting '+label);
+    }else if(r.status===409){toast('Open Quickplay song list on the TV first.')}
+    else if(r.status===413){toast('Too many songs (max '+(state?state.limit:100)+').')}
+    else toast('Could not start playback.');
+  }catch{toast("Can't reach the PS5.")}
+  finally{busyPlay=false;drawAll()}
+}
+function playSingle(s){
+  if(isLive()){
+    const q=activeQueue();
+    setQueue([s.id,...q.filter(x=>x!==s.id)]);
+    toast(s.title+' will play next');
+  }else{
+    playIds([s.id],s.title);
+  }
+}
+
+// --- Unified Catalog ---
+function getCatalog(){
+  if(catalog)return catalog;
+  const ownMap=new Map((have?have.songs:[]).map(s=>[qbKey(s.id),s]));
+  const out=[];
+  for(const s of songs){
+    const lib=ownMap.get(s[ID]);ownMap.delete(s[ID]);
+    const item={
+      id:s[ID],title:s[TITLE],artist:s[ARTIST],album:s[ALBUM],genre:s[GENRE],game:s[GAME]||'Other',
+      year:s[YEAR],length:s[LENGTH],plays:s[PLAYS],stars:s[STARS],levels:s.slice(GUITAR,GUITAR+4),
+      charter:lib?lib.charter:'',lib,inGame:true
+    };
+    item.fFields=[fold(item.title),fold(item.artist),fold(item.album),fold(item.genre)];
+    item.words=fold([item.title,item.artist,item.album,item.genre,item.game,item.charter,item.year||''].join(' '));
+    out.push(item);
+  }
+  for(const [id,s] of ownMap){
+    const item={
+      id,title:s.title,artist:s.artist,album:s.album,genre:s.genre,game:'Clone Hero',
+      year:+s.year||0,length:s.length,plays:0,stars:0,levels:s.levels,charter:s.charter,lib:s,inGame:false
+    };
+    item.fFields=[fold(item.title),fold(item.artist),fold(item.album),fold(item.genre)];
+    item.words=fold([item.title,item.artist,item.album,item.genre,item.game,item.charter,item.year||''].join(' '));
+    out.push(item);
+  }
+  out.byId=new Map(out.map(x=>[x.id,x]));
+  return catalog=out;
+}
+const hasPart=(s,i)=>s.has?s.has[i]:(s.levels[i]||0)>0;
+function partsEl(s){
+  const d=el('span','parts');
+  d.setAttribute('role','img');
+  d.setAttribute('aria-label',PARTS.filter((_,i)=>hasPart(s,i)).join(', ')||'No parts');
+  PARTS.forEach((p,i)=>d.append(el('i',hasPart(s,i)?'y':'',p[0])));
+  return d;
+}
+
+// --- Navigation & Hash Routing ---
+const TABS=[
+  {id:'library',name:'Library',ico:'library'},
+  {id:'queue',name:'Queue',ico:'queue'},
+  {id:'rewards',name:'Rewards',ico:'rewards'},
+  {id:'records',name:'Records',ico:'records'},
+  {id:'timing',name:'Timing & Guitar',ico:'timing'},
+  {id:'import',name:'Import',ico:'import'},
+  {id:'settings',name:'Settings',ico:'settings'}
+];
+function buildNav(){
+  $('desk-nav').replaceChildren(...TABS.map(t=>{
+    const b=el('button','',t.name);b.type='button';b.dataset.tab=t.id;b.onclick=()=>goTab(t.id);return b;
+  }));
+  $('tabbar').replaceChildren(...TABS.map(t=>{
+    const b=el('button');b.type='button';b.dataset.tab=t.id;b.append(svgIcon(t.ico),el('span','',t.name));b.onclick=()=>goTab(t.id);return b;
+  }));
+}
+function goTab(id,push=true){
+  if(!TABS.some(t=>t.id===id))id='library';
+  page=id;
+  for(const t of TABS)$('view-'+t.id).hidden=t.id!==id;
+  if(id!=='library')closeDetail(false);
+  if(push){const h='#'+id+(id==='settings'?'/'+setSec:'');if(location.hash!==h)history.pushState({tab:id,sec:setSec},'',h)}
+  scrollTo(0,0);
+  if(id==='library'){readLibrary();readLists()}
+  else if(id==='queue'){readLists()}
+  else if(id==='rewards'||id==='records'){readRecords()}
+  else if(id==='timing'){readTiming()}
+  else if(id==='import'){readImports('scan')}
+  else if(id==='settings'){readSettings()}
+  drawAll();
+}
+function syncNavBadges(){
+  const qLen=activeQueue().length;
+  const hasPend=optPending.size>0||(saves&&!!saves.asked);
+  for(const b of $('desk-nav').children){
+    const id=b.dataset.tab, on=id===page;
+    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    b.replaceChildren(TABS.find(t=>t.id===id).name);
+    if(id==='queue'&&qLen)b.append(el('span','nav-count',String(qLen)));
+    if(id==='settings'&&hasPend)b.append(el('i','nav-dot'));
+  }
+  for(const b of $('tabbar').children){
+    const id=b.dataset.tab, t=TABS.find(x=>x.id===id);
+    if(id===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    b.replaceChildren(svgIcon(t.ico),el('span','',t.name));
+    if(id==='queue'&&qLen)b.append(el('span','tab-badge',String(qLen)));
+    if(id==='settings'&&hasPend)b.append(el('i','tab-dot'));
+  }
+}
+
+// --- Top Bar & Global Restart Banner ---
+function drawTopbar(){
+  // Active FPS badge (read-only, visible across all screens)
+  const fb=$('fps-badge');
+  if(state&&state.fps){
+    fb.hidden=false;fb.textContent=state.fps+' FPS';
+    fb.className='fps-badge'+(state.fps>=120?' hi':'');
+  }else fb.hidden=true;
+
+  // Persistent Now Playing / Connection pill
+  let l1,l2,cls;
+  if(!state){l1="Can't reach PS5";l2='Check that the game is running';cls='bad'}
+  else if(state.title){l1=state.title;l2='Playing now'+(state.artist?' · '+state.artist:'');cls='play'}
+  else if(state.list){l1='Ready to play';l2='Quickplay song list open';cls='ok'}
+  else{l1='Song list closed';l2='Open Quickplay on TV to play';cls='warn'}
+  $('now-l1').textContent=l1;$('now-l2').textContent=l2;$('now-dot').className='dot '+cls;
+
+  // Unified top notice: only warn about restart when something actually requires one
+  const restartNotes=[];
+  if(optPending.size)restartNotes.push(many(optPending.size,'setting'));
+  if(saves&&saves.asked)restartNotes.push('save restore');
+  if(importNotes())restartNotes.push(many(importNotes(),'import change'));
+  let liveReady=0;
+  if(have){
+    const lib=have.songs||[], add=lib.filter(s=>s.new).length, cut=lib.filter(s=>s.removed).length;
+    if(add&&have.live)liveReady=add;
+    else if(add&&!have.live)restartNotes.push(many(add,'new song'));
+    if(cut)restartNotes.push(many(cut,'song')+' to remove');
+  }
+  const bar=$('restart-bar'), txt=$('restart-text');
+  if(restartNotes.length){
+    bar.hidden=false;
+    txt.textContent='Restart PS5 game to apply: '+restartNotes.join(' · ')+(liveReady?' · Open Quickplay on TV to play '+many(liveReady,'new song')+' now':'')+'.';
+  }else if(liveReady){
+    bar.hidden=false;
+    txt.textContent=many(liveReady,'new song')+' converted — open Quickplay on TV to play now (no restart needed).';
+  }else{
+    bar.hidden=true;
+  }
+  syncNavBadges();
+}
+
+// --- Library: Data, Filters & Chorus Encore ---
+async function readLibrary(){
+  clearTimeout(libTimer);
+  try{
+    const r=await api('library');
+    if(handleAuth(r))return;
+    if(r.status!==200)throw 0;
+    const prev=JSON.stringify(have);
+    have=r.body;
+    if(JSON.stringify(have)!==prev){catalog=null;drawAll()}
+  }catch{if(!have&&page==='library')toast('Song library did not respond.')}
+  const active=have&&have.jobs&&have.jobs.some(j=>j.state!=='done'&&j.state!=='failed');
+  if((page==='library'||active)&&!document.hidden)libTimer=setTimeout(readLibrary,active?1500:12000);
+}
+function speeds(x){
+  const out={};
+  for(const m of (x.notesData&&x.notesData.maxNps)||[]){const v=+m.nps;if(v>0&&(m.difficulty==='expert'||!(out[m.instrument]>0)))out[m.instrument]=v}
+  return out;
+}
+const findPartIdx=()=>Math.max(0,PARTS.findIndex(p=>p.toLowerCase()===findPart));
+function chartLevel(s){
+  const i=findPart||s.has[0]?findPartIdx():s.has.findIndex(Boolean);
+  return i<0?null:{level:s.levels[i],speed:s.speed[PARTS[i].toLowerCase()]||0,part:PARTS[i]};
+}
+const isOverchart=s=>[s.title,s.album,s.genre,s.charter].some(t=>OVER.test(t))||(d=>!!d&&(d.speed>=30||d.level>=8))(chartLevel(s));
+function hardness(s){
+  const d=chartLevel(s);if(!d)return{short:'',long:''};
+  const l=d.level>=0?String(d.level):'?';
+  return{short:'Lv '+l+(d.speed?' · '+d.speed+'/s':''),long:d.part+': level '+l+(d.speed?', max '+d.speed+' notes/s':'')};
+}
+const readyOf=l=>(l?l.new:1)&&!(have&&have.live)?'Ready after restart':!l?'Ready in Custom songs':l.new?'Open Quickplay on TV to play':'Ready to play';
+function jobStateText(j){
+  if(j.state==='waiting')return'Waiting…';
+  if(j.state==='loading')return'Downloading '+j.percent+'%';
+  if(j.state==='converting')return have&&have.playing?'Waiting for song to finish':'Converting…';
+  if(j.state==='failed')return'Failed: '+j.error;
+  const match=have&&have.songs&&(j.id?have.songs.find(s=>s.id===j.id):have.songs.find(s=>s.title===j.title||(s.artist&&s.artist+' - '+s.title===j.title)));
+  return readyOf(match);
+}
+function findStateOf(s){
+  const j=have&&s.md5&&have.jobs.find(x=>x.md5===s.md5);
+  if(j)return jobStateText(j);
+  return s.md5&&have&&have.songs.some(x=>sameSong(x)===sameSong(s))?'Installed':'';
+}
+function statusTag(s){
+  if(s.md5)return findStateOf(s);
+  if(s.lib&&s.lib.removed)return'Removal pending restart';
+  if(s.lib&&s.lib.new)return readyOf(s.lib);
+  if(s.lib&&s.lib.late)return'New · Playable from phone';
+  if(!s.inGame&&songs.length)return'Hidden (duplicate)';
+  return'';
+}
+
+async function searchEncore(more=false){
+  const q=$('lib-find').value.trim();
+  if(!more&&!q){toast('Type a song or artist first.');return}
+  if(findAsking)return;
+  findAsking=true;$('lib-go').disabled=$('lib-more').disabled=true;
+  if(!more){findAsked={q,part:findPart};findPage=0;findResults=[];findTotal=0}
+  drawLibrary();
+  try{
+    const r=await fetch(FINDER,{
+      method:'POST',headers:{'Content-Type':'application/json'},referrerPolicy:'no-referrer',
+      signal:AbortSignal.timeout(15000),
+      body:JSON.stringify({search:findAsked.q,page:findPage+1,instrument:findAsked.part||null,difficulty:null,drumType:null,drumsReviewed:false,sort:null})
+    });
+    if(r.status===429){toast('Chorus Encore rate limit reached. Wait a minute.');throw 0}
+    if(!r.ok)throw 0;
+    const b=await r.json();findPage++;findTotal=b.found||0;
+    const seen=new Set(findResults.map(x=>x.md5));
+    for(const x of b.data||[]){
+      if(!/^[0-9a-f]{32}$/.test(x.md5)||seen.has(x.md5))continue;
+      seen.add(x.md5);
+      const lv=[x.diff_guitar,x.diff_bass,x.diff_drums,x.diff_vocals], ins=(x.notesData&&x.notesData.instruments)||[];
+      findResults.push({
+        md5:x.md5,title:plain(x.name)||'Untitled',artist:plain(x.artist),album:plain(x.album),charter:plain(x.charter),
+        genre:plain(x.genre),year:parseInt(plain(x.year))||0,length:Math.round((x.song_length||0)/1000),
+        has:['guitar','bass','drums','vocals'].map((k,i)=>ins.includes(k)||(!ins.length&&lv[i]>=0)),
+        levels:lv,speed:speeds(x),art:/^[0-9a-f]{32}$/.test(x.albumArtMd5||'')?FILES+x.albumArtMd5+'.jpg':''
+      });
+    }
+  }catch{toast("Couldn't reach Chorus Encore. Check your internet connection.")}
+  findAsking=false;$('lib-go').disabled=$('lib-more').disabled=false;
+  drawLibrary();
+}
+async function downloadChart(s){
+  const label=s.artist?s.artist+' - '+s.title:s.title;
+  if(await postOk('get/'+s.md5,label)){toast('Downloading '+s.title+' to PS5');readLibrary()}
+}
+
+function libBase(){
+  const c=getCatalog();
+  if(libMode==='custom')return c.filter(s=>s.lib);
+  return songs.length?c.filter(s=>s.inGame||(s.lib&&s.lib.new)):c;
+}
+function matchingSongs(skipGroup=-1){
+  const words=fold($('lib-find').value).split(/\s+/).filter(Boolean);
+  const f=FIELDS[searchField][1];
+  const fIdx=f===TITLE?0:f===ARTIST?1:f===ALBUM?2:f===GENRE?3:-1;
+  return libBase().filter(s=>{
+    const hay=fIdx<0?s.words:s.fFields[fIdx];
+    return words.every(w=>hay.includes(w))&&GROUPS.every((g,i)=>i===skipGroup||!picked[i].size||picked[i].has(g.of(s)));
+  });
+}
+function filterChoices(i){
+  const map=new Map();
+  for(const s of libBase())map.set(GROUPS[i].of(s),0);
+  for(const s of matchingSongs(i)){const v=GROUPS[i].of(s);map.set(v,(map.get(v)||0)+1)}
+  return [...map].sort((a,b)=>GROUPS[i].order?GROUPS[i].order(a[0],b[0]):collate(a[0],b[0]));
+}
+function togglePick(i,v){
+  picked[i].has(v)?picked[i].delete(v):picked[i].add(v);
+  shown=PAGE;drawLibrary();
+  if($('dlg').open&&dlgMode==='filter')openFilterDialog();
+}
+function clearFilters(){picked.forEach(p=>p.clear());searchField=0;shown=PAGE;drawLibrary()}
+
+function drawLibrary(){
+  if(page!=='library')return;
+  const c=getCatalog(), inGameN=songs.length?c.filter(s=>s.inGame||(s.lib&&s.lib.new)).length:c.length, customN=c.filter(s=>s.lib).length;
+  const activeJobs=have&&have.jobs?have.jobs.filter(j=>j.state!=='done'&&j.state!=='failed').length:0;
+  // Mode segmented control
+  const modes=[['game','In Game',inGameN],['custom','Custom',customN],['find','Get Songs',activeJobs||null]];
+  $('lib-seg').replaceChildren(...modes.map(([id,name,n])=>{
+    const b=el('button','',name);b.type='button';b.role='tab';b.setAttribute('aria-selected',String(libMode===id));
+    if(n!==null)b.append(' ',el('small','',String(n)));
+    b.onclick=()=>{
+      if(libMode===id)return;
+      libMode=id;shown=PAGE;ticked.clear();selectMode=false;closeDetail(false);
+      $('lib-find').value=id==='find'&&findAsked?findAsked.q:'';
+      drawLibrary();
+    };
+    return b;
+  }));
+
+  const isFind=libMode==='find';
+  $('upload-btn').hidden=libMode==='game';
+  $('lib-go').hidden=!isFind;
+  $('lib-filter-btn').hidden=isFind;
+  $('lib-find').placeholder=isFind?'Search Chorus Encore (song, artist, charter)…':'Search songs, artists, albums, genres…';
+  $('lib-clr').hidden=!$('lib-find').value;
+  $('lib-legal').hidden=!isFind;
+
+  // Downloads tray (shown in Custom & Get Songs when jobs exist)
+  const jobs=have&&!isFind&&libMode!=='custom'?[]:(have&&have.jobs?have.jobs:[]);
+  const tray=$('dl-tray');
+  if(jobs.length&&(isFind||libMode==='custom')){
+    tray.hidden=false;
+    const hd=el('div','dl-hd'), left=el('h3','','Downloads ('+jobs.length+')');
+    hd.append(left);
+    if(jobs.some(j=>j.state==='done'||j.state==='failed')){
+      const clr=el('button','btn btn-ghost btn-sm','Clear finished');clr.type='button';
+      clr.onclick=async()=>{if(await postOk('clear'))readLibrary()};
+      hd.append(clr);
+    }
+    const items=[...jobs].reverse().map(j=>{
+      const d=el('div','dl-item'), info=el('div','dl-info');
+      info.append(el('b','',j.title),el('span','',jobStateText(j)));
+      if(j.state==='loading'){const p=el('progress');p.max=100;p.value=j.percent;info.append(p)}
+      d.append(info);
+      if(j.state==='failed'&&j.md5){
+        const r=el('button','btn btn-sec btn-sm','Retry');r.type='button';
+        r.onclick=async()=>{if(await postOk('get/'+j.md5,j.title))readLibrary()};
+        d.append(r);
+      }
+      return d;
+    });
+    tray.replaceChildren(hd,...items);
+  }else tray.hidden=true;
+
+  // Quick chips & active filters
+  const chipsEl=$('lib-chips'), activeEl=$('lib-active'), scrollX=chipsEl.scrollLeft;
+  if(isFind){
+    const overN=findResults.filter(isOverchart).length;
+    chipsEl.replaceChildren(
+      mkPill('All parts',null,!findPart,()=>{findPart='';drawLibrary()}),
+      ...PARTS.map(p=>{const v=p.toLowerCase();return mkPill(p,null,findPart===v,()=>{findPart=findPart===v?'':v;drawLibrary()})}),
+      mkPill('Hide overcharts',overN||null,hideOver,()=>{hideOver=!hideOver;keep('hideOver',hideOver);drawLibrary()})
+    );
+    activeEl.replaceChildren();
+    if(findAsked&&findAsked.part!==findPart&&$('lib-find').value.trim()){
+      const b=mkPill('Re-search Chorus Encore for '+(findPart||'all parts'),null,true,()=>searchEncore(false));
+      activeEl.append(b);
+    }
+  }else{
+    const extra=picked.reduce((n,s,i)=>i===0?n:n+s.size,0)+(sortIdx||sortDesc?1:0)+(searchField?1:0);
+    $('lib-filter-btn').replaceChildren('Filter & sort',...(extra?[' ',el('small','',String(extra))]:[]));
+    $('lib-filter-btn').setAttribute('aria-pressed',String(extra>0));
+    const games=filterChoices(0);
+    chipsEl.replaceChildren(
+      mkPill('All games',null,!picked[0].size,()=>{picked[0].clear();shown=PAGE;drawLibrary()}),
+      ...games.map(([g,n])=>mkPill(g,n,picked[0].has(g),()=>togglePick(0,g)))
+    );
+    const actCount=picked.reduce((n,s)=>n+s.size,0);
+    activeEl.replaceChildren(
+      ...(searchField?[mkPill('In: '+FIELDS[searchField][0]+' \u2715',null,true,()=>{searchField=0;shown=PAGE;drawLibrary()})]:[]),
+      ...picked.flatMap((set,i)=>[...set].map(v=>mkPill((GROUPS[i].parts?PARTS[diffPart]+': ':'')+v+' \u2715',null,true,()=>togglePick(i,v)))),
+      ...(actCount>1?[mkPill('Clear all',null,null,clearFilters)]:[])
+    );
+  }
+  chipsEl.scrollLeft=scrollX;
+
+  // Build rows
+  let rows=[], headFn=()=>'';
+  if(isFind){
+    const pIdx=PARTS.findIndex(p=>p.toLowerCase()===findPart);
+    rows=findResults.filter(s=>(!hideOver||!isOverchart(s))&&(pIdx<0||hasPart(s,pIdx)));
+  }else{
+    const sDef=SORTS[sortIdx];
+    rows=matchingSongs().sort((a,b)=>{const d=sDef.fn(a,b);return sortDesc?-d:d});
+    headFn=sortDesc?()=>'':sDef.head;
+  }
+
+  // Count bar & Select toggle
+  $('sel-toggle').hidden=isFind||!rows.length;
+  $('sel-toggle').textContent=selectMode?'Done':'Select';
+  if(isFind){
+    const overN=findResults.filter(isOverchart).length;
+    $('lib-count').textContent=findAsking?'Searching Chorus Encore…':findAsked?many(findTotal,'chart')+' found'+(overN&&hideOver?' · '+many(overN,'overchart')+' hidden':''):'Search community charts on Chorus Encore or upload a .sng file.';
+  }else{
+    const secs=rows.reduce((t,s)=>t+(s.length||0),0);
+    const free=libMode==='custom'&&have&&have.free?' · '+Math.floor(have.free/1024)+' GB free':'';
+    const hint=!songs.length&&libMode==='game'?' · Open Quickplay on TV once to load disc songs':'';
+    $('lib-count').textContent=many(rows.length,'song')+(rows.length?' · '+dur(secs):'')+free+hint;
+  }
+
+  // Render mobile cards + desktop table
+  const slice=isFind?rows:rows.slice(0,shown);
+  const canPlay=!!state&&state.list&&!busyPlay, live=isLive(), qList=activeQueue();
+  const cards=[]; let lastHead='';
+  for(const s of slice){
+    const h=headFn(s);if(h&&h!==lastHead){cards.push(el('li','group-hd',h));lastHead=h}
+    cards.push(makeSongCard(s,isFind,live,canPlay,qList));
+  }
+  $('song-cards').replaceChildren(...cards);
+
+  // Desktop table headers & rows
+  const cols=isFind?[['title','Title'],['artist','Artist'],['year','Year'],['genre','Genre'],['length','Length'],['parts','Parts'],['hard','Difficulty']]
+                   :[['title','Title'],['artist','Artist'],['year','Year'],['genre','Genre'],['length','Length'],['parts','Parts']];
+  const ths=[];
+  if(!isFind){
+    const th=el('th','c-chk'), lb=el('label','chk'), cb=el('input');
+    cb.type='checkbox';cb.setAttribute('aria-label','Select all visible songs');
+    cb.checked=slice.length>0&&slice.every(s=>ticked.has(s.id));
+    cb.onchange=()=>{if(cb.checked)slice.forEach(s=>ticked.add(s.id));else slice.forEach(s=>ticked.delete(s.id));drawLibrary()};
+    lb.append(cb);th.append(lb);ths.push(th);
+  }
+  for(const [cid,cname] of cols){
+    const th=el('th','c-'+cid), sMatch=!isFind&&SORTS.findIndex(x=>x.id===cid);
+    const active=!isFind&&sMatch===sortIdx;
+    const b=el('button','',cname+(active?(sortDesc?' \u2193':' \u2191'):''));b.type='button';
+    if(active)th.setAttribute('aria-sort',sortDesc?'descending':'ascending');
+    if(!isFind&&sMatch>=0)b.onclick=()=>{if(sortIdx===sMatch)sortDesc=!sortDesc;else{sortIdx=sMatch;sortDesc=false}shown=PAGE;drawLibrary()};
+    else b.disabled=true;
+    th.append(b);ths.push(th);
+  }
+  ths.push(el('th','c-act'));
+  $('tbl-head').replaceChildren(...ths);
+  $('tbl-body').replaceChildren(...slice.map(s=>makeSongRow(s,isFind,live,canPlay,qList)));
+
+  $('song-tbl').hidden=!slice.length;
+  $('lib-empty').hidden=!!slice.length||(isFind&&!findAsked);
+  if(!$('lib-empty').hidden){
+    $('lib-empty').textContent=isFind?(findResults.length?'All results hidden by filters or Hide overcharts.':'No charts found.'):(libMode==='custom'?'No custom songs installed yet. Switch to Get Songs or upload a .sng file.':'No songs match your search.');
+  }
+  $('lib-more').hidden=isFind?!(findAsked&&findResults.length&&findResults.length<findTotal):rows.length<=shown;
+  $('lib-leftout').hidden=libMode!=='custom'||!have||!have.left_out||!have.left_out.length;
+  if(!$('lib-leftout').hidden){
+    $('lib-leftout').textContent=many(have.left_out.length,'file')+' in the songs folder could not be imported: '+have.left_out.slice(0,15).map(x=>x.name).join(', ')+'.';
+  }
+  drawDetail();
+  drawBulk();
+}
+
+function ownedMatch(s){
+  if(!s.md5||!have)return null;
+  const m=have.songs.find(x=>sameSong(x)===sameSong(s));
+  if(!m)return null;
+  const id=qbKey(m.id);
+  return byId.has(id)?{...s,id,lib:m}:null;
+}
+function songActions(s,isFind,live,canPlay,qList){
+  const out=[];
+  if(isFind){
+    const owned=ownedMatch(s);
+    if(owned){
+      const go=icoBtn(live?'next':'play',(live?'Play next: ':'Play ')+s.title,()=>playSingle(owned),'go');
+      go.disabled=!canPlay&&!live;out.push(go);
+    }else{
+      const st=findStateOf(s);
+      if(!st||st.startsWith('Failed')){
+        out.push(icoBtn('dl','Download '+s.title,()=>downloadChart(s),''));
+      }
+    }
+    return out;
+  }
+  if(byId.has(s.id)){
+    const has=qList.includes(s.id);
+    const qBtn=icoBtn(has?'check':'add',(has?'Remove from ':'Add to ')+(live?'Up next':'queue'),()=>toggleInQueue(s.id));
+    qBtn.setAttribute('aria-pressed',String(has));
+    const go=icoBtn(live?'next':'play',(live?'Play next: ':'Play ')+s.title,()=>playSingle(s),'go');
+    go.disabled=!canPlay&&!live;
+    out.push(qBtn,go);
+  }
+  return out;
+}
+function makeSongCard(s,isFind,live,canPlay,qList){
+  const key=s.md5||s.id, isSel=detailSong&&(detailSong.md5||detailSong.id)===key;
+  const li=el('li','song-row'+(isSel?' sel':''));
+  if(!isFind&&selectMode){
+    const lb=el('label','chk'), cb=el('input');
+    cb.type='checkbox';cb.checked=ticked.has(s.id);cb.setAttribute('aria-label','Select '+s.title);
+    cb.onchange=()=>{cb.checked?ticked.add(s.id):ticked.delete(s.id);drawBulk()};
+    lb.append(cb);li.append(lb);
+  }
+  const pick=el('button','song-pick');pick.type='button';
+  pick.append(el('b','',s.title));
+  const meta=isFind?[hardness(s).short,s.artist,s.charter?'by '+s.charter:'',s.year||'',time(s.length)]:[s.artist,s.game,s.year||'',time(s.length)];
+  pick.append(el('span','sub',meta.filter(Boolean).join(' · ')));
+  const tag=statusTag(s), tags=el('div','song-tags');
+  tags.append(partsEl(s));
+  if(isFind&&isOverchart(s))tags.append(el('span','badge warn','Overchart'));
+  if(tag)tags.append(el('span','badge '+(tag.startsWith('Failed')?'bad':tag==='Installed'||tag==='Ready to play'?'ok':'fire'),tag));
+  pick.append(tags);
+  pick.onclick=()=>openDetail(s);
+  const acts=el('div','song-acts');acts.append(...songActions(s,isFind,live,canPlay,qList));
+  li.append(pick,acts);
+  return li;
+}
+function makeSongRow(s,isFind,live,canPlay,qList){
+  const key=s.md5||s.id, isSel=detailSong&&(detailSong.md5||detailSong.id)===key;
+  const tr=el('tr',isSel?'sel':'');
+  if(!isFind){
+    const td=el('td','c-chk'), lb=el('label','chk'), cb=el('input');
+    cb.type='checkbox';cb.checked=ticked.has(s.id);cb.setAttribute('aria-label','Select '+s.title);
+    cb.onchange=()=>{cb.checked?ticked.add(s.id):ticked.delete(s.id);drawBulk()};
+    lb.append(cb);td.append(lb);td.onclick=e=>e.stopPropagation();tr.append(td);
+    tr.draggable=true;
+    tr.ondragstart=e=>{const ids=ticked.has(s.id)?[...ticked]:[s.id];e.dataTransfer.setData('text/plain',ids.join(','));e.dataTransfer.effectAllowed='copy'};
+  }
+  const tdT=el('td','c-title'), bt=el('button','c-title-btn',s.title);bt.type='button';
+  const tag=statusTag(s);
+  if(isFind&&isOverchart(s))bt.append(el('span','c-title-sub','Overchart (30+ NPS / Lv 8+)'));
+  if(tag)bt.append(el('span','c-title-sub',tag));
+  tdT.append(bt);tr.append(tdT);
+  const addTd=(cls,txt)=>{const td=el('td',cls,txt||'');if(txt)td.title=txt;tr.append(td);return td};
+  addTd('c-artist',s.artist);addTd('c-year num',s.year?String(s.year):'');addTd('c-genre',s.genre);addTd('c-len num',time(s.length));
+  const tdP=el('td','c-parts');tdP.append(partsEl(s));tr.append(tdP);
+  if(isFind){const h=hardness(s);addTd('c-hard num',h.short).title=h.long}
+  const tdA=el('td','c-act'), wrap=el('div','song-acts');wrap.style.justifyContent='flex-end';
+  wrap.append(...songActions(s,isFind,live,canPlay,qList));
+  tdA.append(wrap);tdA.onclick=e=>e.stopPropagation();tr.append(tdA);
+  tr.onclick=()=>openDetail(s);
+  return tr;
+}
+
+// --- Song Detail Panel / Drawer ---
+function openDetail(s){
+  detailSong=s;
+  drawDetail();
+  if(matchMedia('(max-width:1279px)').matches&&!history.state?.detail){
+    history.pushState({...history.state,detail:true},'',location.hash||'#library');
+  }
+}
+function closeDetail(pop=true){
+  if(!detailSong)return;
+  detailSong=null;
+  drawDetail();
+  if(pop&&history.state?.detail)history.back();
+}
+function drawDetail(){
+  const box=$('detail'), bd=$('detail-backdrop'), grid=$('lib-grid');
+  const s=detailSong&&(detailSong.md5?detailSong:getCatalog().byId.get(detailSong.id));
+  if(!s||page!=='library'){
+    box.hidden=true;bd.hidden=true;grid.classList.remove('has-detail');return;
+  }
+  const desktop=matchMedia('(min-width:1280px)').matches;
+  box.hidden=false;
+  box.className='card '+(desktop?'pinned':'drawer');
+  bd.hidden=desktop;
+  grid.classList.toggle('has-detail',desktop);
+
+  const hd=el('div','detail-hd'), hWrap=el('div');
+  if(s.game)hWrap.append(el('span','badge fire',s.game));
+  hWrap.append(el('h2','',s.title));
+  const x=icoBtn('x','Close details',()=>closeDetail(true),'sm');
+  hd.append(hWrap,x);
+
+  const nodes=[hd];
+  if(s.art){const im=el('img','art');im.alt='';im.referrerPolicy='no-referrer';im.src=s.art;nodes.push(im)}
+
+  const dl=el('dl');
+  const meta=[
+    ['Artist',s.artist],['Album',s.album],['Year',s.year||''],['Genre',s.genre],['Length',time(s.length)],
+    ['Charter',s.charter],
+    ['Difficulty',PARTS.map((p,i)=>hasPart(s,i)?p[0]+' '+(s.levels[i]>=0?s.levels[i]:'?'):'').filter(Boolean).join(' · ')],
+    ['Max speed',s.md5&&chartLevel(s)&&chartLevel(s).speed?chartLevel(s).speed+' notes/s':''],
+    ['Played',s.plays?many(s.plays,'time'):''],
+    ['Best',s.stars?many(s.stars,'star'):'']
+  ];
+  for(const [k,v] of meta){if(!v)continue;const row=el('div');row.append(el('dt','',k),el('dd','',String(v)));dl.append(row)}
+  nodes.push(dl);
+
+  const acts=el('div','detail-acts'), canPlay=!!state&&state.list&&!busyPlay, live=isLive();
+  if(s.md5){
+    const owned=ownedMatch(s), st=findStateOf(s);
+    if(owned){
+      const b=el('button','btn btn-fire',live?'Play next':'Play now');b.type='button';b.disabled=!canPlay&&!live;b.onclick=()=>playSingle(owned);acts.append(b);
+    }else{
+      const b=el('button','btn btn-fire',st&&!st.startsWith('Failed')?(st==='Installed'?'Download again':st):'Download to PS5');
+      b.type='button';b.disabled=!!st&&!st.startsWith('Failed')&&st!=='Installed';b.onclick=()=>downloadChart(s);acts.append(b);
+    }
+  }else{
+    if(byId.has(s.id)){
+      const go=el('button','btn btn-fire',live?'Play next':'Play now');go.type='button';go.disabled=!canPlay&&!live;go.onclick=()=>playSingle(s);
+      const inQ=activeQueue().includes(s.id);
+      const q=el('button','btn btn-sec',inQ?'Remove from '+(live?'Up next':'queue'):'Add to '+(live?'Up next':'queue'));
+      q.type='button';q.onclick=()=>toggleInQueue(s.id);
+      acts.append(go,q);
+    }
+    acts.append(makeAdder(()=>[s.id]));
+    if(s.lib){
+      const rm=el('button','btn '+(s.lib.removed?'btn-sec':'btn-danger'),s.lib.removed?'Undo removal':'Remove custom song');
+      rm.type='button';
+      rm.onclick=async()=>{
+        if(!s.lib.removed&&!await confirmModal('Remove custom song?','At the next game start, "'+s.title+'" will be moved to the folder songs-removed. Nothing is permanently deleted.','Remove','btn-danger'))return;
+        if(await postOk((s.lib.removed?'keep/':'remove/')+s.lib.id)){
+          toast(s.lib.removed?'Song kept':'Marked for removal on restart');readLibrary();
+        }
+      };
+      acts.append(rm);
+    }
+  }
+  nodes.push(acts);
+  box.replaceChildren(...nodes);
+}
+
+// --- Bulk Selection Bar ---
+function drawBulk(){
+  const bar=$('bulk'), n=ticked.size;
+  const show=n>0&&page==='library'&&libMode!=='find';
+  bar.hidden=!show;document.body.classList.toggle('has-bulk',show);
+  if(!show)return;
+  const clear=()=>{ticked.clear();selectMode=false;drawLibrary()};
+  bar.replaceChildren(
+    el('b','num',many(n,'song')),
+    makeAdder(()=>[...ticked],clear),
+    icoBtn('x','Clear selection',clear,'sm')
+  );
+}
+
+// --- Playlists Storage & Helper ---
+const cleanName=n=>String(n||'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,40);
+async function readLists(){
+  if(storingLists)return;
+  try{
+    const r=await api('playlists');
+    if(handleAuth(r)||r.status!==200||storingLists)return;
+    listsRead=true;listEdit=r.body.edit;saved=r.body.playlists||[];
+    const legacy=load('saved',[]).filter(l=>l&&l.name&&Array.isArray(l.ids)&&!saved.some(x=>x.name===l.name));
+    if(!legacy.length||await storeLists([...saved,...legacy]))try{localStorage.removeItem('saved')}catch{}
+    drawQueue();
+  }catch{}
+}
+async function storeLists(next){
+  if(storingLists)return false;
+  storingLists=true;let ok=false;
+  try{
+    const body=next.map(l=>l.name+'\t'+l.ids.join(',')+'\n').join('');
+    const r=await api('playlists/'+listEdit,true,body);
+    if(!handleAuth(r)){
+      if(r.status===200){listEdit=r.body.edit;saved=next;ok=true}
+      else toast(r.status===409?'Playlists changed on another device. Try again.':r.status===413?'Too many playlists saved.':'Could not save playlists.');
+    }
+  }catch{toast("Can't reach the PS5. Playlist not saved.")}
+  storingLists=false;
+  if(!ok)readLists();
+  drawQueue();
+  return ok;
+}
+async function addSongsTo(dest,ids){
+  if(dest==='queue'){
+    const haveSet=new Set(activeQueue());
+    const add=ids.filter(i=>!haveSet.has(i)&&byId.has(i)&&!(isLive()&&i===state.song));
+    if(!add.length){toast('Already in '+(isLive()?'Up next':'queue'));return true}
+    setQueue([...activeQueue(),...add]);
+    toast(many(add.length,'song')+' added to '+(isLive()?'Up next':'queue'));
+    return true;
+  }
+  if(dest==='new'){
+    const name=await promptModal('New playlist','Playlist name','Create','');
+    if(!name)return false;
+    if(saved.some(l=>l.name===name)){toast('A playlist named "'+name+'" already exists.');return false}
+    if(await storeLists([...saved,{name,ids}])){toast('Created "'+name+'" ('+many(ids.length,'song')+')');return true}
+    return false;
+  }
+  const l=saved.find(x=>'p:'+x.name===dest);if(!l)return false;
+  const add=ids.filter(i=>!l.ids.includes(i));
+  if(!add.length){toast('Already in '+l.name);return true}
+  if(await storeLists(saved.map(x=>x===l?{name:l.name,ids:[...l.ids,...add]}:x))){
+    toast(many(add.length,'song')+' added to '+l.name);return true;
+  }
+  return false;
+}
+function makeAdder(getIds,onDone){
+  const sel=el('select');sel.setAttribute('aria-label','Add to queue or playlist');
+  sel.append(
+    new Option('Add to…',''),
+    new Option(isLive()?'Up next':'Queue','queue'),
+    ...saved.map(l=>new Option(l.name,'p:'+l.name)),
+    new Option('+ New playlist…','new')
+  );
+  sel.onchange=async()=>{const v=sel.value;sel.value='';if(v&&await addSongsTo(v,getIds())&&onDone)onDone()};
+  return sel;
+}
+
+// --- Tab 2: Queue & Playlists ---
+function shuffleCopy(arr){const q=[...arr];for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}return q}
+function drawQueue(){
+  if(page!=='queue')return;
+  const live=isLive(), q=activeQueue(), valid=playableQueue(), canPlay=!!state&&state.list&&!busyPlay;
+  $('q-title').textContent=live?'Up next':'Queue';
+  $('q-mode').textContent=live?'Live · Shared with TV':'This device';
+  $('q-mode').className='badge '+(live?'fire':'');
+
+  const secs=valid.reduce((t,i)=>t+(byId.get(i)[LENGTH]||0),0);
+  $('q-sub').textContent=!q.length?(live?'This is the last song. Add more from Library.':'Add songs from Library to build a setlist.')
+    :state&&state.limit&&valid.length>state.limit?'Over limit: max '+state.limit+' songs (remove '+(valid.length-state.limit)+').'
+    :q.length>valid.length&&songs.length?many(valid.length,'playable song')+' · '+many(q.length-valid.length,'missing')
+    :many(valid.length,'song')+' · '+dur(secs);
+
+  $('q-play').hidden=live;
+  $('q-play').disabled=!canPlay||!valid.length||(state&&valid.length>state.limit);
+  $('q-shuffle').disabled=q.length<2;
+  $('q-save').disabled=!q.length;
+  $('q-clear').disabled=!q.length;
+
+  $('q-empty').hidden=!!q.length;
+  $('q-empty').textContent=live?'No upcoming songs queued.':'Your queue is empty.';
+
+  let dragFrom=-1;
+  $('q-list').replaceChildren(...q.map((id,i)=>{
+    const s=byId.get(id), title=s?s[TITLE]:'Unavailable song', sub=s?[s[ARTIST],s[GAME],time(s[LENGTH])].filter(Boolean).join(' · '):'Not in game right now';
+    const li=el('li','q-item');li.draggable=true;
+    li.ondragstart=e=>{dragFrom=i;e.dataTransfer.effectAllowed='move'};
+    li.ondragover=e=>{e.preventDefault();li.classList.add('drag-over')};
+    li.ondragleave=()=>li.classList.remove('drag-over');
+    li.ondrop=e=>{
+      e.preventDefault();li.classList.remove('drag-over');
+      if(dragFrom<0||dragFrom===i)return;
+      const copy=[...q];const [moved]=copy.splice(dragFrom,1);copy.splice(i,0,moved);setQueue(copy);
+    };
+    const info=el('div','dl-info');info.append(el('b','',title),el('span','',sub));
+    const up=icoBtn('up','Move up',()=>{const c=[...q];[c[i],c[i-1]]=[c[i-1],c[i]];setQueue(c)},'sm');up.disabled=!i;
+    const dn=icoBtn('down','Move down',()=>{const c=[...q];[c[i],c[i+1]]=[c[i+1],c[i]];setQueue(c)},'sm');dn.disabled=i===q.length-1;
+    const rm=icoBtn('x','Remove',()=>setQueue(q.filter((_,k)=>k!==i)),'sm');
+    li.append(el('span','q-idx num',String(i+1)),info,up,dn,rm);
+    return li;
+  }));
+
+  // Saved playlists
+  $('pl-empty').hidden=!!saved.length;
+  $('pl-list').replaceChildren(...saved.map(l=>{
+    const card=el('div','pl-card');
+    const secsL=l.ids.reduce((t,i)=>t+(byId.has(i)?byId.get(i)[LENGTH]||0:0),0);
+    const top=el('div','pl-top');
+    top.append(el('b','',l.name),el('span','dim num',many(l.ids.length,'song')+(secsL?' · '+dur(secsL):'')));
+
+    const acts=el('div','pl-acts');
+    const playBtn=el('button','btn btn-fire btn-sm',live?'Add to Up next':'Play');playBtn.type='button';
+    playBtn.disabled=!l.ids.length||(!live&&!canPlay);
+    playBtn.onclick=()=>playPlaylist(l.ids,l.name,false);
+
+    const shufBtn=el('button','btn btn-sec btn-sm','Shuffle');shufBtn.type='button';
+    shufBtn.disabled=l.ids.length<2||(!live&&!canPlay);
+    shufBtn.onclick=()=>playPlaylist(l.ids,l.name,true);
+
+    const addQ=el('button','btn btn-sec btn-sm','Queue');addQ.type='button';addQ.disabled=!l.ids.length;
+    addQ.onclick=()=>addSongsTo('queue',l.ids);
+
+    const editBtn=el('button','btn btn-ghost btn-sm','Edit');editBtn.type='button';
+    editBtn.onclick=()=>openPlaylistEditor(l);
+
+    const renBtn=el('button','btn btn-ghost btn-sm','Rename');renBtn.type='button';
+    renBtn.onclick=async()=>{
+      const n=await promptModal('Rename playlist','New name','Save',l.name);
+      if(!n||n===l.name)return;
+      if(saved.some(x=>x.name===n)){toast('A playlist named "'+n+'" already exists.');return}
+      if(await storeLists(saved.map(x=>x===l?{name:n,ids:l.ids}:x)))toast('Renamed to '+n);
+    };
+    const delBtn=el('button','btn btn-ghost btn-sm','Delete');delBtn.type='button';
+    delBtn.onclick=async()=>{
+      if(!await confirmModal('Delete playlist?','Delete "'+l.name+'"? Your songs stay in the game.','Delete','btn-danger'))return;
+      if(await storeLists(saved.filter(x=>x!==l)))toast('Deleted '+l.name);
+    };
+    acts.append(playBtn,shufBtn,...(live?[]:[addQ]),editBtn,renBtn,delBtn);
+    card.append(top,acts);
+    return card;
+  }));
+}
+function playPlaylist(ids,name,shuf){
+  let list=ids.filter(i=>byId.has(i));
+  if(shuf)list=shuffleCopy(list);
+  if(!list.length){toast('None of these songs are available right now.');return}
+  if(isLive()){addSongsTo('queue',list);return}
+  if(state&&list.length>state.limit){toast('Playing first '+state.limit+' songs (game limit).');list=list.slice(0,state.limit)}
+  playIds(list,name);
+}
+
+// --- Tab 3: Timing Report ---
+const GRADES=[['Perfect','≤ 35 ms'],['Great','≤ 50 ms'],['Good','≤ 65 ms'],['Okay','> 65 ms']];
+const offsetText=n=>n===0?'On time':Math.abs(n)+' ms '+(n>0?'late':'early');
+
+// --- Import: discs of other Guitar Hero games ---
+let imports=null,importErr=false,importTimer=0;
+async function readImports(path,body){
+  clearTimeout(importTimer);
+  try{
+    const r=path?await api('imports/'+path,true,body):await api('imports');
+    if(handleAuth(r))return;
+    if(r.status===200){imports=r.body;importErr=false}
+    else if(path){toast(r.body.error==='busy'?'Another import is running.':r.body.error==='file'?'The PS5 refuses this file. Look again for files first.':r.body.error==='drive'?'The drive did not delete the file.':'The PS5 could not do that.');return readImports()}
+    else importErr=true;
+  }catch{if(path)toast("Can't reach the PS5.");importErr=!imports}
+  drawImports();drawTopbar();
+  clearTimeout(importTimer);
+  if(page==='import')importTimer=setTimeout(readImports,imports&&(importBusy()||imports.scanning||imports.files.some(f=>f.game==='?'))?1500:10000);
+}
+const importBusy=()=>!!imports&&(imports.job.state==='converting'||imports.job.state==='waiting');
+const importNotes=()=>imports?imports.games.filter(g=>g.ready||g.asked!==null).length+(imports.index?1:0):0;
+const gigabytes=n=>(n/1073741824).toFixed(1)+' GB';
+const importBtn=(name,fn,main)=>Object.assign(el('button','btn btn-sm'+(main?' btn-fire':' btn-sec'),name),{type:'button',onclick:fn});
+async function importAsk(title,text,name,fn){if(await confirmModal(title,text,name))fn()}
+function importStart(f,g){
+  const parts=g.id==='gh2'?[]:['characters'];
+  if(g.venues)parts.push(many(g.venues,'stage'));
+  if(g.highways)parts.push(many(g.highways,'highway'));
+  if(g.songs)parts.push(many(g.songs,'song'));
+  const lines=['The PS5 converts '+parts.join(', ')+'. This takes some minutes. You can play meanwhile: the import waits during a song.'];
+  if(g.id==='gh3'||g.id==='gh2')lines.push('The songs need about 10 GB of free space. They stay as they are if you have them already.');
+  if(g.have)lines.push('You already have this game. The new import replaces it at the next start. The old one moves to the folder import-replaced.');
+  importAsk('Import '+g.name+'?',lines.join(' '),'Import',()=>readImports('start',f.path));
+}
+async function importRestart(){
+  if(importBusy())return toast('Wait for the import to end first.');
+  importAsk('Restart the game?','The game closes on the TV and starts again with your changes. The first start after an import takes a little longer.','Restart',async()=>{
+    try{const r=await api('restart',true);toast(r.status===200?'The game starts again.':'Finish the song first.')}catch{toast("Can't reach the PS5.")}
+  });
+}
+function importRow(title,lines,acts,extra){
+  const row=el('div','card imp-row'),d=el('div');
+  d.append(el('b','',title),...lines.map(l=>typeof l==='string'?el('p','',l):l),...(extra||[]));
+  const a=el('div','imp-acts');a.append(...acts);row.append(d,a);return row;
+}
+function drawImports(){
+  if(page!=='import')return;
+  const out=[];
+  if(!imports){
+    out.push(el('p','dim',importErr?'The PS5 did not answer.':'Reading…'));
+    if(importErr)out.push(importBtn('Retry',()=>readImports()));
+    return $('import-body').replaceChildren(...out);
+  }
+  const j=imports.job,byId=id=>imports.games.find(g=>g.id===id);
+  if(j.state){
+    const g=byId(j.game)||{name:'DLC packages'},pct=j.total?Math.min(100,Math.floor(100*j.done/j.total)):0;
+    out.push(el('h2','','Current import'));
+    if(importBusy()){
+      const bar=el('progress');bar.max=100;bar.value=pct;bar.setAttribute('aria-label','Import progress');
+      out.push(importRow(g.name,[j.state==='waiting'?'Waits until the song ends · '+pct+'%':pct+'% · '+Math.floor(j.seconds/60)+' min '+j.seconds%60+' s'],[importBtn('Cancel',()=>readImports('cancel'))],[bar]));
+    }else if(j.state==='ready')out.push(importRow(g.name,[j.game==='dlc'?many(j.done,'package')+' added. Restart the game to use them.':'Converted. Restart the game to use it.'],[importBtn('Restart game',importRestart,true)]));
+    else out.push(importRow(g.name,[j.state==='cancelled'?'Cancelled.':Object.assign(el('p','warn','Not imported: '+j.error+'.'))],[]));
+  }
+  out.push(el('h2','','Files on the PS5'));
+  if(!imports.files.length)out.push(el('p','dim',imports.scanning?'Reading the folder…':'No Xbox 360 disc images or DLC files found.'));
+  const place=f=>f.usb?' · USB drive':'';
+  for(const f of imports.files.filter(f=>!f.dlc)){
+    const g=byId(f.game),lines=[gigabytes(f.bytes)+place(f)+' · '+(g?g.name:f.game==='?'?'Reading…':'Not a Guitar Hero disc that can be imported')],b=[];
+    if(g&&f.have)lines.push('Imported from this image. You do not need the image any more.');
+    else if(g&&g.ready)lines.push('Converted, waits for a restart');
+    else if(g&&g.have)lines.push('This game is already imported');
+    if(g)b.push(importBtn(g.have||g.ready?'Import again':'Import',()=>importStart(f,g),!g.have&&!g.ready));
+    if(f.have)b.push(importBtn('Delete image',()=>importAsk('Delete this image?',f.name+' ('+gigabytes(f.bytes)+') is deleted from '+(f.usb?'the USB drive':'the PS5')+' for good. The imported game stays.','Delete',()=>readImports('delete',f.path))));
+    b.forEach(x=>x.disabled=importBusy());
+    out.push(importRow(f.name,lines,b));
+  }
+  const dlc=imports.files.filter(f=>f.dlc),fresh=dlc.filter(f=>!f.have);
+  if(dlc.length){
+    const lines=[many(dlc.length,'file')+place(dlc[0])+(fresh.length<dlc.length?' · '+(dlc.length-fresh.length)+' in the game already':'')];
+    if(fresh.length)lines.push(fresh.slice(0,6).map(f=>f.dlc).join(', ')+(fresh.length>6?' and '+(fresh.length-6)+' more':''));
+    out.push(importRow('DLC packages',lines,fresh.length?[Object.assign(importBtn('Add '+fresh.length,()=>readImports('dlc'),true),{disabled:importBusy()})]:[]));
+  }
+  const how=el('ul','dim imp-how');
+  const li=(...x)=>{const l=el('li');l.append(...x);how.append(l)};
+  li('USB: put the disc image (.iso) or DLC files at the top level of a USB drive, not in a folder. Connect it to the PS5.');
+  li('Or copy them to ',el('code','','PPSA99883/import'),', the import folder where the game is installed.');
+  out.push(how,importBtn('Look again',()=>readImports('scan')));
+  out.push(el('h2','','Imported games'));
+  const have=imports.games.filter(g=>g.have||g.ready||g.failed);
+  if(!have.length)out.push(el('p','dim','No games are imported.'));
+  for(const g of have){
+    const on=g.asked===null?g.on:g.asked,lines=[],acts=[];
+    if(g.have)lines.push(g.on?'On':'Off');
+    if(g.asked!==null)lines.push(el('p','warn',g.asked?'On after a restart':'Off after a restart'));
+    if(g.ready)lines.push(el('p','warn','Ready for the next start: '+g.ready));
+    if(g.failed)lines.push(el('p','warn','The converted files could not be put in place. Import the game again.'));
+    if(g.ready||g.failed)acts.push(importBtn('Discard',()=>importAsk('Discard this import?','The converted files of '+g.name+' are deleted. The disc image stays.','Discard',()=>readImports('discard/'+g.id))));
+    if(g.have)acts.push(importBtn(on?'Turn off':'Turn on',()=>readImports('switch/'+g.id,on?'off':'on')));
+    out.push(importRow(g.name,lines,acts));
+  }
+  if(importNotes())out.push(importBtn('Restart game',importRestart,true));
+  $('import-body').replaceChildren(...out);
+}
+
+// The guitar check: what each USB guitar sends, five times a second while the tab is open.
+let guitarTimer=0;
+const GUITAR_PARTS=[['Green',0x1000,'#3fae4a'],['Red',0x2000,'#d8392f'],['Yellow',0x8000,'#e6c229'],['Blue',0x4000,'#2f7fd8'],['Orange',0x100,'#ee8722'],
+  ['Strum up',1,''],['Strum down',2,''],['Start',0x10,''],['Star Power',0x20,'']];
+async function readGuitar(){
+  clearTimeout(guitarTimer);
+  if(page!=='timing'||$('app').hidden)return;
+  if(!document.hidden){
+    try{const r=await api('guitar');if(r.status===200&&r.body.guitars)drawGuitar(r.body)}catch{}
+  }
+  clearTimeout(guitarTimer);guitarTimer=setTimeout(readGuitar,200);
+}
+function drawGuitar(g){
+  const nodes=[];
+  for(const x of g.guitars){
+    const c=el('div','card panel');
+    c.append(el('h3','',x.name));
+    const keys=el('div','guitar-keys');
+    for(const [name,bit,color] of GUITAR_PARTS){
+      const k=el('span','guitar-key'+(x.buttons&bit?' on':'')+(x.seen&bit?' seen':''),(x.seen&bit?'\u2713 ':'')+name);
+      if(color)k.style.setProperty('--key',color);
+      keys.append(k);
+    }
+    c.append(keys);
+    for(const [name,now,most] of [['Whammy',x.whammy,x.most_whammy],['Tilt',x.tilt,x.most_tilt]]){
+      const row=el('div','guitar-axis'),bar=el('div','guitar-bar'),fill=el('i');
+      fill.style.width=now+'%';bar.append(fill);
+      row.append(el('span','',name),bar,el('span','dim',now+' % (highest '+most+' %)'));
+      c.append(row);
+    }
+    c.append(el('p',x.setup?'':'muted',x.setup?'\u2713 Setup saved on the PS5.':'No setup saved. On the TV: Settings, System, Check the guitar.'));
+    c.append(el('p','dim','Press each control once. A tick shows that the game received it.'));
+    nodes.push(c);
+  }
+  if(!nodes.length){
+    const c=el('div','card panel');
+    c.append(el('h3','','No guitar connected'),el('p','muted',"Connect the guitar or its receiver to the PS5's USB port. CRKD Les Paul: set the switch to P3 and the dial to 1."));
+    if(g.unknown)c.append(el('p','muted','USB device '+g.unknown+' is not supported yet.'));
+    else if(g.status&&!/^(No supported|Waiting)/.test(g.status))c.append(el('p','muted',g.status));
+    nodes.push(c);
+  }
+  $('guitar-body').replaceChildren(...nodes);
+}
+
+async function readTiming(){
+  readGuitar();
+  timingErr=false;
+  try{
+    const r=await api('timing');
+    if(handleAuth(r))return;
+    if(r.status!==200)throw 0;
+    timing=r.body;
+  }catch{timingErr=true}
+  drawTiming();
+}
+function drawTiming(){
+  if(page!=='timing')return;
+  const box=$('timing-body');
+  if(!timing){
+    const msg=timingErr?"Couldn't load timing report from the PS5.":'Loading timing report…';
+    const retry=timingErr?[Object.assign(el('button','btn btn-sec','Retry'),{type:'button',onclick:readTiming})]:[];
+    box.replaceChildren(el('div','card panel',msg),...retry);
+    return;
+  }
+  const nodes=[], a=timing.advice||{}, list=timing.songs||[];
+  const multiPlayer=new Set(list.map(x=>x.player)).size>1;
+
+  // Calibration advice hero card
+  const ac=el('div','card advice-card '+(a.state==='good'?'ok':a.state==='mixed'?'warn':''));
+  const badgeRow=el('div','song-tags');
+  badgeRow.append(el('span','badge '+(a.state==='good'?'ok':a.state==='change'?'fire':'warn'),'Calibration'));
+  if(multiPlayer&&a.player)badgeRow.append(el('span','badge','Player '+a.player));
+  ac.append(badgeRow);
+
+  if(a.state==='few'){
+    ac.append(el('h3','','Play a couple more songs'),el('p','muted','Calibration advice needs at least 2 songs and 150 strummed notes with the same lag settings.'+(a.songs?' So far: '+many(a.songs,'song')+', '+a.notes+' notes.':'')));
+  }else if(a.state==='mixed'){
+    ac.append(el('h3','','Timing varies too much'),el('p','muted','Your median offset shifted more than 25 ms between songs. Play a few more songs before adjusting calibration.'));
+  }else if(a.state==='good'){
+    ac.append(el('h3','','Calibration looks great'),el('p','muted','Your hits average '+offsetText(a.shift)+' across the last '+many(a.songs,'song')+' ('+a.notes+' notes). No change needed.'));
+  }else{
+    const hasLag=a.to_audio!==undefined, by=(a.shift>0?'+':'\u2212')+Math.abs(a.shift)+' ms';
+    ac.append(el('h3','','Adjust calibration by '+by),el('p','muted','Your hits average '+offsetText(a.shift)+' across the last '+many(a.songs,'song')+' ('+a.notes+' notes).'));
+    const ol=el('ol');
+    for(const step of [
+      'On the TV, open Options → Controls → Calibrate Lag.',
+      hasLag?'Set Audio Lag from '+a.audio+' ms to '+a.to_audio+' ms.':'Change Audio Lag by '+by+'.',
+      hasLag?'Set Video Lag from '+a.video+' ms to '+a.to_video+' ms.':'Change Video Lag by '+by+'.',
+      'Play 2 songs, then check back here.'
+    ])ol.append(el('li','',step));
+    ac.append(ol,el('p','dim','Moving both values equally shifts only the hit timing — audio and visuals stay in sync.'));
+  }
+  nodes.push(ac);
+
+  if(!list.length){
+    nodes.push(el('div','card panel','Play a song to see your hit timing breakdown here.'));
+    box.replaceChildren(...nodes);return;
+  }
+
+  const keyOf=x=>x.at+'-'+x.player+'-'+x.song;
+  const r=list.find(x=>keyOf(x)===timedKey)||list[0];
+  const songName=x=>byId.has(x.song)?byId.get(x.song)[TITLE]:'Song #'+x.song;
+  const totalNotes=r.strums+r.misses;
+  const acc=totalNotes?((r.strums/totalNotes)*100).toFixed(1)+'%':'—';
+
+  // Selected song header
+  const hd=el('div','panel-hd');
+  const hLeft=el('div');
+  hLeft.append(el('h2','',songName(r)));
+  const subParts=[new Date(r.at*1000).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})];
+  if(multiPlayer)subParts.push('Player '+r.player);
+  if(r.audio!==undefined)subParts.push('Lag A '+r.audio+' / V '+r.video+' ms');
+  if(!byId.has(r.song)&&!songs.length)subParts.push('Open Quickplay on TV to load titles');
+  hLeft.append(el('p','muted',subParts.join(' · ')));
+  hd.append(hLeft);
+  nodes.push(hd);
+
+  // 4 Metric tiles
+  const tiles=el('div','tiles');
+  for(const [val,lbl] of [
+    [r.score.toLocaleString('en'),'Timing score (max 1M)'],
+    [acc,'Strum accuracy ('+r.strums+'/'+totalNotes+')'],
+    [offsetText(r.middle),'Median hit offset'],
+    ['±'+r.spread+' ms','Consistency (68% range)']
+  ]){
+    const d=el('div','card tile');d.append(el('b','num',val),el('span','',lbl));tiles.append(d);
+  }
+  nodes.push(tiles);
+
+  // Interactive accessible histogram
+  const hc=el('div','card hist-card');
+  hc.append(el('h3','','Hit distribution'));
+  const hw=el('div','hist-wrap'), bars=el('div','bars'), topBin=Math.max(1,...r.bins), half=r.bins.length/2;
+  const readout=el('p','muted','Each bar is 10 ms wide. Tap or focus a bar to inspect.');readout.style.marginTop='10px';readout.style.fontSize='13.5px';readout.setAttribute('role','status');
+  const barBtns=[];
+  r.bins.forEach((n,i)=>{
+    const from=(i-half)*10, desc=n+' '+(n===1?'note':'notes')+', '+(from<0?(-from-10)+'–'+(-from)+' ms early':from+'–'+(from+10)+' ms late');
+    const b=el('button','bar');b.type='button';b.setAttribute('aria-label',desc);b.title=desc;
+    const fill=el('i');fill.style.height=n?Math.max(3,(n/topBin)*100)+'%':'0';b.append(fill);
+    const selectBar=()=>{barBtns.forEach(x=>x.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');readout.textContent=desc};
+    b.onclick=selectBar;b.onfocus=selectBar;
+    barBtns.push(b);bars.append(b);
+  });
+  hw.append(bars);
+  // Median marker line (-120..+120 ms => 0%..100%)
+  const pct=Math.max(0,Math.min(100,((r.middle+120)/240)*100));
+  const pinEl=el('div','median-pin');pinEl.style.left=pct+'%';hw.append(pinEl);
+  const axis=el('div','axis');axis.append(el('span','','−120 ms early'),el('span','','0 ms'),el('span','','+120 ms late'));
+  hc.append(hw,axis,readout);
+
+  // Grades table
+  const tbl=el('table','grades');
+  GRADES.forEach(([g,rng],i)=>{
+    const tr=el('tr'), pctG=totalNotes?Math.round(r.grades[i]/totalNotes*100)+'%':'0%';
+    tr.append(el('th','',g),el('td','',rng),el('td','num',String(r.grades[i])),el('td','num',pctG));
+    tbl.append(tr);
+  });
+  const mTr=el('tr'), mPct=totalNotes?Math.round(r.misses/totalNotes*100)+'%':'0%';
+  mTr.append(el('th','','Missed'),el('td',''),el('td','num',String(r.misses)),el('td','num',mPct));
+  tbl.append(mTr);
+  hc.append(tbl,el('p','dim','Only strummed notes are graded. '+r.others+' hammer-ons/taps were hit without strumming.'));
+  hc.lastChild.style.fontSize='12.5px';hc.lastChild.style.marginTop='10px';
+  nodes.push(hc);
+
+  // Recent songs list (clickable rows)
+  const rc=el('div','card panel');
+  rc.append(el('h3','','Recent songs ('+list.length+')'));
+  const ul=el('ul');ul.style.marginTop='8px';
+  for(const x of list){
+    const li=el('li'), btn=el('button','t-song-btn');btn.type='button';
+    if(x===r)btn.setAttribute('aria-current','true');
+    const tot=x.strums+x.misses, xAcc=tot?Math.round(x.strums/tot*100)+'%':'';
+    const left=el('div','dl-info');
+    left.append(el('b','',songName(x)),el('span','',x.score.toLocaleString('en')+(xAcc?' · '+xAcc:'')+' · '+offsetText(x.middle)+(multiPlayer?' · P'+x.player:'')));
+    const dt=el('span','dim num',new Date(x.at*1000).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}));
+    dt.style.fontSize='12.5px';dt.style.flex='none';
+    btn.append(left,dt);
+    btn.onclick=()=>{timedKey=keyOf(x);drawTiming();scrollTo(0,0)};
+    li.append(btn);ul.append(li);
+  }
+  rc.append(ul);nodes.push(rc);
+  box.replaceChildren(...nodes);
+}
+
+// --- Tabs 3 and 4: Rewards & Records (read from the game's save) ---
+const DIFFS=['Beginner','Easy','Medium','Hard','Expert'];
+const num=n=>Number(n||0).toLocaleString('en');
+async function readRecords(){
+  clearTimeout(recTimer);recErr=false;
+  try{
+    const r=await api('records');
+    if(handleAuth(r))return;
+    if(r.status!==200)throw 0;
+    records=r.body;
+    // The game's own texts mark some letters: "BC\\_Rich".
+    for(const l of records.levels||[])l[1]=l[1].replace(/\\+/g,'').replace(/_/g,' ');
+  }catch{recErr=true}
+  drawRewards();drawRecords();
+  // The game reads its save a few songs a frame: ask again until it is done, then only now and then.
+  if((page==='rewards'||page==='records')&&!document.hidden){
+    const first=records&&records.state==='reading'&&!records.any;
+    recTimer=setTimeout(readRecords,first?700:records&&records.state==='closed'?4000:15000);
+  }
+}
+function recNotice(){
+  if(recErr&&!records)return[el('div','card panel',"Couldn't load your records from the PS5."),Object.assign(el('button','btn btn-sec','Retry'),{type:'button',onclick:readRecords})];
+  if(!records)return[el('div','card panel','Loading…')];
+  if(records.any)return null;
+  return[el('div','card panel',records.state==='closed'?'Go to the main menu on the TV. Your records are read there.':records.state==='song'?'Your records are read after this song.':'Reading your records…')];
+}
+const recTitle=x=>x.t||'Unknown song';
+function starsEl(n){
+  const e=el('span','stars');e.setAttribute('role','img');e.setAttribute('aria-label',many(n,'star'));
+  const full=Math.max(0,Math.min(6,n));e.append('\u2605'.repeat(full));if(full<5)e.append(el('i','','\u2605'.repeat(5-full)));return e;
+}
+function drawRewards(){
+  if(page!=='rewards')return;
+  const box=$('rewards-body'), wait=recNotice();
+  if(wait){box.replaceChildren(...wait);return}
+  const r=records, nodes=[];
+  const card=el('div','card lvl'), ring=el('div','ring'), mid=el('div');
+  ring.style.setProperty('--p',r.next>0?Math.min(100,Math.round(r.points/r.next*100)):100);
+  mid.append(el('b','num',String(r.level)),el('span','','Level'));ring.append(mid);
+  const txt=el('div');
+  txt.append(el('h2','',r.next>0?many(r.next-r.points,'star')+' to level '+(r.level+1):'Top level reached'),
+    el('p','muted',num(r.points)+(r.next>0?' of '+num(r.next):'')+' stars from song challenges.'));
+  if(r.levels.length)txt.append(el('p','',''),el('span','badge fire','Next: '+r.levels[0][1]));
+  card.append(ring,txt);nodes.push(card);
+
+  const songs=r.songs, sum=f=>songs.reduce((a,x)=>a+f(x),0), notes=r.notes.hit+r.notes.missed;
+  const tiles=el('div','tiles four');
+  for(const [v,l] of [[num(songs.length),'Songs played'],[num(sum(x=>x.n)),'Times played'],[num(sum(x=>x.s)),'Stars on songs'],
+    notes?[(r.notes.hit/notes*100).toFixed(1)+'%','Notes hit (last '+many(r.notes.songs,'result')+')']:[num(songs.filter(x=>x.s>5).length),'Songs with 6 stars']]){
+    const d=el('div','card tile');d.append(el('b','num',v),el('span','',l));tiles.append(d);
+  }
+  nodes.push(tiles);
+
+  if(r.rewards.length){
+    const c=el('div','card panel'), have=r.rewards.reduce((a,x)=>a+x.have,0), all=r.rewards.reduce((a,x)=>a+x.all,0);
+    const hd=el('div','panel-hd');hd.append(el('h3','','Rewards'),el('span','badge',have+' of '+all));c.append(hd);
+    for(const x of r.rewards){
+      const row=el('div','rw'), top=el('div','rw-top'), m=el('div','meter'+(x.have>=x.all?' done':'')), bar=el('i');
+      top.append(el('b','',x.name),el('span','num',x.have+' / '+x.all));
+      bar.style.width=Math.max(0,Math.min(100,x.have/x.all*100))+'%';m.append(bar);
+      row.append(top,m,el('small','',x.have>=x.all?'All unlocked':x.level>0?'Next one at level '+x.level:'More in Quest'));c.append(row);
+    }
+    nodes.push(c);
+  }
+  if(r.levels.length>1){
+    const c=el('div','card panel'), ul=el('ul');c.append(el('h3','','Coming up'));
+    r.levels.forEach(([pts,name])=>{const li=el('li','q-item'), d=el('div','dl-info');d.append(el('b','',name),el('span','',many(pts-r.points,'star')+' to go'));li.append(el('span','q-idx num',num(pts)),d);ul.append(li)});
+    c.append(ul);nodes.push(c);
+  }
+  const top=[...songs].filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,5);
+  if(top.length){
+    const c=el('div','card panel');c.append(el('h3','','Most played'));
+    for(const x of top){
+      const row=el('div','rw'), t=el('div','rw-top'), m=el('div','meter'), bar=el('i');
+      t.append(el('b','',recTitle(x)),el('span','num',x.n===1?'1 time':x.n+' times'));bar.style.width=x.n/top[0].n*100+'%';m.append(bar);
+      row.append(t,m,el('small','',x.a));c.append(row);
+    }
+    nodes.push(c);
+  }
+  box.replaceChildren(...nodes);
+}
+function bestOf(x){
+  const list=x.b.filter(b=>recPart<0||b[0]===recPart);
+  return list.reduce((a,b)=>!a||b[2]>a[2]?b:a,null);
+}
+function drawRecords(){
+  if(page!=='records')return;
+  const box=$('records-body'), wait=recNotice();
+  $('rec-parts').replaceChildren(...['All parts',...PARTS].map((p,i)=>mkPill(p,null,recPart===i-1,()=>{recPart=i-1;recShown=60;drawRecords()})));
+  if(wait){box.replaceChildren(...wait);return}
+  const words=fold($('rec-find').value).split(/\s+/).filter(Boolean);
+  const list=records.songs.map(x=>({x,best:bestOf(x)})).filter(({x,best})=>(recPart<0||best)&&words.every(w=>fold(x.t+' '+x.a).includes(w)));
+  const by={plays:(a,b)=>b.x.n-a.x.n,score:(a,b)=>(b.best?b.best[2]:0)-(a.best?a.best[2]:0),stars:(a,b)=>(b.best?b.best[3]:b.x.s)-(a.best?a.best[3]:a.x.s),title:()=>0}[recSort];
+  list.sort((a,b)=>by(a,b)||collate(recTitle(a.x),recTitle(b.x)));
+  if(!list.length){box.replaceChildren(el('div','card panel',records.songs.length?'No records match.':'Finish a song in Quickplay+ to set your first record.'));return}
+  const c=el('div','card panel');
+  const hd=el('div','panel-hd');hd.append(el('h3','',many(list.length,'song')));c.append(hd);
+  for(const {x,best} of list.slice(0,recShown)){
+    const id=x.t+'|'+x.a, row=el('div','rec'), b=el('button','rec-btn'), open=recOpen===id;b.type='button';b.setAttribute('aria-expanded',String(open));
+    const left=el('div'), right=el('div');
+    left.append(el('b','',recTitle(x)),el('span','sub',[x.a,best?PARTS[best[0]]+', '+DIFFS[best[1]]:'',x.n?(x.n===1?'played once':'played '+x.n+' times'):''].filter(Boolean).join(' \u00b7 ')));
+    right.append(el('div','val num',best?num(best[2]):'\u2014'),starsEl(best?best[3]:x.s));
+    b.append(left,right);b.onclick=()=>{recOpen=open?'':id;drawRecords()};row.append(b);
+    if(open){
+      const t=el('table','grades');
+      for(const y of x.b.filter(y=>recPart<0||y[0]===recPart).sort((m,n)=>m[0]-n[0]||n[1]-m[1])){
+        const tr=el('tr');tr.append(el('th','',PARTS[y[0]]),el('td','',DIFFS[y[1]]),el('td','num',y[4]>0?y[4]+'%':''),el('td','num',num(y[2])));tr.append(el('td'));tr.lastChild.append(starsEl(y[3]));t.append(tr);
+      }
+      row.append(x.b.length?t:el('p','dim','No score is kept for this song.'));
+    }
+    c.append(row);
+  }
+  if(list.length>recShown){const m=el('button','btn btn-sec','Show more');m.type='button';m.style.marginTop='12px';m.onclick=()=>{recShown+=60;drawRecords()};c.append(m)}
+  box.replaceChildren(c);
+}
+
+// --- Tab 6: Settings, made from the game's own table: the same headings and rows as on the TV ---
+async function readSettings(){
+  optErr=false;savesErr=false;
+  try{
+    const r=await api('settings');
+    if(handleAuth(r))return;
+    if(r.status!==200)throw 0;
+    options=new Map((r.body.settings||[]).map(s=>[s.name,s]));
+    optLayout=r.body.layout||[];
+    optLists=r.body.lists||{};
+    optPending=new Set(r.body.pending||[]);
+    optGame=!!r.body.game;optSong=!!r.body.song;
+    if(!optLayout.some(h=>h.id===setSec))setSec='gameplay';
+  }catch{optErr=true}
+  try{
+    const r=await api('saves');
+    if(handleAuth(r))return;
+    if(r.status!==200)throw 0;
+    saves=r.body;
+  }catch{savesErr=true}
+  drawTopbar();
+  drawSettings();
+}
+const optVal=id=>{const s=options&&options.get(id);return s?s.value:''};
+// As settings_table's `needs`: "setting=value|value", more of them with & between.
+const optShown=s=>!s.needs||s.needs.split('&').every(n=>{const [k,v]=n.split('=');return options.has(k)&&v.split('|').includes(optVal(k))});
+async function saveSetting(id,val,redraw=false){
+  const full=id;
+  const s=options&&options.get(full);if(!s)return false;
+  const old=s.value;s.value=String(val);
+  if(await postOk('setting/'+full,String(val))){
+    if(s.when==='restart')optPending.add(full);
+    // All HOPOs, All Taps and All Strums turn each other off.
+    const one=['game.cheat_all_hopos','game.cheat_all_taps','game.cheat_all_strums'];
+    if(val==='true'&&one.includes(full)){for(const k of one)if(k!==full&&options.has(k))options.get(k).value='false';redraw=true}
+    drawTopbar();
+    // A button plays one thing: another row may have changed with this one.
+    if(full.startsWith('ghwor.pad_')){readSettings();return true}
+    if(redraw)drawSettings();
+    return true;
+  }
+  s.value=old;drawSettings();return false;
+}
+function settingRow(id){
+  const full=id, s=options&&options.get(id);if(!s||!optShown(s))return null;
+  const title=s.label, help=s.help, words=$('set-find').value.trim(), q=fold(words);
+  if(q&&!fold(title+' '+help+' '+full).includes(q))return null;
+  const redraw=[...options.values()].some(x=>x.needs&&x.needs.includes(id+'='));
+  const locked=optSong&&full.startsWith('game.cheat_');
+
+  const box=el('div','opt'), left=el('div');
+  const tRow=el('div','opt-title',title);
+  if(s.when==='restart')tRow.append(el('span','badge','\u21bb Restart'));
+  else if(s.when==='song')tRow.append(el('span','badge',locked?'After this song':'Next song'));
+  if(optPending.has(full))tRow.append(el('i','pending-dot'));
+  left.append(tRow);
+  if(help)left.append(el('p','opt-help',help));
+  box.append(left);
+
+  if(s.values==='@list'){
+    const items=optLists[full]||[];if(!items.length)return null;
+    const off=new Set(s.value.split('|').filter(Boolean));
+    const onN=items.filter(x=>!off.has(x[0])).length;
+    const b=el('button','btn btn-sec btn-sm',onN+' / '+items.length+' on');b.type='button';
+    b.onclick=()=>openChecklistModal(title,full,items);
+    box.append(b);return box;
+  }
+  if(s.values==='@keys'){
+    const haveKeys=s.value.split(',').map(x=>x.trim()).filter(Boolean);
+    const sel=el('select');sel.setAttribute('aria-label','Add key for '+title);
+    sel.append(new Option('+ Add key…',''),...s.choices.filter(([k])=>!haveKeys.includes(k)).map(([k,t])=>new Option(t,k)));
+    sel.onchange=()=>{if(sel.value)saveSetting(full,[...haveKeys,sel.value].join(','),true)};
+    box.append(sel);
+    const wrap=el('div','keys-chips opt-full');
+    if(!haveKeys.length)wrap.append(el('span','dim','Unbound'));
+    else haveKeys.forEach(k=>wrap.append(mkPill(((s.choices.find(c=>c[0]===k)||[])[1]||k)+' \u2715',null,null,()=>saveSetting(full,haveKeys.filter(x=>x!==k).join(','),true))));
+    box.append(wrap);return box;
+  }
+  const range=/^(-?\d+):(\d+):(\d+)$/.exec(s.values);
+  if(!s.values||s.values==='on|off'){
+    const yes=s.values?'on':'true', no=s.values?'off':'false';
+    const sw=el('button','sw');sw.type='button';sw.role='switch';sw.setAttribute('aria-label',title);sw.setAttribute('aria-checked',String(s.value===yes));sw.disabled=locked;
+    sw.onclick=()=>{const nv=s.value===yes?no:yes;sw.setAttribute('aria-checked',String(nv===yes));saveSetting(full,nv,redraw)};
+    box.append(sw);return box;
+  }
+  if(range){
+    const [min,max,step]=range.slice(1).map(Number), def=s.def===''?undefined:Number(s.def);
+    const show=v=>((s.choices||[]).find(c=>c[0]===String(v))||[])[1]||v+s.unit;
+    const valLbl=el('b','num',show(s.value));
+    const right=el('div');right.style.display='flex';right.style.alignItems='center';right.style.gap='8px';
+    if(def!==undefined&&Number(s.value)!==def){
+      const rst=el('button','btn btn-ghost btn-sm','Reset');rst.type='button';
+      rst.onclick=()=>saveSetting(full,String(def),true);
+      right.append(rst);
+    }
+    right.append(valLbl);box.append(right);
+
+    const row=el('div','range-row');
+    const minus=el('button','step-btn','−');minus.type='button';minus.setAttribute('aria-label','Decrease '+title);
+    const inp=el('input');inp.type='range';inp.min=min;inp.max=max;inp.step=step;inp.value=s.value;inp.setAttribute('aria-label',title);
+    const plus=el('button','step-btn','+');plus.type='button';plus.setAttribute('aria-label','Increase '+title);
+    const apply=nv=>{nv=Math.max(min,Math.min(max,nv));inp.value=nv;valLbl.textContent=show(nv);saveSetting(full,String(nv),redraw||def!==undefined)};
+    inp.oninput=()=>{valLbl.textContent=show(inp.value)};
+    inp.onchange=()=>apply(Number(inp.value));
+    minus.onclick=()=>apply(Number(inp.value)-step);
+    plus.onclick=()=>apply(Number(inp.value)+step);
+    row.append(minus,inp,plus);box.append(row);return box;
+  }
+  const sel=el('select');sel.setAttribute('aria-label',title);
+  const choices=[...(s.choices||[])];
+  if(!choices.some(x=>x[0]===s.value))choices.push([s.value,s.value]);
+  sel.append(...choices.map(([v,t])=>new Option(t,v,false,v===s.value)));
+  sel.onchange=()=>saveSetting(full,sel.value,redraw);
+  box.append(sel);return box;
+}
+function cardGroup(title,rows){
+  const valid=rows.filter(Boolean);if(!valid.length)return null;
+  const c=el('div','card set-card'), hd=el('div','set-card-hd');hd.append(el('h3','',title));
+  c.append(hd,...valid);return c;
+}
+function foldGroup(title,rows,open=false){
+  const valid=rows.filter(Boolean);if(!valid.length)return null;
+  const d=el('details','fold');d.open=open||!!$('set-find').value.trim();
+  const sum=el('summary','',title), body=el('div','fold-body');body.append(...valid);
+  d.append(sum,body);return d;
+}
+
+function savedAtText(name){
+  const m=/^(\d{4})-(\d\d)-(\d\d)_(\d\d)(\d\d)(\d\d)([b-z])?$/.exec(name);
+  if(!m)return name;
+  const [,y,mo,d,h,mi,s,suf]=m;
+  const dt=new Date(+y,+mo-1,+d,+h,+mi,+s).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  return suf?dt+' (#'+(suf.charCodeAt(0)-96)+')':dt;
+}
+
+// Above the guitar's buttons: what they are, a warning for a key on two frets, and the way back.
+function keyTools(ids){
+  const note=el('p','muted','If a button stops working, reset them here. A PS5 controller always works.');note.style.fontSize='13px';note.style.marginBottom='10px';
+  const seen=new Set(), twice=new Set();
+  for(const id of ids.slice(0,5))for(const k of optVal(id).split(',').map(x=>x.trim()).filter(Boolean)){if(seen.has(k))twice.add(k);seen.add(k)}
+  const rst=el('button','btn btn-sec btn-sm','Reset the buttons');rst.type='button';rst.style.marginBottom='8px';
+  rst.onclick=async()=>{
+    if(!await confirmModal('Reset the guitar buttons?','The usual buttons of the CRKD Les Paul (dial 9) come back at the next start.','Reset','btn-fire'))return;
+    for(const id of ids)await saveSetting(id,options.get(id).def,false);
+    toast('Buttons reset from the next start');drawSettings();
+  };
+  return[note,twice.size?el('span','badge warn','One key is on two frets'):null,rst];
+}
+
+function drawSettings(){
+  if(page!=='settings')return;
+  const searching=!!$('set-find').value.trim();
+  $('set-clr').hidden=!searching;
+  $('set-pills').replaceChildren(...optLayout.map(s=>{
+    const b=el('button','',s.name);b.type='button';
+    if(!searching&&setSec===s.id)b.setAttribute('aria-current','true');
+    b.onclick=()=>{setSec=s.id;$('set-find').value='';const h='#settings/'+s.id;if(location.hash!==h)history.replaceState({tab:'settings',sec:s.id},'',h);drawSettings()};
+    return b;
+  }));
+
+  const body=$('set-body');
+  if(!options){
+    const msg=optErr?"Couldn't load settings from the PS5.":'Loading settings…';
+    const retry=optErr?[Object.assign(el('button','btn btn-sec','Retry'),{type:'button',onclick:readSettings})]:[];
+    body.replaceChildren(el('div','card panel',msg),...retry);return;
+  }
+
+  const show=sec=>searching||setSec===sec;
+  const blocks=[];
+
+  for(const h of optLayout){
+    if(!show(h.id))continue;
+    if(!searching&&h.help)blocks.push(el('p','muted',h.help));
+    if(h.id==='cheats'||h.id==='sound'){
+      if(!optGame)blocks.push(el('div','card panel','Go to the main menu on the TV, then open this page again. The game keeps '+(h.id==='cheats'?'the cheats':'the volumes')+' in its save.'));
+      else if(h.id==='cheats'&&optSong)blocks.push(el('div','card panel','Cheats cannot change during a song.'));
+    }
+    for(const g of h.groups){
+      const rows=g.rows.map(settingRow);
+      if(!g.fold){blocks.push(cardGroup(g.name,rows));continue}
+      const keys=g.rows.some(k=>k.startsWith('hid.')), f=foldGroup(g.name,keys?[...keyTools(g.rows),...rows]:rows);
+      if(f&&rows.some(Boolean)){const c=el('div','card set-card');c.append(f);blocks.push(c)}
+    }
+  }
+
+  // The page's own cards: save backups and the connection
+  if(show('system')){
+    // Save Backups card
+    const q=fold($('set-find').value).trim();
+    if(!q||fold('save backups restore progress scores').includes(q)){
+      const sc=el('div','card panel');
+      const shd=el('div','panel-hd');shd.append(el('h3','','Save backups'));
+      sc.append(shd,el('p','muted','Automatic backups are made on startup whenever your saves or scores change (up to 10 kept). Restores apply on next start.'));
+      sc.lastChild.style.fontSize='13.5px';sc.lastChild.style.marginBottom='12px';
+
+      if(savesErr){
+        const errRow=el('div','btn-row');
+        errRow.append(el('span','badge bad',"Couldn't load backups"),Object.assign(el('button','btn btn-sec btn-sm','Retry'),{type:'button',onclick:readSettings}));
+        sc.append(errRow);
+      }else if(saves){
+        if(saves.asked){
+          const ban=el('div','pl-card');ban.style.borderColor='rgba(235,196,71,.45)';
+          const top=el('div','pl-top');
+          top.append(el('b','','Restore scheduled: '+savedAtText(saves.asked)),el('span','badge warn','Next start'));
+          const cancel=el('button','btn btn-sec btn-sm','Cancel restore');cancel.type='button';
+          cancel.onclick=async()=>{if(await postOk('saves/cancel')){toast('Restore cancelled');readSettings()}};
+          ban.append(top,el('p','muted','Close and restart the game on PS5 to restore. Your current save is backed up first.'),cancel);
+          ban.children[1].style.fontSize='13px';ban.children[1].style.marginBottom='10px';
+          sc.append(ban);
+        }
+        if(!saves.backups||!saves.backups.length){
+          sc.append(el('p','dim','No backups yet.'));
+        }else{
+          const ul=el('ul');
+          for(const b of saves.backups){
+            const t=savedAtText(b.name), asked=saves.asked===b.name;
+            const li=el('li','q-item'), info=el('div','dl-info');
+            const label=asked?'Scheduled for next start':b.before?'Pre-restore backup':b.current?'Current save':'Auto-backup';
+            info.append(el('b','',t),el('span','',label));
+            const act=el('button','btn '+(asked?'btn-sec':'btn-sec')+' btn-sm',asked?'Cancel':'Restore');act.type='button';
+            act.onclick=async()=>{
+              if(asked){if(await postOk('saves/cancel')){toast('Restore cancelled');readSettings()}return}
+              if(!await confirmModal('Restore save backup?','Restore the save from '+t+' on next start? Your current save will be backed up first.','Schedule restore','btn-fire'))return;
+              if(await postOk('saves/restore/'+b.name)){toast('Restart PS5 game to restore backup');readSettings()}
+            };
+            li.append(info,act);ul.append(li);
+          }
+          sc.append(ul);
+        }
+      }
+      blocks.push(sc);
+    }
+
+    // Connection & Device card
+    if(!q||fold('connection pin fps frame rate ps5 sign out forget').includes(q)){
+      const dev=el('div','card panel');
+      const dhd=el('div','panel-hd');dhd.append(el('h3','','PS5 connection'));
+      dev.append(dhd);
+      const dl=el('dl');dl.style.margin='0 0 14px';
+      for(const [k,v] of [
+        ['Console address',location.host||'Local PS5'],
+        ['Frame rate',state&&state.fps?state.fps+' FPS (Settings, Graphics)':'Unknown']
+      ]){
+        const r=el('div');r.style.display='flex';r.style.justifyContent='space-between';r.style.gap='12px';r.style.padding='8px 0';r.style.borderBottom='1px solid var(--line)';r.style.fontSize='14px';
+        r.append(el('dt','dim',k),el('dd','num',v));r.lastChild.style.margin='0';r.lastChild.style.fontWeight='700';dl.append(r);
+      }
+      const outBtn=el('button','btn btn-danger btn-sm','Forget PIN / Disconnect');outBtn.type='button';
+      outBtn.onclick=async()=>{
+        if(!await confirmModal('Forget saved PIN?','You will need to re-enter the 6-digit PIN shown on the TV.','Forget PIN','btn-danger'))return;
+        pin='';try{localStorage.removeItem('pin')}catch{}
+        showLock('');
+      };
+      dev.append(dl,outBtn);blocks.push(dev);
+    }
+  }
+
+  const cleanBlocks=blocks.filter(Boolean);
+  if(!cleanBlocks.length)cleanBlocks.push(el('div','card panel','No settings match "'+$('set-find').value+'".'));
+  body.replaceChildren(...cleanBlocks);
+}
+
+// --- Reusable Dialogs (No browser prompt()/confirm()!) ---
+let dlgMode='';
+function showDialog(title,hdActs,bodyNodes,ftNodes,mode=''){
+  dlgMode=mode;
+  $('dlg-title').textContent=title;
+  $('dlg-hd-act').replaceChildren(...hdActs);
+  $('dlg-body').replaceChildren(...bodyNodes);
+  $('dlg-ft').replaceChildren(...ftNodes);
+  if(!$('dlg').open)$('dlg').showModal();
+}
+function closeDialog(){dlgMode='';if($('dlg').open)$('dlg').close()}
+
+function confirmModal(title,msg,okText='Confirm',okCls='btn-fire'){
+  return new Promise(resolve=>{
+    const done=v=>{closeDialog();resolve(v)};
+    const cancel=el('button','btn btn-sec','Cancel');cancel.type='button';cancel.onclick=()=>done(false);
+    const ok=el('button','btn '+okCls,okText);ok.type='button';ok.onclick=()=>done(true);
+    $('dlg').oncancel=e=>{e.preventDefault();done(false)};
+    showDialog(title,[],[el('p','muted',msg)],[cancel,ok],'confirm');
+    ok.focus();
+  });
+}
+function promptModal(title,placeholder,okText='Save',initial=''){
+  return new Promise(resolve=>{
+    const done=v=>{closeDialog();resolve(v)};
+    const inp=el('input','input');inp.maxLength=40;inp.value=initial;inp.placeholder=placeholder;inp.style.width='100%';
+    const cnt=el('span','dim num',(initial.length)+'/40');cnt.style.fontSize='12px';cnt.style.textAlign='right';
+    inp.oninput=()=>{cnt.textContent=inp.value.length+'/40'};
+    const submit=()=>{const n=cleanName(inp.value);if(!n){toast('Enter a name first.');inp.focus();return}done(n)};
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}};
+    const cancel=el('button','btn btn-sec','Cancel');cancel.type='button';cancel.onclick=()=>done('');
+    const ok=el('button','btn btn-fire',okText);ok.type='button';ok.onclick=submit;
+    $('dlg').oncancel=e=>{e.preventDefault();done('')};
+    showDialog(title,[],[inp,cnt],[cancel,ok],'prompt');
+    inp.focus();inp.select();
+  });
+}
+
+function openFilterDialog(){
+  const body=[];
+  // Search scope
+  const fSel=el('select');fSel.setAttribute('aria-label','Search in');
+  fSel.append(...FIELDS.map(([n],i)=>new Option(n,i,false,i===searchField)));
+  fSel.onchange=()=>{searchField=+fSel.value;shown=PAGE;drawLibrary();openFilterDialog()};
+  body.push(el('h3','','Search in'),fSel);
+
+  // Sort by + direction
+  const sRow=el('div','btn-row');sRow.style.marginBottom='0';
+  const sSel=el('select');sSel.style.flex='1';sSel.setAttribute('aria-label','Sort by');
+  sSel.append(...SORTS.map((s,i)=>new Option(s.name,i,false,i===sortIdx)));
+  sSel.onchange=()=>{sortIdx=+sSel.value;shown=PAGE;drawLibrary();openFilterDialog()};
+  const dir=mkPill(sortDesc?'Descending \u2193':'Ascending \u2191',null,sortDesc,()=>{sortDesc=!sortDesc;shown=PAGE;drawLibrary();openFilterDialog()});
+  sRow.append(sSel,dir);
+  body.push(el('h3','','Sort by'),sRow);
+
+  // Filter groups
+  GROUPS.forEach((g,i)=>{
+    const list=filterChoices(i);
+    if(list.length<2&&!g.parts)return;
+    body.push(el('h3','',g.name));
+    if(g.parts){
+      const ps=el('div','chip-wrap');
+      ps.append(...PARTS.map((p,k)=>mkPill(p,null,diffPart===k,()=>{diffPart=k;picked[i].clear();shown=PAGE;drawLibrary();openFilterDialog()})));
+      body.push(ps);
+    }
+    const set=el('div','chip-wrap');
+    set.append(...list.map(([v,n])=>{const b=mkPill(v,n,picked[i].has(v),()=>togglePick(i,v));b.disabled=!n&&!picked[i].has(v);return b}));
+    body.push(set);
+  });
+
+  const clr=el('button','btn btn-ghost btn-sm','Reset');clr.type='button';clr.onclick=()=>{sortIdx=0;sortDesc=false;clearFilters();openFilterDialog()};
+  const done=el('button','btn btn-fire','Show '+many(matchingSongs().length,'song'));done.type='button';done.style.flex='1';done.onclick=closeDialog;
+  $('dlg').oncancel=null;
+  showDialog('Filter & sort',[clr],body,[done],'filter');
+}
+
+function openChecklistModal(title,settingName,items){
+  const s=options.get(settingName);if(!s)return;
+  const search=el('input','input');search.type='search';search.placeholder='Filter '+title.toLowerCase()+'…';search.style.width='100%';
+  const listEl=el('div');listEl.style.display='flex';listEl.style.flexDirection='column';listEl.style.gap='4px';
+  const getOff=()=>new Set(s.value.split('|').filter(Boolean));
+  const apply=async(ids,on)=>{
+    const o=getOff();for(const id of ids)on?o.delete(id):o.add(id);
+    await saveSetting(settingName,[...o].join('|'),true);
+    render();
+  };
+  const render=()=>{
+    const q=fold(search.value).trim(), off=getOff();
+    const filt=items.filter(x=>!q||fold(x[1]+' '+x[2]).includes(q));
+    const groups=new Map();
+    for(const x of filt){const g=x[2]||'Other';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(x)}
+    const out=[];
+    if(!filt.length)out.push(el('p','muted','No matches.'));
+    for(const [g,arr] of groups){
+      const ids=arr.map(x=>x[0]), onN=ids.filter(i=>!off.has(i)).length;
+      const ghd=el('div','panel-hd');ghd.style.margin='10px 0 4px';
+      ghd.append(el('h3','',g+' ('+onN+'/'+ids.length+')'));
+      const gActs=el('div','btn-row');gActs.style.margin='0';
+      const aOn=el('button','btn btn-ghost btn-sm','All on');aOn.type='button';aOn.onclick=()=>apply(ids,true);
+      const aOff=el('button','btn btn-ghost btn-sm','All off');aOff.type='button';aOff.onclick=()=>apply(ids,false);
+      gActs.append(aOn,aOff);ghd.append(gActs);out.push(ghd);
+      for(const [id,name] of arr){
+        const r=el('div','opt');r.style.padding='8px 0';
+        const sw=el('button','sw');sw.type='button';sw.role='switch';sw.setAttribute('aria-label',name);sw.setAttribute('aria-checked',String(!off.has(id)));
+        sw.onclick=()=>apply([id],off.has(id));
+        r.append(el('span','',name),sw);out.push(r);
+      }
+    }
+    listEl.replaceChildren(...out);
+  };
+  search.oninput=render;render();
+  const done=el('button','btn btn-fire','Done');done.type='button';done.style.flex='1';done.onclick=closeDialog;
+  $('dlg').oncancel=null;
+  showDialog(title,[],[search,listEl],[done],'checklist');
+  search.focus();
+}
+
+function openPlaylistEditor(pl){
+  const render=()=>{
+    const livePl=saved.find(x=>x.name===pl.name);
+    if(!livePl){closeDialog();return}
+    const body=[];
+    if(!livePl.ids.length){
+      body.push(el('p','muted','This playlist is empty. Add songs from Library using “Add to…”.'));
+    }else{
+      const ul=el('ul');
+      livePl.ids.forEach((id,i)=>{
+        const s=byId.get(id), t=s?s[TITLE]:'Unavailable song', sub=s?s[ARTIST]:'';
+        const li=el('li','q-item'), info=el('div','dl-info');
+        info.append(el('b','',t),el('span','',sub));
+        const saveIds=async next=>{if(await storeLists(saved.map(x=>x===livePl?{name:livePl.name,ids:next}:x)))render()};
+        const up=icoBtn('up','Move up',()=>{const c=[...livePl.ids];[c[i],c[i-1]]=[c[i-1],c[i]];saveIds(c)},'sm');up.disabled=!i;
+        const dn=icoBtn('down','Move down',()=>{const c=[...livePl.ids];[c[i],c[i+1]]=[c[i+1],c[i]];saveIds(c)},'sm');dn.disabled=i===livePl.ids.length-1;
+        const rm=icoBtn('x','Remove',()=>saveIds(livePl.ids.filter((_,k)=>k!==i)),'sm');
+        li.append(el('span','q-idx num',String(i+1)),info,up,dn,rm);
+        ul.append(li);
+      });
+      body.push(ul);
+    }
+    const done=el('button','btn btn-fire','Done');done.type='button';done.style.flex='1';done.onclick=closeDialog;
+    $('dlg').oncancel=null;
+    showDialog(livePl.name,[],[...body],[done],'pl-edit');
+  };
+  render();
+}
+
+// --- Upload .sng ---
+function startUpload(file){
+  if(!file)return;
+  if(file.size>MAX_UPLOAD){toast('File is over 400 MB limit.');return}
+  if(file.size===0){toast('File is empty.');return}
+  const xhr=new XMLHttpRequest();uploadXhr=xhr;
+  $('upload-bar').hidden=false;$('upload-name').textContent=file.name;$('upload-pct').textContent='0%';$('upload-prog').value=0;$('upload-btn').disabled=true;
+  xhr.open('POST','/api/upload/'+encodeURIComponent(file.name));
+  xhr.setRequestHeader('X-Pin',pin);
+  xhr.upload.onprogress=e=>{
+    if(!e.lengthComputable)return;
+    const p=Math.floor(e.loaded*100/e.total);
+    $('upload-pct').textContent=p+'%';$('upload-prog').value=p;
+  };
+  const finish=()=>{uploadXhr=null;$('upload-bar').hidden=true;$('upload-btn').disabled=false;$('upload-file').value=''};
+  xhr.onload=()=>{
+    const st=xhr.status;finish();
+    if(st===200){toast(file.name+' uploaded to PS5');readLibrary()}
+    else if(st===401)handleAuth({status:401,body:{error:'pin'}});
+    else if(st===429)handleAuth({status:429,body:{}});
+    else if(st===413)toast('File is too large (max 400 MB).');
+    else toast('Upload failed (HTTP '+st+').');
+  };
+  xhr.onerror=()=>{finish();toast("Can't reach the PS5 during upload.")};
+  xhr.onabort=()=>{finish();toast('Upload cancelled.')};
+  xhr.send(file);
+}
+
+// --- Polling Loop ---
+function drawAll(){
+  drawTopbar();
+  if(page==='library')drawLibrary();
+  else if(page==='queue')drawQueue();
+  else if(page==='rewards')drawRewards();
+  else if(page==='records')drawRecords();
+  else if(page==='timing')drawTiming();
+  else if(page==='import')drawImports();
+  else if(page==='settings')drawSettings();
+}
+async function tick(initialAuth=false){
+  clearTimeout(pollTimer);
+  const beforeSends=queueSends;
+  try{
+    const r=await api('state');
+    if(handleAuth(r))return;
+    if(r.status!==200)throw 0;
+    const old=state, wasSig=isLive()+activeQueue().join();
+    state=r.body;
+    if(page==='timing'&&old&&(old.song!==state.song||old.title!==state.title)){timedKey=null;readTiming()}
+    if((sendingQueue||beforeSends!==queueSends)&&old&&isLive()){state.next=old.next;state.edit=old.edit}
+    if(old&&old.running&&!isLive()&&Date.now()-seenAt<8000&&old.next.length){
+      queue=[...old.next.filter(i=>!queue.includes(i)),...queue];keep('queue',queue);
+    }
+    seenAt=Date.now();
+    if($('app').hidden){
+      document.body.classList.remove('locked');
+      $('lock-wrap').hidden=true;$('app').hidden=false;
+      readLibrary();readLists();
+      if(page==='timing')readTiming();
+      else if(page==='rewards'||page==='records')readRecords();
+      else if(page==='import')readImports('scan');
+      else if(page==='settings')readSettings();
+    }
+    if(state.revision!==revision){
+      const sr=await api('songs');
+      if(handleAuth(sr))return;
+      if(sr.status===200){
+        revision=sr.body.revision;
+        if(sr.body.songs&&sr.body.songs.length)keep('songs',sr.body.songs);
+        songs=(sr.body.songs&&sr.body.songs.length?sr.body.songs:load('songs',[]));
+        byId=new Map(songs.map(s=>[s[ID],s]));
+        catalog=null;
+      }
+      mergePreQueue();drawAll();
+    }else if(isLive()+activeQueue().join()!==wasSig){
+      mergePreQueue();drawAll();
+    }else{
+      mergePreQueue();drawTopbar();
+    }
+    if(!listsRead)readLists();
+  }catch{
+    state=null;
+    if(initialAuth||$('app').hidden){
+      showLock("Can't reach the PS5. Make sure the game is running on the same network.",true);
+      return;
+    }
+    drawTopbar();
+  }
+  pollTimer=setTimeout(()=>tick(false),document.hidden?15000:2000);
+}
+
+// --- Event Bindings ---
+$('pin').oninput=()=>{
+  const digits=$('pin').value.replace(/\D/g,'').slice(0,6);
+  if($('pin').value!==digits)$('pin').value=digits;
+  $('lock-err').textContent='';
+  if(digits.length===6&&!$('pin-go').disabled)$('lock').requestSubmit();
+};
+$('lock').onsubmit=e=>{
+  e.preventDefault();
+  const digits=$('pin').value.replace(/\D/g,'').slice(0,6);
+  $('pin').value=digits;
+  if(digits.length!==6){$('lock-err').textContent='Enter all 6 digits.';return}
+  pin=digits;try{localStorage.setItem('pin',pin)}catch{}
+  revision=-1;tick(true);
+};
+$('lock-retry').onclick=()=>{if(pin)tick(true)};
+$('now-btn').onclick=()=>goTab('queue');
+$('lib-search-form').onsubmit=e=>{e.preventDefault();$('lib-find').blur();if(libMode==='find')searchEncore(false)};
+$('lib-find').oninput=()=>{
+  $('lib-clr').hidden=!$('lib-find').value;
+  if(libMode!=='find'){shown=PAGE;drawLibrary()}
+};
+$('lib-clr').onclick=()=>{$('lib-find').value='';$('lib-clr').hidden=true;shown=PAGE;drawLibrary();$('lib-find').focus()};
+$('lib-filter-btn').onclick=openFilterDialog;
+$('sel-toggle').onclick=()=>{selectMode=!selectMode;if(!selectMode)ticked.clear();drawLibrary()};
+$('lib-more').onclick=()=>{if(libMode==='find')searchEncore(true);else{shown+=PAGE;drawLibrary()}};
+$('upload-btn').onclick=()=>$('upload-file').click();
+$('upload-file').onchange=e=>startUpload(e.target.files[0]);
+$('upload-cancel').onclick=()=>{if(uploadXhr)uploadXhr.abort()};
+$('detail-backdrop').onclick=()=>closeDetail(true);
+$('dlg').onclick=e=>{if(e.target===$('dlg'))closeDialog()};
+$('q-play').onclick=()=>playIds(playableQueue(),'the queue');
+$('q-shuffle').onclick=()=>setQueue(shuffleCopy(activeQueue()));
+$('q-save').onclick=async()=>{
+  if(!activeQueue().length)return;
+  const name=await promptModal('Save playlist','Playlist name','Save','');
+  if(!name)return;
+  const idx=saved.findIndex(l=>l.name===name);
+  if(idx>=0&&!await confirmModal('Replace playlist?','Overwrite "'+name+'" with the current queue?','Replace','btn-fire'))return;
+  const ids=[...activeQueue()];
+  if(await storeLists(idx<0?[...saved,{name,ids}]:saved.map((l,i)=>i===idx?{name,ids}:l)))toast('Saved '+name);
+};
+$('q-clear').onclick=async()=>{
+  if(!await confirmModal('Clear queue?','Remove all songs from '+(isLive()?'Up next':'your queue')+'?','Clear','btn-danger'))return;
+  setQueue([]);
+};
+$('pl-new').onclick=async()=>{
+  const name=await promptModal('New playlist','Playlist name','Create','');
+  if(!name)return;
+  if(saved.some(l=>l.name===name)){toast('A playlist named "'+name+'" already exists.');return}
+  if(await storeLists([...saved,{name,ids:[]}]))toast('Created '+name);
+};
+$('rec-find').oninput=()=>{recShown=60;drawRecords()};
+$('rec-sort').onchange=()=>{recSort=$('rec-sort').value;recShown=60;drawRecords()};
+$('set-find').oninput=drawSettings;
+$('set-clr').onclick=()=>{$('set-find').value='';drawSettings();$('set-find').focus()};
+
+window.addEventListener('popstate',()=>{
+  if(detailSong){detailSong=null;drawDetail();return}
+  const h=location.hash.replace('#','').split('/');
+  if(h[0]&&TABS.some(t=>t.id===h[0])){
+    if(h[0]==='settings'&&/^[a-z]+$/.test(h[1]||''))setSec=h[1];
+    goTab(h[0],false);
+  }
+});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&detailSong&&!$('dlg').open)closeDetail(true)});
+window.addEventListener('resize',()=>{if(detailSong)drawDetail()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin&&!$('app').hidden){tick(false);if(page==='library')readLibrary();if(page==='rewards'||page==='records')readRecords();if(page==='import')readImports()}});
+
+// --- Boot ---
+buildNav();
+{
+  const h=location.hash.replace('#','').split('/');
+  if(h[0]&&TABS.some(t=>t.id===h[0])){
+    page=h[0];
+    if(page==='settings'&&/^[a-z]+$/.test(h[1]||''))setSec=h[1];
+  }
+  for(const t of TABS)$('view-'+t.id).hidden=t.id!==page;
+}
+if(pin)tick(true);
+else showLock('');
+</script></body></html>
