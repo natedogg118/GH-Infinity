@@ -2,7 +2,7 @@
 
 GHWoR: Ultimate Edition (GHWoRRecomp) is made by the people below. "The GHWoR: Ultimate Edition contributors" in the
 [license](LICENSE) means all of them. If you use this work in another project, please credit them as
-[CONTRIBUTING.md](CONTRIBUTING.md#-license-and-credit) describes.
+[CONTRIBUTING.md](docs/UPSTREAM-CONTRIBUTING.md#-license-and-credit) describes.
 
 ## Maintainer
 
@@ -29,4 +29,4 @@ GHWoR: Ultimate Edition (GHWoRRecomp) is made by the people below. "The GHWoR: U
   character formats that the GHWT:DE importer rests on.
 - **Everyone in our [Discord](https://discord.gg/XQtM5TmNs8) community**, for testing and reporting problems.
 
-Want to be on this list? See [CONTRIBUTING.md](CONTRIBUTING.md).
+Want to be on this list? See [CONTRIBUTING.md](docs/UPSTREAM-CONTRIBUTING.md).

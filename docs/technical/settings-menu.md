@@ -12,6 +12,8 @@ included, but not over a song being played. Its button fills while the two are h
 |---|---|---|
 | Highway | picture and its darkening, scale, width, length, perspective, opacity, note effects. **Not in a song:** its pause has [the highway's own menu](ingame-menu.md) (BACK) | from the next song |
 | Gameplay | the hit window's preset and Custom's values, the hit window drawn, sustain leniency, lyrics, [the song's time](song-time.md) | at once (the lyrics' switch and size, outside a pause, at the next song); the band drawn at the next start |
+| Sound | the game's mixer: a volume for each part (the song's parts 5 to 10, the others 0 to 10), the microphone's EQ. Not its Dolby switch | at once |
+| Cheats | a switch for each of the game's cheats, no codes. **Not in a song** | from the next song, the two unlocks at once |
 | Songs' bands | Custom Settings' Special Characters | from the next song |
 | Graphics | bloom, color, grain, vignette, depth of field, motion blur; the venue's frame rate, antialiasing, shadows, ambient occlusion, texture detail, anisotropic filtering | the effects at once, the rest at the next start |
 
@@ -38,6 +40,12 @@ go on behind it. If a song starts loading (another player chose one, online), it
 - What the renderer reads only as it starts is written and not touched in the running game.
 - Two of the game's scripts change (`src/imported_scripts.cpp`): `ui_create_options` gets the item, and the main menu's way to Party
   Play waits while the menu is open.
+
+- Sound and Cheats are the game's own values, in its save and its players' info. Our script `ghwor_set_watch` reads them when the
+  menu opens (`$ghwor_set_ask`) and sets what a row marked in `$ghwor_set_todo`. Leaving Options saves them, as the game does for
+  every option. A change made with the shortcut is saved from the main menu as soon as it is on top (`ghwor_set_save`,
+  `ghwor_set_save_now`, build 85). A cheat with `save_persistent_state` (Air Instruments) is shown from the save
+  (`ghwor_set_saved_cheat`, build 86): the game sets its own value only as a player joins, so until then it always says off. The game's mixer and Input Cheats are in Options only with `ghwor.settings_menu = false`.
 
 **Limits.** With DLSS or FSR 3.1 the antialiasing's row is not shown (it is theirs, chosen in the launcher). The resolution, the
 upscaler, the frame rate, sound, controllers, profiles and imports are the launcher's.

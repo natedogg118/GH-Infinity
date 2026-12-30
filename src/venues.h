@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 namespace guest_qb {
 class Arena;
@@ -10,8 +11,14 @@ class Arena;
 
 namespace wor_venues {
 
-// The guest memory SetGlobals needs.
-uint32_t GlobalsBytes();
+// The name of a venue of the game by its LevelZones key ($current_level); empty for another.
+std::string NameOf(uint32_t level);
+
+// The guest memory SetGlobals needs. After imported_venues::Register.
+uint32_t GlobalsBytes(const uint8_t* base);
+
+// Whether the game runs at 120 FPS and the stage (its LevelZones key) is not one of those tested at it (fast_venues.h).
+bool Only60(uint32_t level);
 
 // ghwor_venues_off: a struct of the switched-off venues' LevelZones keys (= 1), read by our is_venue_unlocked. Empty
 // when nothing is off, or when every venue of the game is off and no imported venue is on (the lobby would have no

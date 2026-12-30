@@ -654,7 +654,7 @@ inline constexpr bool kHasFourLaneDrums = true;
 
 // Settings > Online (launcher 3.20): online play between friends (the SDK's online_play, its changes 89-103 and 106),
 // through Steam (rexsteam.exe; kOnlineByAddress stays false, as in GH Metallica). docs/technical/online-play.md.
-inline constexpr bool kHasOnline = true;
+inline constexpr bool kHasOnline = false;  // the port has no online play
 
 // --- The controls in the game's words ---
 

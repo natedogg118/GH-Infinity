@@ -1,46 +1,10 @@
-# Contributing to GHWoR: Ultimate Edition
+# Contributing
 
-Thank you for wanting to make the game better! 🤘 Fixes, new features, mods and documentation are all welcome.
+- Open an issue first, so that two people do not change the same thing.
+- Never add files of the game, code that the build generated from it (`generated/`), songs, disc images, logs with private data, or keys.
+- Say on which PS5 you tested a change, and what you saw. Run the tests in `ps5/tests/` that fit.
+- Keep new settings off by default.
+- Corrections that are not about the PS5 belong to [the original project](https://github.com/ElGuslml/GHWoR-Ultimate-Edition), if its authors want them.
 
-## 💬 Before you start
-
-- Say hello on [Discord](https://discord.gg/XQtM5TmNs8) or open an [issue](https://github.com/ElGuslml/GHWoR-Ultimate-Edition/issues)
-  to tell what you want to work on: someone may already be on it.
-- Open a **draft pull request** early, so that two people don't change the same files.
-
-## 🔧 Pull requests
-
-- **Base them on `dev`.** `main` holds releases only, and `feat/<topic>` branches are work in progress that may be
-  rewritten.
-- **Keep new options off by default:** a new setting leaves the game as it was, and its default goes in
-  `src/startup.cpp`.
-- **A new feature's hooks go in a file of their own**, `hooks/<topic>.toml`, listed in `ghwor_functions.toml`'s
-  `includes`.
-- **Bring a short note**, `docs/technical/<topic>.md`: the symptom or the feature, the cause, the fix, and how to turn it off.
-- **Say what you tested** in the description: your hardware, your settings, the game's log, and what you did not try.
-
-The full workflow (branches, submodules, numbering, what to run after a codegen) is in
-[docs/technical/development.md](docs/technical/development.md#contributing-branches-and-pull-requests), with how to build the game.
-
-## 🧩 Mods
-
-A mod pack is a `.zip` or a folder of files the game reads in place of its own, added in the launcher's
-**Customize → Packs** ([making mods](docs/guide/making-mods.md)).
-
-**Share your own work only:** charts, pictures, settings, tools. Never share files of Guitar Hero: Warriors of Rock or
-of the other Guitar Hero games, or links to them.
-
-## 📜 License and credit
-
-By contributing, you agree that your contribution is released under the project's [GPL 3.0 license](LICENSE) with its
-[additional terms](ADDITIONAL-TERMS.md), and you are credited in the README's **Thanks**.
-
-**Using this work in another project?** You're welcome to, as long as your project is open source: a work you share that
-contains this code has to be under GPL 3.0, with its complete source. You also have to:
-
-- keep the copyright notices, and include the credit that [`ADDITIONAL-TERMS.md`](ADDITIONAL-TERMS.md) gives;
-- mark the files you changed.
-
-We also kindly ask you to say which parts you took, so the people who did that work are recognized too.
-
-A lot of people put many hours into this project. A line of credit costs nothing and means a lot. 🧡
+Your code is under the repository's licence: GPL 3.0 with the [additional terms](ADDITIONAL-TERMS.md).
+If you use this work, keep the credit in [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md) and [CREDITS.md](CREDITS.md).

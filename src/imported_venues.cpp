@@ -103,6 +103,7 @@
 
 #include "imported_venues.h"
 #include "settings.h"
+#include "venues.h"
 #include "widescreen.h"
 #include <rex/filesystem/file_system.h>
 #include <rex/ppc/hook.h>
@@ -123,6 +124,7 @@
 #include <vector>
 
 #include "guest_qb.h"
+#include "web_settings.h"
 
 
 
@@ -286,6 +288,19 @@ int Register(rex::filesystem::IFileSystem* fs, uint8_t* base, rex::kernel::ISyst
     venues.clear();
   }
   const std::vector<std::string> off = SwitchedOff();
+  {
+    std::vector<ghwor::web_settings::Item> stages, encores;
+    for (const Venue& v : venues) {
+      std::string name = v.Get("name").empty() ? v.Get("zone") : v.Get("name"), game = v.Get("game");
+      for (const auto& [id, text] : kGames) {
+        if (game == id) { game = text; break; }
+      }
+      if (v.Get("encore") != "0") encores.push_back({v.Get("id"), name, game});
+      stages.push_back({v.Get("id"), std::move(name), std::move(game)});
+    }
+    ghwor::web_settings::SetItems("ghwor.imported_venues_off", std::move(stages));
+    ghwor::web_settings::SetItems("ghwor.imported_venue_encores_off", std::move(encores));
+  }
   // The venues whose encore stage the launcher switched off (DLC > Import, a game's venues): listed once, played on
   // their normal stage.
   const std::vector<std::string> encores_off = IdList(ghwor::GetSettings().imported_venue_encores_off.Get());
@@ -459,19 +474,14 @@ int Register(rex::filesystem::IFileSystem* fs, uint8_t* base, rex::kernel::ISyst
     if (it == by_game.end()) continue;
     std::vector<uint32_t> venue_structs;
     for (const Venue* v : it->second) {
+      if (wor_venues::Only60(QbKey(v->Get("id")))) continue;  // not at 120 FPS, its encore entry neither
       StructBuilder e(base, arena);
       e.Add(QbKey("id"), kTypeName, QbKey(v->Get("id")));
       AddTitle(base, arena, e, QbKey("text"), *v);
       venue_structs.push_back(e.address());
-      if (with_encore.count(v)) {
-        // "(Encore)" added by the menu's script (FormatText qs"%a %b": the title may be a localized string)
-        StructBuilder enc(base, arena);
-        enc.Add(QbKey("id"), kTypeName, QbKey(v->Get("id") + "_encore"));
-        AddTitle(base, arena, enc, QbKey("text"), *v);
-        enc.Add(QbKey("encore"), kTypeInteger, 1);
-        venue_structs.push_back(enc.address());
-      }
+      // One line a stage: its encore version is not in the list, a random draw may still take it.
     }
+    if (venue_structs.empty()) continue;
     StructBuilder g(base, arena);
     g.Add(QbKey("id"), kTypeName, QbKey(std::string("imported_venues_") + game));
     g.Add(QbKey("text"), kTypeWideString, GuestWideString(base, arena, text));

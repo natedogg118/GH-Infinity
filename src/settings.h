@@ -39,10 +39,6 @@ class Settings final : public rex::SettingOwner {
               "The player's own songs, Clone Hero's, Rock Band's and World Tour: Definitive Edition's (the launcher's "
               "library, <user data>\\clonehero\\library.txt): a source each in the song list, the songs' files read "
               "where they are. false = not loaded");
-  // src/clonehero_online.cpp
-  REX_SETTING(bool, own_songs_online, true,
-              "With others online, the player's own songs (Clone Hero's, Rock Band's, WT:DE's) that every one of them "
-              "has too are offered, matched by their notes; false = none of them, as before");
   // src/debug_menu.cpp
   REX_SETTING(bool, debug_menu, false,
               "The game's own debug menu (Neversoft's): an item in the main menu and the pause menu that opens "
@@ -170,6 +166,18 @@ class Settings final : public rex::SettingOwner {
   REX_SETTING(bool, song_time, false,
               "The minutes and seconds of the song played so far, in a panel over its progress bar");
   // src/gem_colors.cpp
+  // src/highway_style.cpp
+  REX_SETTING(std::string, lane_style, "classic",
+              "The highway's buttons, notes and long notes: \"modern\" for our own, with a controller's buttons on the "
+              "lanes; \"classic\" for the game's");
+  // src/song_buttons.cpp
+  REX_SETTING(std::string, pad_green, "lt", "A controller's button for Green in a song: a name of hid.sdl.gamepad_remap's inputs");
+  REX_SETTING(std::string, pad_red, "lb", "A controller's button for Red in a song: a name of hid.sdl.gamepad_remap's inputs");
+  REX_SETTING(std::string, pad_yellow, "rb", "A controller's button for Yellow in a song: a name of hid.sdl.gamepad_remap's inputs");
+  REX_SETTING(std::string, pad_blue, "rt", "A controller's button for Blue in a song: a name of hid.sdl.gamepad_remap's inputs");
+  REX_SETTING(std::string, pad_orange, "south", "A controller's button for Orange in a song: a name of hid.sdl.gamepad_remap's inputs");
+  REX_SETTING(std::string, pad_open, "east", "A controller's button for Open note in a song: a name of hid.sdl.gamepad_remap's inputs");
+  REX_SETTING(std::string, pad_star, "dpad", "A controller's button for Star Power in a song: a name of hid.sdl.gamepad_remap's inputs");
   REX_SETTING(std::string, gem_colors, "",
               "The colours of the notes, the strike line's buttons and their effects: a profile of the GemColors folder "
               "in the game's user data (\"<name>.toml\", made in the launcher's Customize > Highway), one of the disc's "
@@ -325,6 +333,18 @@ class Settings final : public rex::SettingOwner {
               "(load_z_punkstage, ...), separated by |. Gone from the band lobby's venue list, Party Play's pause "
               "menu and every venue the game picks by itself (the start's, the lobby's default, the random ones). "
               "The Quest and a venue another player picks online are not changed");
+  REX_SETTING(bool, all_stages, true,
+              "Every stage of the game open in Quickplay and Party Play, those too that the save has not unlocked "
+              "yet (the save and the Quest are not changed). false = only the unlocked ones, as the game does");
+  REX_SETTING(bool, hide_duplicate_songs, true,
+              "A song that several games, the downloadable content or the player's own songs have is listed once: the "
+              "games' first, then a Guitar Hero III disc's, then Clone Hero's. Nothing is deleted. false = all of them");
+  REX_SETTING(bool, dlc_with_its_game, true,
+              "The downloadable songs in the song list under the game they were sold for (Warriors of Rock, Guitar "
+              "Hero 5, World Tour). false = one heading, \"Downloadable Content\", as the game does");
+  REX_SETTING(bool, stage_each_song, true,
+              "Another stage of the game's own, picked at random, each time that songs are started from the Quickplay "
+              "song list; a stage chosen in the band lobby is kept. false = one stage from start to end, as the game does");
   REX_SETTING(std::string, imported_venues_off, "",
               "The imported venues left out of the game (the launcher's switches): their ids in the "
               "definitions (load_z_vegas, ...), separated by |");
@@ -348,15 +368,27 @@ class Settings final : public rex::SettingOwner {
   REX_SETTING(bool, hash_pool_grow, true,
               "A script hash table out of nodes gets 4096 more instead of crashing the game (more than about "
               "700 songs in one song index). false = as on the console");
-  REX_SETTING(std::string, pool_counts, "204:6400=20000,12:20000=60000",
+  REX_SETTING(std::string, pool_counts, "204:6400=20000,12:20000=60000,608:768=1536",
               "Fixed-size pools built bigger, \"item size:count=new count\" separated by commas (the 204-byte "
               "items hold the songs' metadata: more than about 700 songs in one song index). Empty = as on "
               "the console");
+  // src/save_backups.cpp
+  REX_SETTING(int32_t, save_backups, 10,
+              "How many backups of the saves to keep: one is made as the game starts, when the saves have changed. The "
+              "phone page puts one back. 0 = no backups");
+  // src/deferred_deletions.cpp
+  REX_SETTING(bool, deferred_deletions, true,
+              "With songs of the player's own, the materials that the game retires while playing are deleted. "
+              "false = as before build 64: their memory is never given back");
+  // src/phone_page.cpp
+  REX_SETTING(bool, phone_page, false,
+              "A web page for a phone on the home network: search the songs, see the one playing and start one while "
+              "the song list is open. Its address and its PIN show in the song list. Not on Windows");
+  REX_SETTING(int32_t, phone_page_port, 8085, "The phone page's port, 1024 to 65535");
   // src/intro.cpp
   REX_SETTING(bool, skip_intro, false,
-              "Shorten the videos at the game's start: the logos (played while the game loads) end as soon as the "
-              "game has loaded, and the intro movie after them is not played: the autosave notice and the main "
-              "menu right after the loading; false = as on the console");
+              "No videos at the game's start: the still loading picture while the game loads, not the logo video, and the "
+              "intro movie after it is not played; false = as on the console");
   // src/settings_menu.cpp
   REX_SETTING(bool, settings_menu, true,
               "The launcher's settings inside the game: START + BACK held for a second (F1 on the keyboard, an item in "
@@ -380,15 +412,15 @@ class Settings final : public rex::SettingOwner {
               "A copy of the current profile's achievement unlocks, kept up to date while the game runs, in "
               "<user data>/recomplauncher/achievements, where RecompLauncher looks for them (the profile's own "
               "file is too deep for it); false = no copy");
-  // src/matchmaking.cpp
-  REX_SETTING(i32, online_host_wait, 3,
-              "Online play: the seconds the game's matchmaking hosts a match waiting for players who are not "
-              "in the party (strangers on Xbox Live; here, another group of friends). 0 = the game's own (15 s "
-              "plus up to 4, and up to 30 s in all), for two groups that look for each other");
   // src/mods.cpp
   REX_SETTING(bool, crowd, true,
               "The crowd in the venues; false hides it during songs (the game's soundcheck cheat). true = as on "
               "the console");
+  // src/crowd_picture.cpp
+  REX_SETTING(bool, crowd_own_picture, true,
+              "The 2D crowd of an imported stage in a picture of its own when it is larger than the room the game "
+              "reserves (Guitar Hero 5's 1536x1536 against 1536x768: half of it was overwritten). false = in that "
+              "room, as before");
   REX_SETTING(bool, dolby_timing, true,
               "The notes', the input's and the drums' timing with the game's Dolby Digital offsets (-30 ms each) "
               "whatever speakers it is told (audio_speaker_config_from_output): the timing every player had "
@@ -447,12 +479,6 @@ class Settings final : public rex::SettingOwner {
   REX_SETTING(bool, fx_sustain, true,
               "The sparks on the strike line while you hold a sustained note (and the bass's open sustains' "
               "glow); false hides them. true = as on the console");
-  // src/online_text.cpp
-  REX_SETTING(bool, online_text, true,
-              "The online menus as on the PlayStation 3, as online play here is through Steam: \"FIND ONLINE "
-              "PLAYERS\" and the other lobby texts that name Xbox LIVE in the game's PS3 words (in its language), "
-              "and no Xbox LIVE Party item in Options; with online play, no Facebook / Twitter prompt at a "
-              "profile's first online start (false: as on the Xbox 360)");
   // src/players.cpp
   REX_SETTING(bool, kind_follows_controller, true,
               "A slot played on another kind of controller than the game was told of (the keyboard playing "

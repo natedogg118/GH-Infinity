@@ -54,6 +54,11 @@ class Text {
     lines_.insert(lines_.begin() + std::min(at, lines_.size()), add.begin(), add.end());
   }
 
+  // Lines from up to (not with) to go.
+  void Erase(size_t from, size_t to) {
+    lines_.erase(lines_.begin() + std::min(from, lines_.size()), lines_.begin() + std::min(to, lines_.size()));
+  }
+
   std::string& operator[](size_t i) { return lines_[i]; }
   size_t size() const { return lines_.size(); }
 
@@ -436,28 +441,54 @@ void PatchLobbyAccept(Text& t) {
 
 // --- is_venue_unlocked (the imported venues, src/imported_venues.cpp) ------------------------------------------------
 // An imported venue is unlocked, with no tag of its own in the save (setup_generalvenuetags never names it).
-// Online with someone else they are locked: every player would need the venue (the lists, Party Play's and the random
-// choices leave it out, band_lobby_pick_default_venue takes a venue of the game's). Alone in a lobby with online play
-// on (an internet session too) they stay (imported_online_with_others).
 //
 // A venue of the game switched off in the launcher (ghwor_venues_off, src/venues.cpp) is locked: gone from the lobby's
 // list, Party Play's pause menu and every venue the game picks itself. Always, with or without anything imported.
 void PatchVenueUnlocked(Text& t) {
   constexpr std::string_view kDebug = "if NOT StructureContains structure = ( $LevelZones . <venue> ) debug_only";
   t.Insert(Need(t.Find(kDebug), kDebug),
-           "// The game's venues switched off in the launcher (src/venues.cpp).\n"
+           "// The stages not tested at 120 FPS, while the game runs at it, and the game's venues switched off in the launcher\n"
+           "// (src/venues.cpp). One fast stage is always there at 120, for a save that has opened slow ones only.\n"
+           "if StructureContains structure = $ghwor_60fps_venues <venue>\n"
+           "    return struct{false}\n"
+           "endif\n"
            "if StructureContains structure = $ghwor_venues_off <venue>\n"
            "    return struct{false}\n"
-           "endif");
-  if (!g_with_imports) return;
-  t.Insert(Need(t.Find(kDebug), kDebug),
-           "// Imported venues (src/imported_venues.cpp): unlocked, with no tag in the save; never online with others.\n"
-           "if StructureContains structure = $imported_venue_ids <venue>\n"
-           "    if imported_online_with_others\n"
-           "        return struct{false}\n"
+           "endif\n"
+           "if StructureContains structure = $ghwor_60fps_venues load_z_riothouse\n"
+           "    if ( <venue> = load_z_mansionstudio )\n"
+           "        return struct{true}\n"
            "    endif\n"
+           "endif");
+  if (g_with_imports) t.Insert(Need(t.Find(kDebug), kDebug),
+           "// Imported venues (src/imported_venues.cpp): unlocked, with no tag in the save.\n"
+           "if StructureContains structure = $imported_venue_ids <venue>\n"
            "    return struct{true}\n"
            "endif");
+  // Last: the text holds kDebug's own line. A save that has opened two stages gave only those two in Quickplay.
+  t.Insert(Need(t.Find(kDebug), kDebug),
+           "// Every stage of the game open in Quickplay and Party Play (ghwor.all_stages); the save is not changed.\n"
+           "if ( $ghwor_all_stages = 1 )\n"
+           "    if NOT StructureContains structure = ( $LevelZones . <venue> ) debug_only\n"
+           "        return struct{true}\n"
+           "    endif\n"
+           "endif");
+}
+
+// --- band_lobby_pick_default_venue (the stage the lobby opens with) --------------------------------------------------
+// The one played last. After a gig of the Quest on a stage that is only for 60 FPS that is a locked one, and the game would
+// take the first open stage each time: a random one instead, as a random one ($ghwor_stage_auto), not as the player's
+// choice. Only the lobby's stage changes (see ghwor_stage_shuffle).
+void PatchDefaultVenue(Text& t) {
+  constexpr std::string_view kSave = "get_savegame_from_player player = <player>";
+  t.Insert(Need(t.Find(kSave), kSave), R"qb(<ghwor_level> = ( $current_level )
+if StructureContains structure = $ghwor_60fps_venues <ghwor_level>
+    quickplay_choose_random_venue
+    Change g_band_lobby_current_level = ( $current_level )
+    Change ghwor_stage_auto = ( $current_level )
+    Change current_level = <ghwor_level>
+    return
+endif)qb");
 }
 
 // --- is_moment_flag_enabled (a clip's VenueFlags in an imported venue) ----------------------------------------------
@@ -487,18 +518,30 @@ void PatchMomentFlag(Text& t) {
 // list, whose back goes to the games level.
 constexpr std::string_view kVenueGamesFirst = R"qb(// Imported venues (src/imported_venues.cpp): the games level first (online with others only the game's list).
 if NOT GotParam struct{wor_list}
-    if NOT imported_online_with_others
         if imported_venue_menu_has_games
             imported_build_venue_games player = <player> submenu_index = <submenu_index>
             return
         endif
-    endif
 endif)qb";
 
 constexpr std::string_view kVenueWorBack = R"qb(if GotParam struct{wor_list}
-    // An imported venue is not in this list: no focus on it (the game's search would end past the last element).
+    // An imported venue is not in this list, nor one that is only for 60 FPS: no focus on it (the game's search would end past the last element).
     current_venue = ( $g_band_lobby_current_level )
     if StructureContains structure = $imported_venue_ids <current_venue>
+        venue_options = {
+            options = <array>
+            add_shortcuts = 1
+            title = qs'2734D9A3'
+        }
+    endif
+    if StructureContains structure = $ghwor_60fps_venues <current_venue>
+        venue_options = {
+            options = <array>
+            add_shortcuts = 1
+            title = qs'2734D9A3'
+        }
+    endif
+    if StructureContains structure = $ghwor_venues_off <current_venue>
         venue_options = {
             options = <array>
             add_shortcuts = 1
@@ -522,6 +565,7 @@ void PatchVenueMenu(Text& t) {
 // (kVenueDrawScripts, always): the imported venues switched on join them (not online with someone else), a venue with
 // an encore entry once (then its encore stage half the time), and no venue comes twice until every one has had its turn
 // (ghwor_venue_bag; Gustavo, 2026-12-21: "Sí, con la bolsa justa"; local_docs/179 decision 9, local_docs/191).
+void PatchRandomVenue(Text& t);  // the port's: more numbers drawn first
 void PatchVenueDraw(Text& t) {
   constexpr std::string_view kCount = "GetArraySize <unlocked_levels>";
   constexpr std::string_view kChange = "Change current_level = ( <unlocked_levels> [ <random_int> ] )";
@@ -532,6 +576,7 @@ void PatchVenueDraw(Text& t) {
            "// The imported venues too, and the venues not drawn yet this round (local_docs/191).\n"
            "ghwor_venue_draw_candidates levels = <unlocked_levels> allow_current_venue = <allow_current_venue>\n"
            "<unlocked_levels> = <levels>");
+  PatchRandomVenue(t);  // one entry a script: both changes in this one
 }
 
 // --- debug_menu_build_change_venue_menu, its name builder (the debug menu's In Game > Change Venue) ------------------
@@ -579,12 +624,10 @@ void PatchDebugVenueName(Text& t) {
 // With imported venues it opens our games level (kVenueScripts' ghwor_freeplay_venue_*); wor_list is the game's list.
 constexpr std::string_view kFreeplayVenueGames = R"qb(// Imported venues (local_docs/191): the games level first, as the lobby's.
 if NOT GotParam struct{wor_list}
-    if NOT imported_online_with_others
         if imported_venue_menu_has_games
             ghwor_freeplay_venue_games player = <player>
             return menu_focus_idx = <menu_focus_idx> menu_entries = <menu_entries>
         endif
-    endif
 endif)qb";
 
 void PatchFreeplayVenueMenu(Text& t) { t.Insert(1, kFreeplayVenueGames); }
@@ -651,9 +694,6 @@ void PatchTransitionSelect(Text& t) {
   constexpr std::string_view kPlayed = "if ( $encore_transitioned_played = true )";
   t.Insert(Need(t.Find(kPlayed), kPlayed),
            "// Imported venues (src/imported_venues.cpp): one with its encore stage plays its encore transition first.\n"
-           "// Never online with others (WoR's own Transition_SelectEncoreTransition: never online): each machine plays\n"
-           "// its transition after start_gem_scroller's net sync, so another transition on one would start its song\n"
-           "// later. Alone in an internet session (a lobby with online play on) it plays.\n"
            "// The venue's normal entry (local_docs/110): the same zone may still say its encore was played (the\n"
            "// (Encore) entry before it; Load_Venue keeps a zone already loaded): the normal stage's intro.\n"
            "if StructureContains structure = $imported_venue_ids ( $current_level )\n"
@@ -661,17 +701,15 @@ void PatchTransitionSelect(Text& t) {
            "        Change struct{encore_transitioned_played=false}\n"
            "    endif\n"
            "endif\n"
-           "if NOT imported_online_with_others\n"
-           "    if StructureContains structure = $imported_venue_encore_zones ( $current_level )\n"
-           "        if NOT ( $encore_transitioned_played = true )\n"
-           "            // ghwor_imported_encore_intro = false: the stage as after the encore from the first song.\n"
-           "            if ( $imported_venue_encore_intro = 1 )\n"
-           "                Change struct{current_transition=encore}\n"
-           "            else\n"
-           "                Change struct{current_transition=restartencore}\n"
-           "            endif\n"
-           "            return\n"
+           "if StructureContains structure = $imported_venue_encore_zones ( $current_level )\n"
+           "    if NOT ( $encore_transitioned_played = true )\n"
+           "        // ghwor_imported_encore_intro = false: the stage as after the encore from the first song.\n"
+           "        if ( $imported_venue_encore_intro = 1 )\n"
+           "            Change struct{current_transition=encore}\n"
+           "        else\n"
+           "            Change struct{current_transition=restartencore}\n"
            "        endif\n"
+           "        return\n"
            "    endif\n"
            "endif");
 }
@@ -766,14 +804,12 @@ void PatchProgressionFlags(Text& t) {
            "// Imported venues (src/imported_venues.cpp): one with its encore stage has the encore's flags (online with\n"
            "// others the normal stage: no encore transition there, see Transition_SelectTransition's insertion).\n"
            "imported_post2 = 0\n"
-           "if NOT imported_online_with_others\n"
            "    if StructureContains structure = $imported_venue_encore_zones ( $current_level )\n"
            "        ls_encore = 1\n"
            "        if StructureContains structure = $imported_venue_encore_post2 ( $current_level )\n"
            "            imported_post2 = 1\n"
            "        endif\n"
            "    endif\n"
-           "endif\n"
            "if ( <imported_post2> = 0 )\n"
            "    ChangeNodeFlag struct{LS_ENCORE_POST2,0}\n"
            "endif");
@@ -858,7 +894,24 @@ void PatchZoneCompare(Text& t) {
 }
 
 // start_gem_scroller: the music not started yet (the lyrics' display waits for it, below), and the zone's compare.
+// How far a song's start comes (src/phone_page.cpp writes each step to the log): a song added while the game runs
+// stopped between its chart and its music (24 December 2026), with nothing in the log.
+std::string StartStep(int step) {
+  return "if ( $ghwor_start_" + std::to_string(step) + " = 1 )\nendif";
+}
+
+void PatchLoadSong(Text& t) {
+  int step = 1;
+  for (const std::string_view line : {"load_songqpak song_name = <song>", "LoadDrumKitAll percussion = 0", "SongAudioInit",
+                                      "cache_song_end_time"}) {
+    t.Insert(Need(t.Find(line, 0, true), line) + 1, StartStep(step++));
+  }
+}
+
 void PatchGemScrollerStart(Text& t) {
+  constexpr std::string_view kLoad = "guitar_support_load_song", kStream = "Change struct{g_start_streamload=1}";
+  t.Insert(Need(t.Find(kLoad, 0, true), kLoad), StartStep(5));
+  t.Insert(Need(t.Find(kStream, 0, true), kStream) + 1, StartStep(6));
   t.Insert(1, "// The music not started yet: the lyrics' display stays hidden until it does (local_docs/191).\n"
               "Change ghwor_music_started = 0");
   if (g_with_imports) PatchZoneCompare(t);
@@ -1345,41 +1398,6 @@ void PatchPakManDeInit(Text& t) {
   t.Insert(Need(t.Find(kZoneName), kZoneName), kPakManDeInit);
 }
 
-// --- Online play (loaded with or without anything imported: kOnlineScripts) ------------------------------------------
-// The host's venue reaches the others as a checksum (net_songlist_continue_msg, net_set_randomized_playlist: the
-// host's quickplay_choose_random_venue picks among LevelZoneArray, which has no imported venue). A venue this machine
-// does not have (a player with other packs) would fail its load: it becomes the game's default venue.
-constexpr std::string_view kNetVenue = R"qb(// Imported venues (src/imported_venues.cpp): a venue this machine lacks becomes the game's default.
-if NOT StructureContains structure = $LevelZones <level_checksum>
-    level_checksum = ( $Default_Venue )
-endif)qb";
-
-void PatchNetSongVenue(Text& t) {
-  constexpr std::string_view kRequire = "RequireParams struct{[n:song_checksum,level_checksum],all}";
-  t.Insert(Need(t.Find(kRequire), kRequire) + 1, kNetVenue);
-}
-
-void PatchNetPlaylistVenue(Text& t) {
-  constexpr std::string_view kRequire = "RequireParams struct{[n:level_checksum,randomized_playlist,host_rush_scene],all}";
-  t.Insert(Need(t.Find(kRequire), kRequire) + 1, kNetVenue);
-}
-
-// A remote player's rocker comes as an appearance (start_song_got_net_appearance, from the network's message: a part
-// this machine lacks would be our GHWoRCasLookupMissHook's stand-in, a stock look). When the appearance names a CAS
-// part this machine does not have (an imported character or instrument of a pack it lacks), the player comes as a
-// random rocker of the game's: the script's own userandomplayer path.
-void PatchNetAppearance(Text& t) {
-  constexpr std::string_view kRandom = "if GotParam struct{userandomplayer}";
-  t.Insert(Need(t.Find(kRandom), kRandom),
-           "// Imported characters (src/imported_characters.cpp): a rocker with a part this machine lacks comes as a\n"
-           "// random rocker of the game's.\n"
-           "if NOT GotParam struct{userandomplayer}\n"
-           "    if NOT imported_appearance_here appearance = <appearance>\n"
-           "        userandomplayer = true\n"
-           "    endif\n"
-           "endif");
-}
-
 // --- CameraCuts_SetArrayPrefix (an imported venue's cameras) ---------------------------------------------------------
 // Every camera request (the songs' camera notes through CameraCuts_NoteMapping, the transitions, the outro) comes here
 // with an array's prefix and a type or a name; set_defaultcameracut_perf then takes <zone>_<prefix>, or WoR's
@@ -1534,6 +1552,8 @@ void PatchSingerAliases(Text& t) {
 void PatchSingerPrepare(Text& t) {
   constexpr std::string_view kSong = "Playlist_GetCurrentSong";
   constexpr std::string_view kPosition = "position_part = <part>";
+  constexpr std::string_view kWait = "cas_queue_wait";
+  t.Insert(Need(t.Find(kWait), kWait), "// Party Play's singer, with or without a guitar for this song.\nimported_party_singer");
   t.Insert(Need(t.Find(kSong), kSong) + 1,
            "// Imported songs (local_docs/108): does this song's singer play a guitar?\n"
            "imported_vocalist_guitar_prepare song = <current_song>");
@@ -1733,11 +1753,177 @@ void PatchInitPlayers(Text& t) {
            "imported_set_drum_lanes four_lanes = <four_lanes>");
 }
 
+bool g_skip_intro = false;    // SetSkipIntro
+
 // create_main_menu_elements: no song's lanes there (the studio's drums are the kit's).
 void PatchMainMenu(Text& t) {
   constexpr std::string_view kInvite = "if NOT ( $invite_controller = -1 )";
-  t.Insert(Need(t.Find(kInvite), kInvite), "// The player's own songs (local_docs/138): the kit's own lanes again.\n"
+  t.Insert(Need(t.Find(kInvite), kInvite), "SpawnScriptNow ghwor_set_watch\n// The player's own songs (local_docs/138): the kit's own lanes again.\n"
                                            "imported_set_drum_lanes struct{four_lanes=0}");
+  // The Shop, with the menus' other online entries (below).
+  constexpr std::string_view kShop =
+      "mainmenu_setup_option struct{choose_script=main_menu_select_music_store,menu_item=music_store}";
+  const size_t shop = Need(t.Find(kShop), kShop);
+  t.Erase(shop, shop + 1);
+  // GH Studio is out (docs/PS5.md): Create had only the Rocker Creator left, so it opens at once.
+  constexpr std::string_view kCreate = "mainmenu_setup_option struct{choose_script=main_menu_select_create,menu_item=create}";
+  t[Need(t.Find(kCreate), kCreate)] =
+      "mainmenu_setup_option struct{choose_script=main_menu_select_cas,menu_item=creator}";
+  // My Stuff is on the phone page (PatchMyStuffStates).
+  constexpr std::string_view kStuff =
+      "mainmenu_setup_option struct{choose_script=main_menu_select_hall_of_records,menu_item=hall_of_records}";
+  const size_t stuff = Need(t.Find(kStuff), kStuff);
+  t.Erase(stuff, stuff + 1);
+}
+
+// --- The closed online services' menu entries (docs/PS5.md) -------------------------------------
+// The game's servers and Xbox LIVE's store have none of this game any more: what only leads there leaves the menus.
+// Every line `line` goes; there must be one.
+void EraseAll(Text& t, std::string_view line) {
+  Need(t.Find(line), line);
+  while (const auto at = t.Find(line)) t.Erase(*at, *at + 1);
+}
+
+// The galleries (docs/PS5.md) are out of the game: no states, no row in the rewards tracker, no reward shown for one.
+// Their tags stay in the save (setup_unlocks counts them in the save's own checksum) and are set as before.
+void PatchGalleryStates(Text& t) {
+  EraseAll(t, "UI_RegisterState struct{name=UIstate_art_gallery_menu,params={base_name=\"art_gallery_menu\","
+              "pakname=\"art_gallery\",anim_in_script=ui_art_anim_in}}");
+  EraseAll(t, "UI_RegisterState struct{name=UIstate_art_gallery,params={base_name=\"art_gallery\","
+              "anim_in_script=ui_art_anim_in}}");
+}
+
+// My Stuff is on the phone page only (its Rewards and Records tabs, src/player_records.cpp): no menu, no tracker, and no
+// button to the tracker where a song's or a quest's rewards are shown.
+void PatchMyStuffStates(Text& t) {
+  EraseAll(t, "UI_RegisterState struct{name=UIstate_hall_of_records,params={systems=[n:venue,Crowd,camera,band],"
+              "base_name=\"hall_of_records\",pakname=\"band_lobby\",anim_in_script=ui_hall_anim_in,"
+              "anim_out_script=ui_hall_anim_out}}");
+  EraseAll(t, "UI_RegisterState struct{name=UIstate_unlock_tracker,params={base_name=\"unlock_tracker\","
+              "pakname=\"career_map\"}}");
+  PatchGalleryStates(t);
+}
+void EraseTrackerButton(Text& t, std::string_view script) {
+  const size_t at = Need(t.Find(script), script);
+  if (at < 2 || !t.Is(at - 1, "pad_option2") || !t.Is(at - 2, "{") || !t.Is(at + 1, "}")) throw Missing{std::string(script)};
+  t.Erase(at - 2, at + 2);
+}
+void PatchRewardsShown(Text& t) {
+  EraseTrackerButton(t, "ui_rewards_unlocked_goto_tracker");
+  EraseAll(t, "add_user_control_helper struct{text=qs'B2867E0A',button=yellow,z=100000}");
+}
+void PatchQuestUnlocks(Text& t) { EraseTrackerButton(t, "ui_quest_unlocks_goto_tracker"); }
+
+void PatchGalleryReward(Text& t) {
+  constexpr std::string_view kShow = "if ( <type> = quickplay AND <atom_type> = quickplay )";
+  const size_t show = Need(t.Find(kShow), kShow);
+  t.Insert(show,
+           "ghwor_gallery = 0\n"
+           "if ( <array_size> > 0 )\n"
+           "if ( ( ( <rewards_array> [ 0 ] ) . reward_type ) = art_gallery )\n"
+           "ghwor_gallery = 1\n"
+           "endif\n"
+           "endif");
+  t[Need(t.Find(kShow), kShow)] = "if ( <type> = quickplay AND <atom_type> = quickplay AND <ghwor_gallery> = 0 )";
+}
+
+// The award case (a song's challenges and scores): at once the player's own, without the question about signing in.
+void PatchRecordsOffline(Text& t) {
+  constexpr std::string_view kError = "ui_leaderboard_get_error_text reason = <reason>";
+  t.Insert(Need(t.Find(kError), kError), "award_case_show_offline_view struct{go_back=0}\nreturn");
+}
+
+// The Options menu's Xbox LIVE Party (ui_create_options).
+void EraseXboxParty(Text& t) {
+  constexpr std::string_view kParty = "choose_script = main_menu_select_xbox_party";
+  const size_t party = Need(t.Find(kParty), kParty);
+  if (party < 2 || !t.Is(party - 2, "if IsXenonOrWinDX")) throw Missing{std::string(kParty)};
+  t.Erase(party - 2, Need(t.Find("endif", party), "endif") + 1);
+}
+
+// Too few players for a competitive rule: no advice to look for them online.
+void PatchRuleBox(Text& t) {
+  constexpr std::string_view kEnd = "endswitch";
+  t.Insert(Need(t.Find(kEnd), kEnd) + 1,
+           "if ( <not_playable_reason> = not_enough_players )\n"
+           "text = ( $ghwor_t_rule_players )\n"
+           "elseif ( <not_playable_reason> = default_reason )\n"
+           "text = ( $ghwor_t_rule_setup )\n"
+           "endif");
+}
+void PatchLobbyTicker(Text& t) {
+  constexpr std::string_view kEnd = "endswitch";
+  t.Insert(Need(t.Find(kEnd), kEnd) + 1,
+           "if ( <msg_checksum> = more_players )\n"
+           "msg = ( $ghwor_t_more_players )\n"
+           "endif");
+}
+
+// The boot's question about Facebook and Twitter: the developers' own way past it, always.
+void PatchSocialPrompt(Text& t) {
+  constexpr std::string_view kSkip = "if ( $g_skip_social_networks = 1 OR $invite_controller != -1 )";
+  t[Need(t.Find(kSkip), kSkip)] = "if ( $g_skip_social_networks != 2 )";
+}
+
+// The Hero Feed's shortcuts (ff_attempt_to_follow_shortcut_action): not to the message of the day, the Shop and GH Studio.
+void PatchFeedShortcut(Text& t) {
+  for (const std::string_view line : {"main_menu_select_motd device_num = <device_num>",
+                                      "main_menu_select_music_store device_num = <device_num>",
+                                      "music_central_select_music_studio device_num = <device_num> show_help_page = 0"}) {
+    t[Need(t.Find(line), line)] = "return";
+  }
+}
+
+// The band lobby's buttons (band_lobby_update_button_helpers, band_lobby_update_submenu_pad_handlers): not the friends
+// list and the search for players online. The players here, their join and Play stay.
+void PatchLobbyHelpers(Text& t) {
+  EraseAll(t, "add_user_control_helper controller = <controller> text = ( $band_lobby_strings . button_friends ) "
+              "button = yellow z = 100000");
+  EraseAll(t, "add_user_control_helper controller = <controller> text = ( $band_lobby_strings . button_search ) "
+              "button = orange z = 100000");
+  t.Insert(t.Find("endscript").value_or(t.size()), "ghwor_song_hints_place");
+}
+
+// The lobby's cards (new-menus pack, menu-designs/tool/lobby2.py): the plain cards are in the background, and
+// bandlobby_bord_character is the glowing card, for a player who has joined. The game tints it with the player's colour;
+// that colour stays on the player's name and instrument.
+void PatchLobbyCard(Text& t) {
+  constexpr std::string_view kManaged = "( $ <submenu_data> . desc_id ) : SE_SetProps lobby_frame_sm_rgba = red_md";
+  constexpr std::string_view kOwn = "( $ <submenu_data> . desc_id ) : SE_SetProps lobby_frame_sm_rgba = <rgba_xdk>";
+  const size_t managed = Need(t.Find(kManaged), kManaged), own = Need(t.Find(kOwn), kOwn);
+  t[managed] = "( $ <submenu_data> . desc_id ) : SE_SetProps lobby_frame_sm_rgba = [ 255 255 255 255 ]";
+  t[own] = "ghwor_lobby_card submenu_data = <submenu_data>";
+  // The chosen line: the pack's own picture, without the game's fire.
+  constexpr std::string_view kFire = "material = band_lobby_fire_bar";
+  const size_t fire = Need(t.Find(kFire), kFire);
+  const size_t texture = Need(t.Find("texture = #D031D16E"), "texture = #D031D16E");
+  t[texture] = "texture = bandlobby_bord_remote_player";
+  t.Erase(fire, fire + 1);
+  constexpr std::string_view kSecond = "local_id = highlight_bar2";
+  const size_t second = Need(t.Find("dims = (244.0,35.0)", Need(t.Find(kSecond), kSecond)), "dims = (244.0,35.0)");
+  t[second] = "dims = (0.0,0.0)";
+  constexpr std::string_view kFlame = "instrument_color_flame01_alpha = 1";
+  t[Need(t.Find(kFlame), kFlame)] = "instrument_color_flame01_alpha = 0";
+}
+
+// Nor the smoke in the player's colour over the card (bl_update_menu_presence).
+void PatchLobbyPresence(Text& t) {
+  constexpr std::string_view kOne = "presence_visuals_alpha = <alpha>", kTwo = "presence_visuals_2_alpha = <alpha_2>";
+  t[Need(t.Find(kOne), kOne)] = "presence_visuals_alpha = 0.0";
+  t[Need(t.Find(kTwo), kTwo)] = "presence_visuals_2_alpha = 0.0";
+}
+
+void PatchLobbyCardBack(Text& t) {
+  constexpr std::string_view kTint = "( $ <submenu_data> . desc_id ) : SE_SetProps lobby_frame_sm_rgba = <rgba_lt> time = 0.2";
+  t[Need(t.Find(kTint), kTint)] = "( $ <submenu_data> . desc_id ) : SE_SetProps lobby_frame_sm_rgba = [ 255 255 255 255 ] time = 0.2";
+}
+
+// A save by the game holds the settings menu's changes too (ghwor_set_watch).
+void PatchSaveDone(Text& t) { t.Insert(1, "Change ghwor_set_save = 0"); }
+
+void PatchLobbyHandlers(Text& t) {
+  EraseAll(t, R"qb(AddArrayElement array = <array> element = { pad_option2 band_lobby_submenu_pad_handler_wrapper params = { choose_script = band_lobby_friendslist submenu_index = <submenu_index> params = <standard_params> } })qb");
+  EraseAll(t, R"qb(AddArrayElement array = <array> element = { pad_L1 band_lobby_submenu_pad_handler_wrapper params = { choose_script = band_lobby_net_continue submenu_index = <submenu_index> params = <standard_params> choose = 1 } })qb");
 }
 
 // --- The song list's lists (src/song_lists.cpp, local_docs/150) ----------------------------------------------------
@@ -1778,7 +1964,29 @@ void PatchJumpMenu(Text& t) {
 // Blue: its helper and its handler, in Quickplay+ (our ghwor_song_search_helper), added with the list's own.
 void PatchSongListHelpers(Text& t) {
   const size_t end = t.Find("endscript").value_or(t.size());
-  t.Insert(end, "ghwor_song_search_helper mode = <mode>");
+  t.Insert(end, "ghwor_song_search_helper mode = <mode>\nghwor_song_hints_place");
+}
+// The hints of the list's options menu, over the list: at the same height.
+void PatchSongListOptionsHelpers(Text& t) { t.Insert(t.Find("endscript").value_or(t.size()), "ghwor_song_hints_place"); }
+// The icon stays when the song goes into the playlist: the number has its own place at the row's right end.
+void PatchSongListAddToPlaylist(Text& t) {
+  constexpr std::string_view kIcon = "<song_item_id> : SE_SetProps songlist_source_icon_alpha = 0.0";
+  t[Need(t.Find(kIcon), kIcon)] = "<song_item_id> : SE_SetProps songlist_source_icon_alpha = 1.0";
+}
+// The chosen line of the list's menus (the song's menu, Jump, Sort): the new menus' own picture (songlist_list_bg), without the
+// shared red bar's fire.
+void PatchSongListOptionsItem(Text& t) {
+  constexpr std::string_view kMade = "CreateScreenElement {";
+  t.Insert(Need(t.Find(kMade), kMade) + 3, "ghwor_song_menu_bar id = <id>");
+  constexpr std::string_view kDims = "menurow_highlight_bar_dims = (480.0,48.0)";
+  t[Need(t.Find(kDims), kDims)] = "menurow_highlight_bar_dims = (450.0,50.0)";
+}
+// The icon of a song's game stands on every row (the new menus' picture has a frame for it), not only on the chosen one.
+void PatchSongListUnfocus(Text& t) {
+  constexpr std::string_view kIcon =
+      "<id> : Obj_SpawnScriptNow songlist_update_source_icon_alpha params = { id = <id> alpha = 0.0 time = 0.0 }";
+  t[Need(t.Find(kIcon), kIcon)] =
+      "<id> : Obj_SpawnScriptNow songlist_update_source_icon_alpha params = { id = <id> alpha = 1.0 time = 0.0 }";
 }
 
 // The search panel (type ghwor_search) gets the options panel's back handler.
@@ -1801,7 +2009,39 @@ void PatchSearchPanel(Text& t) {
 // exists by then).
 void PatchSongListCreate(Text& t) {
   constexpr std::string_view kMoreInfo = "Change g_songlist_show_more_info = <show_more_info>";
-  t.Insert(Need(t.Find(kMoreInfo), kMoreInfo), "ghwor_song_search_reset");
+  t.Insert(Need(t.Find(kMoreInfo), kMoreInfo),
+           "ghwor_song_search_reset\nSpawnScriptNow ghwor_song_queue_watch\nSpawnScriptNow ghwor_set_watch\nif ( $ghwor_phone_on = 1 )\nSpawnScriptNow ghwor_phone_watch\nendif");
+}
+
+// No GH Tracks (GH Studio's songs, the disc's 17 and any recorded one): this script puts them in the song list's data each
+// time the list opens, in every mode but the Quest. Without it both lists keep the disc's empty value, as in the Quest.
+void PatchNoTracks(Text& t) { t.Insert(1, "return"); }
+
+// The phone's live queue: our ghwor_phone_song_started and ghwor_phone_queue_sync.
+void PatchPhoneStarted(Text& t) { t.Insert(1, "ghwor_phone_song_started"); }
+void PatchPhoneNext(Text& t) {
+  t.Insert(Need(t.Find("Playlist_SwitchToNextSong"), "Playlist_SwitchToNextSong") + 1, "ghwor_phone_song_started");
+}
+void PatchPhoneQueue(Text& t) { t.Insert(1, "ghwor_phone_queue_sync"); }
+
+void PatchStageShuffle(Text& t) {
+  constexpr std::string_view kAfter = "songlist_deinit_music_store";
+  t.Insert(Need(t.Find(kAfter), kAfter) + 1, "ghwor_stage_shuffle");
+}
+
+void PatchPartyRound(Text& t) {
+  constexpr std::string_view kRestart = "if ( $gameplay_restart_song = 1 )";
+  t.Insert(Need(t.Find(kRestart), kRestart) + 1, "ghwor_party_round_stage");
+}
+
+// The stage picked at the start stays for the whole session. On the PS5 the same one came at start after start, so a
+// number of draws that the host picks (src/phone_page.cpp) is thrown away first.
+void PatchRandomVenue(Text& t) {
+  constexpr std::string_view kDraw = "Randomize";
+  t.Insert(Need(t.Find(kDraw), kDraw) + 1, R"qb(<ghwor_draws> = ( $ghwor_random_draws )
+begin
+    GetRandomValue a = 0 b = 1000 integer name = ghwor_draw
+repeat <ghwor_draws>)qb");
 }
 
 // --- Custom Settings (src/custom_settings.cpp, local_docs/174; our scripts ghwor_cs_* in kCustomSettingsScripts) ----
@@ -1914,7 +2154,9 @@ void PatchProgressMeter(Text& t) {
   t.Insert(Need(t.Find(kDims), kDims) + 1,
            "// The song's time over its bar (docs/technical/song-time.md).\n"
            "ghwor_song_time_update time = <song_time_ms> shown = <time_shown>");
-  t.Insert(Need(t.Find(kLoop), kLoop), "<time_shown> = -1");
+  // The loop's start as the disc's script has it (0x00) reads "begin*".
+  const auto loop = t.Find(kLoop);
+  t.Insert(Need(loop ? loop : t.Find("begin*"), kLoop), "<time_shown> = -1");
 }
 
 // The songs that do not load (src/broken_songs.cpp, docs/technical/broken-songs.md).
@@ -2012,7 +2254,16 @@ endscript
 // hit window's band (src/hit_window_band.cpp), made with the highway's picture, when it is on: in the beat lines'
 // container, which the game narrows with the highway when several play (update_highway_scale).
 void PatchSetupHighway(Text& t) {
-  if (ghwor::player_gem_colors::Ready()) t.Insert(1, "ghwor_gem_copies player = <player>");
+  if (ghwor::player_gem_colors::Ready()) {
+    t.Insert(1, "ghwor_gem_copies player = <player>");
+    // The Modern highway style's hits, over the buttons.
+    constexpr std::string_view kButtons = "setup_button_up_models player = <player> part = <part> container_id = "
+                                          "<nowbar_id> pos_table = <pos_table> jam_room_highway = <jam_room_highway>";
+    t.Insert(Need(t.Find(kButtons), kButtons) + 1,
+             "if ( <jam_room_highway> = 0 )\n"
+             "ghwor_hits_make player = <player> parent = <nowbar_id>\n"
+             "endif");
+  }
   if (!ghwor::hit_window_band::Enabled()) return;
   constexpr std::string_view kSpeed = "Set2DHighwaySpeed speed = <highway_speed> id = <highway_name> player = <player>";
   t.Insert(Need(t.Find(kSpeed), kSpeed) + 1,
@@ -2023,7 +2274,7 @@ void PatchSetupHighway(Text& t) {
 
 // The in-game menu (src/ingame_menu.cpp, local_docs/155): the pause starts our watcher, which hides the pause's
 // elements while the panel is open.
-void PatchPauseMenu(Text& t) { t.Insert(1, "SpawnScriptNow ghwor_menu_pause_watch"); }
+void PatchPauseMenu(Text& t) { t.Insert(1, "SpawnScriptNow ghwor_menu_pause_watch\nSpawnScriptNow ghwor_set_watch"); }
 
 // --- scene_swap_do (scripts/guitar/scene_swapping.qb): a scene name WoR does not know (local_docs/159) ---------------
 // The script knows z_Modular's scenes only (main, hypersphere, none, dream, temple, cube); for another name it asserts
@@ -2137,6 +2388,16 @@ void PatchCalibrationAverage(Text& t) {
                "if ( <avg> < -1000 )\navg = -1000\nendif");
 }
 
+// Its list (calibrate_create_menu): back leaves it as its Cancel does, saving nothing. The game gives it no way out but
+// its last two entries, and a controller's D-pad does not move the list while the highway runs (seen on the PS5).
+void PatchCalibrationList(Text& t) {
+  constexpr std::string_view kMake =
+      "make_generic_barrel_menu struct{parent=calibrate_menu_cont,scale=0.65000004,pad_back_script=nullscript}";
+  t[Need(t.Find(kMake), kMake)] =
+      "make_generic_barrel_menu struct{parent=calibrate_menu_cont,scale=0.65000004,"
+      "pad_back_script=ui_options_calibrate_cancel}";
+}
+
 // The button helpers: an orange pill ("Hold: 10 ms steps", ghwor_calibration_step_text, src/custom_settings.cpp) where
 // the arrows change a value: the menu's value focused (add_back_pill), the audio lag against the beeps, the video lag
 // against the notes (editing).
@@ -2190,7 +2451,8 @@ void PatchFreeplayJoin(Text& t) {
       "LaunchEvent type = pad_btn_top target = freeplay_join_event_handler data = { device_num = "
       "<freeplay_auto_join_device> auto_join = true }";
   t.Insert(Need(t.Find(kJoins), kJoins) + 1,
-           "SpawnScriptNow ghwor_slots_join_freeplay params = { first = <freeplay_auto_join_device> }");
+           "SpawnScriptNow ghwor_slots_join_freeplay params = { first = <freeplay_auto_join_device> }\n"
+           "SpawnScriptNow ghwor_set_watch");
 }
 
 // The main menu's own way to Party Play when nobody moves in it: its time starts again if the players' bar was used
@@ -2203,30 +2465,280 @@ void PatchFreeplayTimer(Text& t) {
                "\nrepeat");
 }
 
-// The launcher's settings (src/settings_menu.cpp) first in the game's Options.
+// The game's Options in our order (docs/PS5.md): Settings (the launcher's, src/settings_menu.cpp), Sound, Controls, Saves,
+// Cheats. Each opens a screen of the game's; Controls is its Game Settings (the lefty screens go back to that state).
+// Sound and Cheats are pages of Settings: the game's own two screens are only offered with ghwor.settings_menu off.
 void PatchOptions(Text& t) {
-  constexpr std::string_view kFirst = "mainmenu_setup_option";
-  for (size_t i = 0; i < t.size(); ++i) {
-    if (!t.Is(i, kFirst, true)) continue;
-    t.Insert(i,
-             "if ( $ghwor_settings_on = 1 )\n"
-             "mainmenu_setup_option {\n"
-             "choose_script = ghwor_open_settings\n"
-             "back_script = ui_options_pad_back_script\n"
-             "menu_item_text = ( $ghwor_settings_text )\n"
-             "screen_id = options_menu_id\n"
-             "helper_text = ( $ghwor_settings_help )\n"
-             "}\n"
-             "endif");
-    return;
+  EraseXboxParty(t);
+  // Not Share: Facebook, Twitter and the closed community site's passcode.
+  EraseAll(t, "mainmenu_setup_option struct{choose_script=ui_options_game_setup,back_script=ui_options_pad_back_script,"
+              "menu_item_text=qs'9C20D63A',screen_id=options_menu_id,helper_text=qs'03AC90F0'}");
+  constexpr std::string_view kGame =
+      "mainmenu_setup_option struct{choose_script=ui_options_gameplay_settings,back_script=ui_options_pad_back_script,"
+      "menu_item_text=qs'AF9F86E6',screen_id=options_menu_id,helper_text=qs'03AC90F0'}";
+  constexpr std::string_view kLag =
+      "mainmenu_setup_option struct{choose_script=ui_options_choose_calibrate_lag,back_script=ui_options_pad_back_script,"
+      "menu_item_text=qs'550B8C8E',screen_id=options_menu_id,helper_text=qs'FB6DA5BC'}";
+  EraseAll(t, kLag);
+  const size_t game = Need(t.Find(kGame), kGame);
+  t.Erase(game, game + 1);
+  t.Insert(game,
+           "if ( $ghwor_settings_on = 1 )\n"
+           "mainmenu_setup_option {\n"
+           "choose_script = ghwor_open_settings\n"
+           "back_script = ui_options_pad_back_script\n"
+           "menu_item_text = ( $ghwor_t_settings )\n"
+           "screen_id = options_menu_id\n"
+           "helper_text = ( $ghwor_settings_help )\n"
+           "}\n"
+           "endif\n"
+           "if ( $ghwor_settings_on = 0 )\n"
+           "mainmenu_setup_option {\n"
+           "choose_state = UIstate_options_audio\n"
+           "choose_params = { from_pause_menu = 0 }\n"
+           "back_script = ui_options_pad_back_script\n"
+           "menu_item_text = ( $ghwor_t_sound )\n"
+           "screen_id = options_menu_id\n"
+           "helper_text = qs'DBC6E6A9'\n"
+           "}\n"
+           "endif\n"
+           "mainmenu_setup_option {\n"
+           "choose_script = ui_options_gameplay_settings\n"
+           "back_script = ui_options_pad_back_script\n"
+           "menu_item_text = ( $ghwor_t_controls )\n"
+           "screen_id = options_menu_id\n"
+           "helper_text = ( $ghwor_t_controls_help )\n"
+           "}");
+  // Saves: the game's Load/Save Game, shown (or greyed) as it does.
+  constexpr std::string_view kSaves =
+      "mainmenu_setup_option struct{choose_state=UIstate_options_data,back_script=ui_options_pad_back_script,"
+      "menu_item_text=qs'C20B11FB',screen_id=options_menu_id,helper_text=qs'EDF319FA'}";
+  const size_t saves = Need(t.Find(kSaves), kSaves);
+  t.Erase(saves, saves + 1);
+  t.Insert(saves,
+           "mainmenu_setup_option {\n"
+           "choose_state = UIstate_options_data\n"
+           "back_script = ui_options_pad_back_script\n"
+           "menu_item_text = ( $ghwor_t_saves )\n"
+           "screen_id = options_menu_id\n"
+           "helper_text = ( $ghwor_t_backups_help )\n"
+           "}");
+  constexpr std::string_view kEnd = "endif";
+  const size_t end = Need(t.Find(kEnd, saves), kEnd);
+  t.Insert(end + 1,
+           "if ( $ghwor_settings_on = 0 )\n"
+           "mainmenu_setup_option {\n"
+           "choose_state = UIstate_options_cheats_new\n"
+           "back_script = ui_options_pad_back_script\n"
+           "menu_item_text = ( $ghwor_t_cheats )\n"
+           "screen_id = options_menu_id\n"
+           "helper_text = ( $ghwor_t_cheats_help )\n"
+           "}\nendif");
+  // Not Update Library (with its greyed twin for a signed out profile): the songs the phone page adds are in the list at
+  // once, and its scan of every package ran the PS5 short of memory for threads (27 December 2026, 93 warnings).
+  constexpr std::string_view kLibrary =
+      "mainmenu_setup_option struct{choose_script=ui_options_setlist_warning,back_script=ui_options_pad_back_script,"
+      "menu_item_text=qs'A5D1B2AF',screen_id=options_menu_id,helper_text=qs'F869B4EE'}";
+  constexpr std::string_view kSignedIn = "if CheckForSignIn local controller_index = ( $primary_controller )";
+  const size_t library = Need(t.Find(kLibrary), kLibrary);
+  if (library == 0 || !t.Is(library - 1, kSignedIn)) throw Missing{std::string(kSignedIn)};
+  t.Erase(library - 1, Need(t.Find(kEnd, library), kEnd) + 1);
+}
+
+// Its Controls (ui_create_options_gameplay): Calibrate Lag and the lefty modes. Sound and Cheats are in Options itself.
+void PatchControls(Text& t) {
+  constexpr std::string_view kTitle = "menu_header_text_text = qs'AF9F86E6'";
+  constexpr std::string_view kSound = R"qb(mainmenu_setup_option struct{choose_state=UIstate_options_audio,choose_params={from_pause_menu=0},back_script=ui_options_gameplay_pad_back_script,menu_item_text=qs'A0345D1C',screen_id=options_gameplay_menu_id,helper_text=qs'DBC6E6A9'})qb";
+  constexpr std::string_view kCheats = R"qb(mainmenu_setup_option struct{choose_state=UIstate_options_cheats_new,back_script=ui_options_gameplay_pad_back_script,menu_item_text=qs'E6C0D255',screen_id=options_gameplay_menu_id,helper_text=qs'03AC90F0'})qb";
+  t[Need(t.Find(kTitle), kTitle)] = "menu_header_text_text = ( $ghwor_t_controls )";
+  const size_t sound = Need(t.Find(kSound), kSound);
+  t[sound] = "mainmenu_setup_option struct{choose_script=ghwor_options_calibrate_lag,"
+             "back_script=ui_options_gameplay_pad_back_script,menu_item_text=qs'550B8C8E',screen_id=options_gameplay_menu_id,"
+             "helper_text=qs'FB6DA5BC'}";
+  EraseAll(t, kCheats);
+}
+
+// Its Saves (ui_create_options_data).
+void PatchSavesMenu(Text& t) {
+  constexpr std::string_view kTitle = "menu_header_text_text = qs'C20B11FB'";
+  t[Need(t.Find(kTitle), kTitle)] = "menu_header_text_text = ( $ghwor_t_saves )";
+  // Our backups (src/save_backups.cpp) after the game's.
+  constexpr std::string_view kEnd = "main_menu_finalize";
+  t.Insert(Need(t.Find(kEnd), kEnd),
+           "mainmenu_setup_option {\n"
+           "choose_script = ghwor_open_backups\n"
+           "back_script = ui_options_check_settings\n"
+           "menu_item_text = ( $ghwor_t_backups )\n"
+           "screen_id = options_data_menu_id\n"
+           "helper_text = ( $ghwor_t_backups_help )\n"
+           "}");
+}
+
+// The Hero Feed's tips (request_news_feed_item_hint): ours for the ones about the closed services, and every second time.
+void PatchFeedTips(Text& t) {
+  constexpr std::string_view kTip = "GetRandomArrayElement ( $g_news_feed_hints )";
+  t.Insert(Need(t.Find(kTip), kTip) + 1,
+           "if ( ( $ghwor_tip_turn = 1 ) OR ( <element> = qs'D1F4C9EC' ) OR ( <element> = qs'390AC3E5' ) OR"
+           " ( <element> = qs'062D0D85' ) OR ( <element> = qs'C7DB8A1E' ) OR ( <element> = qs'ABF0B650' ) OR ( <element> = qs'BE4FEEB9' ) OR ( <elemen"
+           "t> = qs'8E14FA15' ) OR ( <element> = qs'74111FD6' ) OR ( <element> = qs'631636E0' ) OR ( <element> ="
+           " qs'35B096DB' ) OR ( <element> = qs'BABAAF85' ) OR ( <element> = qs'4F1F0E1C' ) OR ( <element> = qs'"
+           "BC9AF294' ) OR ( <element> = qs'C6DC0A43' ) OR ( <element> = qs'69B25CF7' ) OR ( <element> = qs'DA689EC7' ) OR ( <element> = qs'5D0DA1AE' ) )\n"
+           "<element> = ( $ghwor_tip )\n"
+           "endif");
+}
+
+// The boot's loading screen (create_loading_screen, which guitar_startup_spawned calls with the video logo_intro): the
+// still picture the game has for the other loads, ingame_loading with its turning wheel, and no video. This script is
+// looked up after guitar_startup_critical_loads, where ours are loaded; guitar_startup_spawned itself runs already.
+// The loading picture of the menus' mod pack has the wheel's ring beside its LOADING plate, low in the picture: the game's
+// place for the wheel is in the sky (1015, 192).
+void PatchLoadingWheel(Text& t) {
+  constexpr std::string_view kWheel =
+      "Spawnscriptnow struct{show_static_loading_screen_spawned,params={display_params={\"ingame_loading\",spin3D_texture="
+      "\"load_wheel\",spin_x=1015,spin_y=192,scale=0.07,speed=-2,localized}}}";
+  const size_t at = Need(t.Find(kWheel), kWheel);
+  t.Erase(at, at + 1);
+  t.Insert(at,
+           "Spawnscriptnow struct{show_static_loading_screen_spawned,params={display_params={\"ingame_loading\",spin3D_texture="
+           "\"load_wheel\",spin_x=780,spin_y=600,scale=0.07,speed=-2,localized}}}");
+}
+void PatchBootLoadingScreen(Text& t) {
+  PatchLoadingWheel(t);
+  if (!g_skip_intro) return;
+  constexpr std::string_view kStatic = "if ( <loading_screen_type> = static )";
+  t.Insert(Need(t.Find(kStatic), kStatic),
+           "if ( <bink> = \"logo_intro\" )\n"
+           "<loading_screen_type> = static\n"
+           "endif");
+}
+
+// The song list's details (our ghwor_song_details, ghwor_song_stars): the new menus' layout has texts and a picture for
+// them. Any other layout does not have these names, and nothing changes there.
+void PatchSongDetails(Text& t) {
+  constexpr std::string_view kMeters = "if ( <do_intensity> = 1 )";
+  t.Insert(Need(t.Find(kMeters), kMeters),
+           "if NOT ( <mode> = music_store )\n"
+           "ghwor_song_details ui_struct = <ui_struct> about = <genre_year_text> length = <duration_text>\n"
+           "endif");
+}
+void PatchSongStars(Text& t) {
+  constexpr std::string_view kFirst = "if song_is_jamsession song = <song_checksum>";
+  t.Insert(Need(t.Find(kFirst), kFirst), "ghwor_song_stars_clear details = <objid>");
+  constexpr std::string_view kLast = "bar_fill = 0.0";
+  t.Insert(Need(t.Find(kLast), kLast),
+           "ghwor_song_stars details = <objid> total = ( <awards_earned> + <qp_power_stars> ) got = <challenge_awards> "
+           "all = <challenge_awards_total> best = <best_stars>");
+}
+
+// --- The tutorials and the help pages (docs/PS5.md) -------------------------------------------------------------------
+// Both are out of the game: no states, and the scripts only they used are empty. What the save keeps of them (which were
+// seen) stays, as the save's own checksum counts it.
+void PatchGone(Text& t) {
+  constexpr std::string_view kEnd = "endscript";
+  t.Erase(1, t.Find(kEnd).value_or(t.size()));
+}
+void PatchTutorialStates(Text& t) {
+  for (const std::string_view line : {
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_guitar_load_basic,params={base_name=\"tutorial_guitar_load_basic\",pakname=\"tutorial_guitar_basic\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_guitar_load_intermediate,params={base_name=\"tutorial_guitar_load_intermediate\",pakname=\"tutorial_guitar_intermediate\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_guitar_load_advanced,params={base_name=\"tutorial_guitar_load_advanced\",pakname=\"tutorial_guitar_advanced\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_drums_load,params={base_name=\"tutorial_drums_load\",pakname=\"tutorial_drums\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_bass_load,params={base_name=\"tutorial_bass_load\",pakname=\"tutorial_bass\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_vocals_load,params={base_name=\"tutorial_vocals_load\",pakname=\"tutorial_vocals\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_band_load,params={base_name=\"tutorial_band_load\",pakname=\"tutorial_band\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_gameplay_load,params={base_name=\"tutorial_gameplay_load\",pakname=\"tutorial_gameplay\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_menu,params={base_name=\"tutorial_menu\",pakname=\"tutorial_shared\",visualizer_preset=OG_BlueWaves}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_gameplay,params={base_name=\"tutorial_gameplay\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_text_with_video,params={base_name=\"tutorial_text_with_video\",visualizer_preset=OG_BlueElectric}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_text_with_images,params={base_name=\"tutorial_text_with_images\",visualizer_preset=OG_BlueElectric}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_text,params={base_name=\"tutorial_text\",visualizer_preset=OG_BlueElectric}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_tutorial_menu_skill_level,params={base_name=\"tutorial_menu_skill_level\",visualizer_preset=OG_Energina}}"),
+           std::string_view("UI_RegisterState struct{name=uistate_tutorial_menu_lessons,params={base_name=\"tutorial_menu_lessons\",visualizer_preset=OG_BlueElectric}}"),
+           std::string_view("UI_RegisterState struct{name=uistate_tutorial_setup,params={base_name=\"tutorial_setup\",visualizer_preset=OG_BlueTapestry}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_universal_help,params={base_name=\"universal_help\"}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_universal_help_index,params={base_name=\"universal_help_index\",pakname=\"universal_help_index\",anim_in_script=ui_universal_help_index_anim_in,anim_out_script=ui_universal_help_index_anim_out}}")
+       }) {
+    EraseAll(t, line);
   }
-  throw Missing{std::string(kFirst)};
+}
+void PatchTrainingStates(Text& t) {
+  for (const std::string_view line : {
+           std::string_view("UI_RegisterState struct{name=UIstate_select_training,params={systems=[n:venue,Crowd,camera,band],base_name=\"select_training\",pakname=\"band_lobby\",anim_in_script=ui_select_training_anim_in,anim_out_script=ui_select_training_anim_out}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_select_tutorial,params={systems=[n:venue,Crowd,camera,band],base_name=\"select_tutorial\",visualizer_preset=OG_TunnelizerToo}}"),
+           std::string_view("UI_RegisterState struct{name=UIstate_play_tutorial,params={systems=[n:venue,Crowd,camera,band],base_name=\"play_tutorial\",pakname=\"guitar_tutorials\",anim_out_script=ui_play_tutorial_anim_out,visualizer_preset=OG_TunnelizerToo}}")
+       }) {
+    EraseAll(t, line);
+  }
+}
+void PatchHelpStates(Text& t) {
+  for (const std::string_view line : {
+           std::string_view("UI_RegisterState struct{name=UIstate_options_universal_help,params={base_name=\"options_universal_help\",pakname=\"universal_help\"}}")
+       }) {
+    EraseAll(t, line);
+  }
+}
+// No help page shows by itself the first time either.
+void PatchHelpCheck(Text& t) {
+  PatchGone(t);
+  t.Insert(1, "return struct{show_help_page=0,help_index=-1}");
+}
+
+// Training opens Practice at once: what its menu did there (training_choose_practice), from the Play menu.
+void PatchTraining(Text& t) {
+  PatchGone(t);
+  t.Insert(1,
+           "SetSpawnInstanceLimits struct{max=1,management=ignore_spawn_request}\n"
+           "killspawnedscript struct{name=mainmenu_freeplay_timer_pause}\n"
+           "killspawnedscript struct{name=mainmenu_freeplay_timer}\n"
+           "ghwor_open_practice device_num = <device_num>");
+}
+
+// Back from Practice's song list: what the Training menu undid.
+void PatchPlayMenu(Text& t) {
+  t.Insert(1, "ghwor_leave_practice");
+}
+
+// A song's pause, Options: the mixer is the settings menu's Sound (the game's own only with ghwor.settings_menu off).
+void PatchPauseMixer(Text& t) {
+  constexpr std::string_view kAudio = "state = UIstate_options_audio";
+  const size_t state = Need(t.Find(kAudio), kAudio);
+  constexpr std::string_view kAdd = "AddArrayElement array = <options> element = <new_option>";
+  t.Insert(Need(t.Find(kAdd, state), kAdd),
+           "if ( $ghwor_settings_on = 1 )\n"
+           "new_option = { text = ( $ghwor_t_sound ) func = ghwor_open_sound func_params = { } }\n"
+           "endif");
+}
+
+// --- The start screen (ui_create_save_icon_warning) ------------------------------------------------------------------
+// Our panel over the game's text (src/performance_panel.cpp draws it while $ghwor_mode_panel is 1): the frame rate, and
+// the orange fret to change it.
+void PatchStartScreen(Text& t) {
+  constexpr std::string_view kChoose = "{ pad_choose save_icon_warning_accept params = { device_num = <device_num> } }";
+  t.Insert(Need(t.Find(kChoose), kChoose) + 1, "{ pad_L1 ghwor_mode_change }");
+  constexpr std::string_view kHelper = "add_user_control_helper struct{text=qs'182F0173',button=green,z=100000,all_buttons}";
+  t.Insert(Need(t.Find(kHelper), kHelper) + 1,
+           "add_user_control_helper text = ( $ghwor_t_mode_change ) button = orange z = 100000 all_buttons");
+  constexpr std::string_view kShown = "destroy_loading_screen";
+  t.Insert(Need(t.Find(kShown), kShown) + 1, "Change ghwor_mode_panel = 1");
+  // Our background and logo, and the game's own screen with its old panel out of sight.
+  constexpr std::string_view kIcon = "if autosave_boot_message : Desc_ResolveAlias struct{name=alias_autosave_icon}";
+  t.Insert(Need(t.Find(kIcon), kIcon),
+           "ghwor_boot_picture logo\nif ScreenElementExists id = ghwor_boot_background\n"
+           "autosave_boot_message : SE_SetProps alpha = 0.0\nendif");
+}
+void PatchStartScreenEnd(Text& t) { t.Insert(1, "Change ghwor_mode_panel = 0\nghwor_boot_picture_end"); }
+// The boot's loading picture ends before the search for downloadable content does, over a black screen: the start
+// screen's background and logo are there from then on, until that screen ends.
+void PatchLoadingEnd(Text& t) {
+  constexpr std::string_view kLine = "printscriptinfo struct{\"destroy_loading_screen\"}";
+  t.Insert(Need(t.Find(kLine), kLine) + 1,
+           "if ( $boot_movie_done = 0 )\nif GotParam wait_for_unload\nghwor_boot_picture\nendif\nendif");
 }
 
 struct Patcher {
   std::string_view name;
   void (*patch)(Text&);
-  bool always = false;  // online play's: patched with or without anything imported
+  bool always = false;  // patched with or without anything imported
 };
 constexpr Patcher kPatchers[] = {
     {"backup_vocals_create_highway", PatchLyricsSize, true},
@@ -2247,9 +2759,6 @@ constexpr Patcher kPatchers[] = {
     {"GuitarEvent_Open_Note_Sustain", PatchOpenSustain, true},
     {"GuitarEvent_Hit_Open_Note", PatchOpenHit, true},
     {"guitarevent_kick_drum_hit_note", PatchKickHit, true},
-    {"net_songlist_continue_msg", PatchNetSongVenue, true},
-    {"net_set_randomized_playlist", PatchNetPlaylistVenue, true},
-    {"start_song_got_net_appearance", PatchNetAppearance, true},
     {"cas_drum_stick_bake_transforms", PatchSticks},
     {"create_band_member", PatchCreateBandMember, true},
     {"persistent_band_setup_new_character", PatchSingerNewCharacter, true},
@@ -2275,6 +2784,7 @@ constexpr Patcher kPatchers[] = {
     {"GuitarEvent_SongFailed", PatchRestore},
     {"ui_destroy_gameplay", PatchDestroyGameplay, true},
     {"is_venue_unlocked", PatchVenueUnlocked, true},
+    {"band_lobby_pick_default_venue", PatchDefaultVenue, true},
     {"is_moment_flag_enabled", PatchMomentFlag},
     {"band_lobby_build_select_venue_submenu", PatchVenueMenu},
     {"freeplay_pause_generate_entries_venue", PatchFreeplayVenueMenu},
@@ -2306,8 +2816,42 @@ constexpr Patcher kPatchers[] = {
     {"Downloads_EnumContent", PatchDownloadsEnum, true},
     {"will_scan_dlc", PatchWillScanDlc, true},
     {"is_song_downloaded", PatchSongDownloaded, true},
+    {"guitar_support_load_song", PatchLoadSong, true},
     {"guitar_support_init_players", PatchInitPlayers, true},
     {"create_main_menu_elements", PatchMainMenu, true},
+    {"RegisterUIStates_HallofRecords", PatchMyStuffStates, true},
+    {"ui_create_rewards_unlocked_qp", PatchRewardsShown, true},
+    {"ui_create_quest_unlocks", PatchQuestUnlocks, true},
+    {"ui_create_hall_of_records", PatchGone, true},
+    {"ui_create_unlock_tracker", PatchGone, true},
+    // The tutorials and the help (docs/PS5.md): Training is Practice.
+    {"RegisterUIStates", PatchTutorialStates, true},
+    {"RegisterUIStates_Practice", PatchTrainingStates, true},
+    {"RegisterUIStates_Options", PatchHelpStates, true},
+    {"main_menu_select_training", PatchTraining, true},
+    {"ui_create_mainmenu_play", PatchPlayMenu, true},
+    {"universal_help_display_help_check", PatchHelpCheck, true},
+    {"ui_create_pause_options", PatchPauseMixer, true},
+    {"ui_create_save_icon_warning", PatchStartScreen, true},
+    {"ui_destroy_save_icon_warning", PatchStartScreenEnd, true},
+    {"destroy_loading_screen", PatchLoadingEnd, true},
+    {"do_atomic_reward_unlock", PatchGalleryReward, true},
+    {"update_game_rule_box", PatchRuleBox, true},
+    {"award_case_display_error_message", PatchRecordsOffline, true},
+    {"ff_attempt_to_follow_shortcut_action", PatchFeedShortcut, true},
+    {"band_lobby_update_ticker", PatchLobbyTicker, true},
+    {"ui_create_social_networks_setup", PatchSocialPrompt, true},
+    {"ui_create_options_gameplay", PatchControls, true},
+    {"request_news_feed_item_hint", PatchFeedTips, true},
+    {"create_loading_screen", PatchBootLoadingScreen, true},
+    {"ui_create_options_data", PatchSavesMenu, true},
+    {"band_lobby_update_button_helpers", PatchLobbyHelpers, true},
+    {"band_lobby_update_menu", PatchLobbyCard, true},
+    {"band_lobby_manage_band_members", PatchLobbyCardBack, true},
+    {"bl_update_menu_presence", PatchLobbyPresence, true},
+    {"memcard_sequence_begin_autosave", PatchSaveDone, true},
+    {"savegame_async_save", PatchSaveDone, true},
+    {"band_lobby_update_submenu_pad_handlers", PatchLobbyHandlers, true},
     {"create_visualizer", PatchCreateVisualizer},
     {"create_jumbotron", PatchCreateJumbotron},
     {"jumbotron_camera_startcallback", PatchJumbotronCallback},
@@ -2331,6 +2875,21 @@ constexpr Patcher kPatchers[] = {
     {"songlist_create_default_user_control_helpers", PatchSongListHelpers, true},
     {"songlist_options_setup_menu", PatchOptionsSetup, true},
     {"songlist_create", PatchSongListCreate, true},
+    {"songlist_create_all_jammode_arrays", PatchNoTracks, true},
+    {"songlist_item_focus", PatchSongDetails, true},
+    {"songlist_item_unfocus", PatchSongListUnfocus, true},
+    {"songlist_options_create_default_user_control_helpers", PatchSongListOptionsHelpers, true},
+    {"songlist_options_add_item", PatchSongListOptionsItem, true},
+    {"songlist_main_options_add_to_playlist", PatchSongListAddToPlaylist, true},
+    {"quickplay_songlist_update_awards", PatchSongStars, true},
+    // The phone's live queue (src/phone_page.cpp).
+    {"quickplay_song_started", PatchPhoneStarted, true},          // the first song only
+    {"quickplay_set_new_song_in_gig_list", PatchPhoneNext, true},  // each one after it
+    {"GuitarEvent_SongWon_Spawned", PatchPhoneQueue, true},
+    {"GuitarEvent_SongFailed_Spawned", PatchPhoneQueue, true},
+    {"quickplay_skip_song", PatchPhoneQueue, true},
+    {"songlist_continue", PatchStageShuffle, true},
+    {"ui_create_gameplay", PatchPartyRound, true},
     // Custom Settings (local_docs/174).
     {"ui_create_songlist_options", PatchCustomSettingsFlags, true},
     {"invalidate_globaltags", PatchCustomSettingsLocked, true},
@@ -2340,6 +2899,7 @@ constexpr Patcher kPatchers[] = {
     {"calibrate_highway_change_lag", PatchCalibrationHighway, true},
     {"calibrate_lag_calc_avg", PatchCalibrationAverage, true},
     {"calibrate_highway_setup_button_helpers", PatchCalibrationHelpers, true},
+    {"calibrate_create_menu", PatchCalibrationList, true},
     // The main menu's quit pill (local_docs/179).
     {"ui_create_mainmenu_spawned", PatchQuitPill, true},
     {"main_menu_add_control_helpers", PatchQuitPill, true},
@@ -2352,6 +2912,165 @@ constexpr Patcher kPatchers[] = {
     {"create_freeplay_jump_in_event_handler", PatchFreeplayJoin, true},
     {"mainmenu_freeplay_timer", PatchFreeplayTimer, true},
     {"ui_create_options", PatchOptions, true},
+    // Only the tutorials and the help used these.
+    {"TutorialSystem_run", PatchGone, true},
+    {"add_lesson_menu_item", PatchGone, true},
+    {"audio_tutorial_finish_chord_02", PatchGone, true},
+    {"audio_tutorial_finish_chord_03", PatchGone, true},
+    {"audio_tutorial_hammer_on_lesson_2", PatchGone, true},
+    {"audio_tutorial_stop_notes_01", PatchGone, true},
+    {"audio_tutorial_stop_notes_02", PatchGone, true},
+    {"audio_tutorial_stop_notes_03", PatchGone, true},
+    {"audio_tutorial_stop_notes_04", PatchGone, true},
+    {"audio_tutorial_stop_notes_05", PatchGone, true},
+    {"audio_tutorial_stop_notes_06", PatchGone, true},
+    {"audio_tutorial_tuning_strings", PatchGone, true},
+    {"check_tutorial_allowances", PatchGone, true},
+    {"create_tutorial_select_menu", PatchGone, true},
+    {"destroy_tutorial_select_menu", PatchGone, true},
+    {"exit_tutorial_cleanup", PatchGone, true},
+    {"get_tutorial_globaltag", PatchGone, true},
+    {"get_tutorial_lesson_globaltag", PatchGone, true},
+    {"get_universal_help_globaltag", PatchGone, true},
+    {"main_menu_select_training_from_universal_help", PatchGone, true},
+    {"menu_tutorial_select_check_disconnected_controllers", PatchGone, true},
+    {"menu_tutorial_select_choose", PatchGone, true},
+    {"options_universal_help_back", PatchGone, true},
+    {"save_tutorial_globaltag", PatchGone, true},
+    {"save_tutorial_lesson_globaltag", PatchGone, true},
+    {"save_universal_help_globaltag", PatchGone, true},
+    {"select_training_focus", PatchGone, true},
+    {"select_training_unfocus", PatchGone, true},
+    {"set_tutorial_script", PatchGone, true},
+    {"training_choose_back", PatchGone, true},
+    {"training_choose_help", PatchGone, true},
+    {"training_choose_practice", PatchGone, true},
+    {"training_choose_tutorials", PatchGone, true},
+    {"tutorial_gameplay_continue_next_page", PatchGone, true},
+    {"tutorial_gameplay_replay_page", PatchGone, true},
+    {"tutorial_gameplay_section_complete", PatchGone, true},
+    {"tutorial_hide_venue", PatchGone, true},
+    {"tutorial_lefty_no", PatchGone, true},
+    {"tutorial_lefty_yes", PatchGone, true},
+    {"tutorial_menu_ask_for_lefty_flip", PatchGone, true},
+    {"tutorial_menu_controller_handler", PatchGone, true},
+    {"tutorial_skill_level_back", PatchGone, true},
+    {"tutorial_system_check_tutorial_completion", PatchGone, true},
+    {"tutorial_system_create_description", PatchGone, true},
+    {"tutorial_system_create_image_flipbook", PatchGone, true},
+    {"tutorial_system_create_video", PatchGone, true},
+    {"tutorial_system_destroy_description", PatchGone, true},
+    {"tutorial_system_destroy_image_flipbook", PatchGone, true},
+    {"tutorial_system_destroy_video", PatchGone, true},
+    {"tutorial_system_disable_pause", PatchGone, true},
+    {"tutorial_system_enable_pause", PatchGone, true},
+    {"tutorial_system_exit_cleanup", PatchGone, true},
+    {"tutorial_system_flip_images", PatchGone, true},
+    {"tutorial_system_get_page", PatchGone, true},
+    {"tutorial_system_handle_completion", PatchGone, true},
+    {"tutorial_system_hardware_check", PatchGone, true},
+    {"tutorial_system_is_lesson_complete", PatchGone, true},
+    {"tutorial_system_is_sound_playing", PatchGone, true},
+    {"tutorial_system_is_tutorial_complete", PatchGone, true},
+    {"tutorial_system_lefty_flip_page_check", PatchGone, true},
+    {"tutorial_system_lesson_complete", PatchGone, true},
+    {"tutorial_system_lesson_complete_anim", PatchGone, true},
+    {"tutorial_system_menu_focus", PatchGone, true},
+    {"tutorial_system_page_complete", PatchGone, true},
+    {"tutorial_system_play_audio_and_wait", PatchGone, true},
+    {"tutorial_system_play_sound", PatchGone, true},
+    {"tutorial_system_set_part", PatchGone, true},
+    {"tutorial_system_setup_event_handlers", PatchGone, true},
+    {"tutorial_system_setup_players", PatchGone, true},
+    {"tutorial_system_start", PatchGone, true},
+    {"tutorial_system_start_gameplay", PatchGone, true},
+    {"tutorial_system_start_lesson", PatchGone, true},
+    {"tutorial_system_start_page", PatchGone, true},
+    {"tutorial_system_stop_sound", PatchGone, true},
+    {"tutorial_system_wait_for_complete", PatchGone, true},
+    {"tutorial_system_wait_for_sound", PatchGone, true},
+    {"tutorial_unhide_venue", PatchGone, true},
+    {"tutorial_waste_time_test", PatchGone, true},
+    {"tutorials_event_back", PatchGone, true},
+    {"ui_create_options_universal_help", PatchGone, true},
+    {"ui_create_play_tutorial", PatchGone, true},
+    {"ui_create_select_training", PatchGone, true},
+    {"ui_create_select_tutorial", PatchGone, true},
+    {"ui_create_tutorial_band_load", PatchGone, true},
+    {"ui_create_tutorial_band_load_spawned", PatchGone, true},
+    {"ui_create_tutorial_bass_load", PatchGone, true},
+    {"ui_create_tutorial_bass_load_spawned", PatchGone, true},
+    {"ui_create_tutorial_drums_load", PatchGone, true},
+    {"ui_create_tutorial_drums_load_spawned", PatchGone, true},
+    {"ui_create_tutorial_gameplay", PatchGone, true},
+    {"ui_create_tutorial_gameplay_load", PatchGone, true},
+    {"ui_create_tutorial_gameplay_load_spawned", PatchGone, true},
+    {"ui_create_tutorial_gameplay_spawned", PatchGone, true},
+    {"ui_create_tutorial_guitar_load", PatchGone, true},
+    {"ui_create_tutorial_guitar_load_advanced", PatchGone, true},
+    {"ui_create_tutorial_guitar_load_advanced_spawned", PatchGone, true},
+    {"ui_create_tutorial_guitar_load_basic", PatchGone, true},
+    {"ui_create_tutorial_guitar_load_basic_spawned", PatchGone, true},
+    {"ui_create_tutorial_guitar_load_intermediate", PatchGone, true},
+    {"ui_create_tutorial_guitar_load_intermediate_spawned", PatchGone, true},
+    {"ui_create_tutorial_guitar_load_spawned", PatchGone, true},
+    {"ui_create_tutorial_menu", PatchGone, true},
+    {"ui_create_tutorial_menu_lessons", PatchGone, true},
+    {"ui_create_tutorial_menu_skill_level", PatchGone, true},
+    {"ui_create_tutorial_setup", PatchGone, true},
+    {"ui_create_tutorial_text", PatchGone, true},
+    {"ui_create_tutorial_text_with_images", PatchGone, true},
+    {"ui_create_tutorial_text_with_video", PatchGone, true},
+    {"ui_create_tutorial_vocals_load", PatchGone, true},
+    {"ui_create_tutorial_vocals_load_spawned", PatchGone, true},
+    {"ui_create_universal_help", PatchGone, true},
+    {"ui_create_universal_help_index", PatchGone, true},
+    {"ui_deinit_select_training", PatchGone, true},
+    {"ui_deinit_select_tutorial", PatchGone, true},
+    {"ui_deinit_tutorial_gameplay", PatchGone, true},
+    {"ui_deinit_tutorial_menu", PatchGone, true},
+    {"ui_deinit_tutorial_text", PatchGone, true},
+    {"ui_deinit_tutorial_text_with_images", PatchGone, true},
+    {"ui_deinit_tutorial_text_with_video", PatchGone, true},
+    {"ui_destroy_options_universal_help", PatchGone, true},
+    {"ui_destroy_play_tutorial", PatchGone, true},
+    {"ui_destroy_select_training", PatchGone, true},
+    {"ui_destroy_select_tutorial", PatchGone, true},
+    {"ui_destroy_tutorial_gameplay", PatchGone, true},
+    {"ui_destroy_tutorial_menu", PatchGone, true},
+    {"ui_destroy_tutorial_menu_lessons", PatchGone, true},
+    {"ui_destroy_tutorial_menu_skill_level", PatchGone, true},
+    {"ui_destroy_tutorial_setup", PatchGone, true},
+    {"ui_destroy_tutorial_text", PatchGone, true},
+    {"ui_destroy_tutorial_text_with_images", PatchGone, true},
+    {"ui_destroy_tutorial_text_with_video", PatchGone, true},
+    {"ui_destroy_universal_help", PatchGone, true},
+    {"ui_destroy_universal_help_index", PatchGone, true},
+    {"ui_init_select_tutorial", PatchGone, true},
+    {"ui_init_tutorial_gameplay", PatchGone, true},
+    {"ui_init_tutorial_menu", PatchGone, true},
+    {"ui_init_tutorial_text", PatchGone, true},
+    {"ui_init_tutorial_text_spawned", PatchGone, true},
+    {"ui_init_tutorial_text_with_images", PatchGone, true},
+    {"ui_init_tutorial_text_with_images_spawned", PatchGone, true},
+    {"ui_init_tutorial_text_with_video", PatchGone, true},
+    {"ui_init_tutorial_text_with_video_spawned", PatchGone, true},
+    {"ui_options_universal_help_choose", PatchGone, true},
+    {"ui_play_tutorial_anim_out", PatchGone, true},
+    {"ui_return_play_tutorial", PatchGone, true},
+    {"ui_return_select_training", PatchGone, true},
+    {"ui_select_training_anim_in", PatchGone, true},
+    {"ui_select_training_anim_out", PatchGone, true},
+    {"ui_universal_help_add_handlers", PatchGone, true},
+    {"ui_universal_help_anim_in", PatchGone, true},
+    {"ui_universal_help_change_page", PatchGone, true},
+    {"ui_universal_help_index_anim_in", PatchGone, true},
+    {"ui_universal_help_index_anim_out", PatchGone, true},
+    {"ui_universal_help_populate_layout", PatchGone, true},
+    {"ui_universal_help_skip_anim_in", PatchGone, true},
+    {"universal_help_find_help_index", PatchGone, true},
+    {"universal_help_flip_globaltag_and_continue", PatchGone, true},
+    {"universal_help_index_back", PatchGone, true},
 };
 
 // "Elige un rockero" by game (local_docs/87 "The rocker menu by game"): the games (GH WoR first, its list the game's
@@ -3344,9 +4063,6 @@ gamemode_gettype
 if ( ( <type> = career ) OR ( <type> = freeplay ) )
     return
 endif
-if imported_online_with_others
-    return
-endif
 Playlist_GetCurrentSong
 if NOT StructureContains structure = $imported_song_props <current_song>
     return
@@ -3558,23 +4274,6 @@ endif
 return camparams = { <camparams> params = { <imported_params> LockTo = vocalist } }
 endscript
 
-// Playing online with someone else: the imported venues are left out then (every player would need them). Not
-// InInternetMode alone: with online play on, every band lobby is an internet session (band_lobby_net_setup ->
-// net_init: the party friends can join), a player alone in it too. A remote player in the game, or in the party.
-script imported_online_with_others
-if NOT InInternetMode
-    return struct{false}
-endif
-GetNumPlayersInGame struct{remote}
-if ( <num_players> > 0 )
-    return struct{true}
-endif
-if bl_does_have_remote_party_connections
-    return struct{true}
-endif
-return struct{false}
-endscript
-
 // g_crowd_members for the zone loaded (called first in create_crowd_models): its crowd config's 2D peds crowd1..crowdN
 // (N its ped viewports: an imported venue's own config, imported_venue_crowd_configs, else the game's), then the list's
 // other members (the 3D crowd's) in their order. For WoR's own zones that is WoR's list as it ships.
@@ -3626,6 +4325,23 @@ endif
 return struct{false}
 endscript
 
+// true when a stage of WoR itself is open: with every one switched off its list has no element, and the game's menus make
+// elements without end for an empty list until their pools run out (a crash, build 113).
+script ghwor_wor_has_venues
+levels = ( $LevelZoneArray )
+GetArraySize <levels>
+num_levels = <array_size>
+i = 0
+begin
+    level = ( <levels> [ <i> ] )
+    if is_venue_unlocked venue = <level>
+        return struct{true}
+    endif
+    i = ( <i> + 1 )
+repeat <num_levels>
+return struct{false}
+endscript
+
 // true when the venue is one of the game's (an element of imported_venue_menu's games).
 script imported_venue_in_game
 RequireParams struct{[n:game,venue],all}
@@ -3656,15 +4372,17 @@ if NOT StructureContains structure = $imported_venue_ids <current_venue>
     wor_checksum = <current_venue>
 endif
 array = [ ]
-AddArrayElement {
-    array = <array>
-    element = {
-        text = ( ( $imported_venue_menu ) . wor_text )
-        checksum = <wor_checksum>
-        choose_script = band_lobby_build_select_venue_submenu
-        select_params = { wor_list }
+if ghwor_wor_has_venues
+    AddArrayElement {
+        array = <array>
+        element = {
+            text = ( ( $imported_venue_menu ) . wor_text )
+            checksum = <wor_checksum>
+            choose_script = band_lobby_build_select_venue_submenu
+            select_params = { wor_list }
+        }
     }
-}
+endif
 GetArraySize <games>
 num_games = <array_size>
 i = 0
@@ -4132,14 +4850,18 @@ RequireParams struct{[n:player],all}
 current_venue = ( $current_level )
 games = ( ( $imported_venue_menu ) . games )
 array = [ ]
-AddArrayElement {
-    array = <array>
-    element = {
-        text = ( ( $imported_venue_menu ) . wor_text )
-        scr = ghwor_freeplay_venue_push
-        params = { state = ghwor_venue_wor game_index = -1 }
+first = 0
+if ghwor_wor_has_venues
+    first = 1
+    AddArrayElement {
+        array = <array>
+        element = {
+            text = ( ( $imported_venue_menu ) . wor_text )
+            scr = ghwor_freeplay_venue_push
+            params = { state = ghwor_venue_wor game_index = -1 }
+        }
     }
-}
+endif
 focus = 0
 GetArraySize <games>
 num_games = <array_size>
@@ -4147,7 +4869,7 @@ i = 0
 begin
     game = ( <games> [ <i> ] )
     if imported_venue_in_game game = <game> venue = <current_venue>
-        focus = ( <i> + 1 )
+        focus = ( <i> + <first> )
     endif
     AddArrayElement {
         array = <array>
@@ -4194,6 +4916,20 @@ endscript
 script ghwor_freeplay_venue_wor
 RequireParams struct{[n:player],all}
 freeplay_pause_generate_entries_venue player = <player> wor_list
+GetArraySize <menu_entries>
+if ( <array_size> = 0 )
+    // Never an empty menu (ghwor_wor_has_venues): the stage it is on.
+    menu_focus_idx = 0
+    AddArrayElement {
+        array = <menu_entries>
+        element = {
+            text = ( ( $imported_venue_menu ) . wor_text )
+            scr = freeplay_change_venue
+            params = { zone = ( $current_level ) }
+        }
+    }
+    menu_entries = <array>
+endif
 return menu_focus_idx = <menu_focus_idx> menu_entries = <menu_entries>
 endscript
 
@@ -4260,6 +4996,57 @@ begin
     }
     <i> = ( <i> + 1 )
 repeat 24
+endscript
+
+// The Modern highway style's hits (src/highway_hits.cpp, which finds the sprites by their names and moves them): for each
+// lane a glow, two of smoke and six sparks, hidden until a hit. Only for a player with materials of their own.
+script ghwor_hits_make
+if NOT ( $ghwor_gem_hits = 1 )
+    return
+endif
+if PlayerInfoEquals <player> part = drum
+    return
+endif
+<lane> = 0
+begin
+    FormatText checksumname = glow "ghwor_fx_glow_ghwor_g%p_l%l" p = <player> l = <lane> AddToStringLookup = true
+    FormatText checksumname = smoke0 "ghwor_fx_smoke0_ghwor_g%p_l%l" p = <player> l = <lane> AddToStringLookup = true
+    FormatText checksumname = smoke1 "ghwor_fx_smoke1_ghwor_g%p_l%l" p = <player> l = <lane> AddToStringLookup = true
+    FormatText checksumname = spark "ghwor_fx_spark_ghwor_g%p_l%l" p = <player> l = <lane> AddToStringLookup = true
+    <i> = 0
+    begin
+        <material> = <spark>
+        <dims> = (12.0,12.0)
+        <just> = [ center center ]
+        if ( <i> = 0 )
+            <material> = <glow>
+            <dims> = (118.0,59.0)
+        elseif ( <i> = 1 )
+            <material> = <smoke0>
+            <dims> = (96.0,104.0)
+            <just> = [ center bottom ]
+        elseif ( <i> = 2 )
+            <material> = <smoke1>
+            <dims> = (96.0,104.0)
+            <just> = [ center bottom ]
+        endif
+        FormatText checksumname = sprite "ghwor_hitp%p_%l_%i" p = <player> l = <lane> i = <i> AddToStringLookup = true
+        CreateScreenElement {
+            type = SpriteElement
+            id = <sprite>
+            parent = <parent>
+            material = <material>
+            rgba = [ 255 255 255 255 ]
+            dims = <dims>
+            pos = (0.0,0.0)
+            just = <just>
+            z_priority = 6
+            alpha = 0.0
+        }
+        <i> = ( <i> + 1 )
+    repeat 9
+    <lane> = ( <lane> + 1 )
+repeat 5
 endscript
 
 // The in-game menu (src/ingame_menu.cpp, local_docs/155). Spawned by the pause (ui_create_pausemenu): while the pause
@@ -4612,14 +5399,7 @@ repeat <array_size>
 endscript
 )qb";
 
-constexpr std::string_view kOnlineScripts = R"qb(
-// The host's song list is final and has a song that cannot be played here (src/clonehero_online.cpp calls it in place
-// of the list): out of the game as when it ends, with the game's own notice, then the lobby. Going on without the list
-// crashed at the load.
-script own_songs_leave_game
-songlist_end_game struct{is_game_over=1}
-endscript
-
+constexpr std::string_view kLaneScripts = R"qb(
 // The lanes of the song about to start, 1 for four (src/drums.cpp reads it), and every drummer's highway asked again at
 // once: Party Play drops a drummer whose highway is not the kit's in any frame (freeplay_controller_pulling_observer).
 script imported_set_drum_lanes
@@ -4658,43 +5438,6 @@ DetachHudWidget context = <widget_context>
 DestroyScreenElement id = <name>
 destroy_highway_hud player = <player>
 setup_highway player = <player> skip_highway_move = true
-endscript
-
-// true when this machine has the CAS part <imported_desc> of <part>. GetActualCASOptionStruct (no_resolve: no alias
-// followed) merges the part's struct into our params: a part this machine lacks is GHWoRCasLookupMissHook's stand-in,
-// of another desc_id (or nothing, with the imported characters off).
-script imported_cas_part_here
-RequireParams struct{[n:part,imported_desc],all}
-if NOT GetActualCASOptionStruct part = <part> desc_id = <imported_desc> no_resolve dont_assert
-    return struct{false}
-endif
-if GotParam struct{desc_id}
-    if NOT ChecksumEquals a = <desc_id> b = <imported_desc>
-        return struct{false}
-    endif
-endif
-return struct{true}
-endscript
-
-// true when this machine has every CAS part <appearance> names (the parts of master_editable_list).
-script imported_appearance_here
-RequireParams struct{[n:appearance],all}
-GetArraySize ( $master_editable_list )
-imported_count = <array_size>
-imported_i = 0
-begin
-    imported_part = ( ( $master_editable_list [ <imported_i> ] ) . part )
-    if StructureContains structure = <appearance> <imported_part>
-        imported_piece = ( <appearance> . <imported_part> )
-        if StructureContains structure = <imported_piece> desc_id
-            if NOT imported_cas_part_here part = <imported_part> imported_desc = ( <imported_piece> . desc_id )
-                return struct{false}
-            endif
-        endif
-    endif
-    imported_i = ( <imported_i> + 1 )
-repeat <imported_count>
-return struct{true}
 endscript
 )qb";
 
@@ -4955,6 +5698,537 @@ endif
 return kept = <kept> found = <found>
 endscript
 
+script ghwor_song_menu_bar
+if <id> : Desc_ResolveAlias name = alias_menurow_highlight_bar
+    DestroyScreenElement id = <resolved_id> preserve_parent
+    <resolved_id> : SE_SetProps texture = songlist_list_bg blend = blend
+elseif <id> : Desc_ResolveAlias name = alias_menurow_ico_item
+    // A row with a check box: its bar is the box's child, at the text's depth.
+    ResolveScreenElementId id = [
+        { id = <resolved_id> }
+        { local_id = menurow_highlight_bar }
+    ]
+    DestroyScreenElement id = <resolved_id> preserve_parent
+    <resolved_id> : SE_SetProps texture = songlist_list_bg blend = blend z_priority = -1
+endif
+endscript
+
+// The lobby's glowing card (PatchLobbyCard): only for a player who has joined.
+script ghwor_lobby_card
+if ( ( $ <submenu_data> . occupied ) = 1 )
+    ( $ <submenu_data> . desc_id ) : SE_SetProps lobby_frame_sm_rgba = [ 255 255 255 255 ]
+else
+    ( $ <submenu_data> . desc_id ) : SE_SetProps lobby_frame_sm_rgba = [ 255 255 255 0 ]
+endif
+endscript
+
+// The song list's button hints stand in the stone bar at the foot of its picture (the game's place is 34 higher).
+script ghwor_song_hints_place
+if ScreenElementExists struct{id=user_control_container}
+    SetScreenElementProps id = user_control_container pos = (0.0,-14.0)
+    // No black pill behind each hint: the stone bar is their ground.
+    if GetScreenElementChildren id = user_control_container
+        GetArraySize <children>
+        i = 0
+        begin
+            ( <children> [ <i> ] ) : SE_SetProps helper_pill_rgba = [ 0 0 0 0 ]
+            i = ( <i> + 1 )
+        repeat <array_size>
+    endif
+endif
+endscript
+
+// The phone page's panel in the song list, in the box of the list's own picture, at the tips box's depth: a phone, the address, the
+// PIN (depths count from the panel's own: under about 3 is behind the list's background) and the address as a QR code
+// ($ghwor_phone_qr: x, y, width, height of each dark rectangle on the 1280x720 screen).
+script ghwor_phone_panel_make
+<z> = ( ( $friend_feed_menu_data . songlist ) . z_priority )
+CreateScreenElement {
+    type = ContainerElement
+    id = ghwor_phone_panel
+    parent = root_window
+    dims = (1280.0,720.0)
+    pos = (0.0,0.0)
+    just = [ left top ]
+    z_priority = <z>
+}
+CreateScreenElement {
+    type = SpriteElement
+    parent = ghwor_phone_panel
+    texture = white
+    rgba = [ 226 176 92 255 ]
+    dims = (26.0,54.0)
+    pos = (690.0,569.0)
+    just = [ left top ]
+    z_priority = 7
+}
+CreateScreenElement {
+    type = SpriteElement
+    parent = ghwor_phone_panel
+    texture = white
+    rgba = [ 226 176 92 255 ]
+    dims = (30.0,50.0)
+    pos = (688.0,571.0)
+    just = [ left top ]
+    z_priority = 7
+}
+CreateScreenElement {
+    type = SpriteElement
+    parent = ghwor_phone_panel
+    texture = white
+    rgba = [ 20 14 11 255 ]
+    dims = (24.0,37.0)
+    pos = (691.0,576.0)
+    just = [ left top ]
+    z_priority = 8
+}
+CreateScreenElement {
+    type = SpriteElement
+    parent = ghwor_phone_panel
+    texture = white
+    rgba = [ 20 14 11 255 ]
+    dims = (6.0,3.0)
+    pos = (700.0,616.0)
+    just = [ left top ]
+    z_priority = 8
+}
+CreateScreenElement {
+    type = TextElement
+    parent = ghwor_phone_panel
+    text = ( $ghwor_phone_title )
+    font = fontgrid_text_a1
+    scale = 0.36
+    rgba = [ 226 176 92 255 ]
+    pos = (733.0,575.0)
+    just = [ left center ]
+    z_priority = 9
+}
+CreateScreenElement {
+    type = TextElement
+    parent = ghwor_phone_panel
+    text = ( $ghwor_phone_address )
+    font = fontgrid_text_a1
+    scale = 0.31
+    rgba = [ 196 154 86 255 ]
+    pos = (733.0,595.0)
+    just = [ left center ]
+    z_priority = 9
+}
+CreateScreenElement {
+    type = TextElement
+    parent = ghwor_phone_panel
+    text = ( $ghwor_phone_pin )
+    font = fontgrid_text_a1
+    scale = 0.42
+    rgba = [ 245 216 150 255 ]
+    pos = (733.0,616.0)
+    just = [ left center ]
+    z_priority = 9
+}
+GetArraySize struct{$ghwor_phone_qr}
+if NOT ( <array_size> > 3 )
+    return
+endif
+CreateScreenElement {
+    type = SpriteElement
+    parent = ghwor_phone_panel
+    texture = white
+    rgba = [ 255 255 255 255 ]
+    dims = (62.0,62.0)
+    pos = (1104.0,565.0)
+    just = [ left top ]
+    z_priority = 7
+}
+<i> = 0
+begin
+    <x> = ( ( $ghwor_phone_qr ) [ <i> ] )
+    <i> = ( <i> + 1 )
+    <y> = ( ( $ghwor_phone_qr ) [ <i> ] )
+    <i> = ( <i> + 1 )
+    <w> = ( ( $ghwor_phone_qr ) [ <i> ] )
+    <i> = ( <i> + 1 )
+    <h> = ( ( $ghwor_phone_qr ) [ <i> ] )
+    <i> = ( <i> + 1 )
+    CreateScreenElement {
+        type = SpriteElement
+        parent = ghwor_phone_panel
+        texture = white
+        rgba = [ 0 0 0 255 ]
+        dims = ( ( (1.0,0.0) * <w> ) + ( (0.0,1.0) * <h> ) )
+        pos = ( ( (1.0,0.0) * <x> ) + ( (0.0,1.0) * <y> ) )
+        just = [ left top ]
+        z_priority = 8
+    }
+    if NOT ( <i> < <array_size> )
+        break
+    endif
+repeat
+endscript
+
+// The song list's details in the new menus' layout: the genre, year and length in one line, a number after each meter, and
+// the picture of the game the song is from, the one its row has (songlist_add_item). This game's own is the large one.
+// Its texts: $ghwor_song_detail_texts. A qs"..." that the game does not have itself stops it in FormatText.
+script ghwor_song_details
+FormatText textname = line ( ( $ghwor_song_detail_texts ) . line ) g = <about> l = <length>
+ghwor_rating_text rating = ( <ui_struct> . song_guitar_difficulty_rating )
+<guitar> = <rating_text>
+ghwor_rating_text rating = ( <ui_struct> . song_bass_difficulty_rating )
+<bass> = <rating_text>
+ghwor_rating_text rating = ( <ui_struct> . song_drums_difficulty_rating )
+<drums> = <rating_text>
+ghwor_rating_text rating = ( <ui_struct> . song_vocals_difficulty_rating )
+<vocals> = <rating_text>
+<icon> = #8CEF0FBA
+if song_is_jamsession song = ( <ui_struct> . song_checksum )
+    <icon> = #143D2F06
+    <guitar> = qs""
+    <bass> = qs""
+    <drums> = qs""
+    <vocals> = qs""
+else
+    if ( ( <ui_struct> . song_source ) = gh4_2 )
+        GetTerritory
+        if ( <territory> = Territory_US )
+            <icon> = #E55FE7B7
+        else
+            <icon> = #CBF130E2
+        endif
+    else
+        GetArraySize struct{$gh_songlist}
+        <i> = 0
+        begin
+            <source> = ( $gh_songlist [ <i> ] )
+            if ( ( <ui_struct> . song_source ) = ( <source> . crc ) )
+                <icon> = ( <source> . icon )
+                break
+            endif
+            <i> = ( <i> + 1 )
+        repeat <array_size>
+    endif
+endif
+if ( <icon> = #8CEF0FBA )
+    <icon> = #0BED82CC
+endif
+SongList_detail : SE_SetProps {
+    ghwor_song_line_text = <line>
+    ghwor_rating_1_text = <guitar>
+    ghwor_rating_2_text = <bass>
+    ghwor_rating_3_text = <drums>
+    ghwor_rating_4_text = <vocals>
+    ghwor_song_picture_texture = <icon>
+}
+endscript
+
+script ghwor_rating_text struct{rating=0}
+if ( <rating> < 1 )
+    return struct{rating_text=qs"-"}
+endif
+if ( <rating> > 10 )
+    return struct{rating_text=qs"-"}
+endif
+FormatText textname = rating_text ( ( $ghwor_song_detail_texts ) . rating ) r = <rating>
+return rating_text = <rating_text>
+endscript
+
+// The stars under the meters: all of the song's, its challenges' and the best run's. A locked song and the other modes
+// have none.
+script ghwor_song_stars_clear
+<details> : SE_SetProps struct{ghwor_stars_1_text=qs"",ghwor_stars_2_text=qs"",ghwor_stars_3_text=qs""}
+endscript
+
+script ghwor_song_stars
+if ( <total> = 1 )
+    <first> = ( ( $ghwor_song_detail_texts ) . star )
+else
+    FormatText textname = first ( ( $ghwor_song_detail_texts ) . stars ) t = <total>
+endif
+FormatText textname = second ( ( $ghwor_song_detail_texts ) . challenges ) a = <got> b = <all>
+FormatText textname = third ( ( $ghwor_song_detail_texts ) . best ) c = <best>
+<details> : SE_SetProps {
+    ghwor_stars_1_text = <first>
+    ghwor_stars_2_text = <second>
+    ghwor_stars_3_text = <third>
+}
+endscript
+
+// The queued songs stand where the stars do in that layout, so the stars go while there are any. Not a part of what
+// queues a song: the song list, the phone page and the game itself all do.
+script ghwor_song_queue_watch
+SetSpawnInstanceLimits struct{max=1,management=ignore_spawn_request}
+<missing> = 0
+wait struct{30,gameframe}
+begin
+    if ScreenElementExists struct{id=songlist}
+        <missing> = 0
+        if ScreenElementExists struct{id=SongList_detail}
+            <shown> = 1.0
+            GetArraySize ( $current_playlist )
+            if ( <array_size> > 0 )
+                <shown> = 0.0
+            endif
+            SongList_detail : SE_SetProps {
+                ghwor_stars_alpha = <shown>
+                ghwor_stars_1_alpha = <shown>
+                ghwor_stars_2_alpha = <shown>
+                ghwor_stars_3_alpha = <shown>
+            }
+        endif
+    else
+        <missing> = ( <missing> + 1 )
+        if ( <missing> > 20 )
+            break
+        endif
+    endif
+    wait struct{6,gameframe}
+repeat
+endscript
+
+// The phone page (src/phone_page.cpp), while the song list exists: its address and PIN on the TV, and the song asked for on
+// the phone started as songlist_play_song_shortcut does. $ghwor_phone_song is read only when the list can start a song:
+// each read tells the phone that it can.
+script ghwor_phone_watch
+SetSpawnInstanceLimits struct{max=1,management=ignore_spawn_request}
+<missing> = 0
+wait struct{30,gameframe}
+begin
+    if ScreenElementExists struct{id=songlist}
+        <missing> = 0
+        // The panel stands where the tips do.
+        if ScreenElementExists struct{id=ghwor_phone_panel}
+            if ScreenElementExists struct{id=friends_feed_desc_id}
+                friends_feed_desc_id : SE_SetProps struct{alpha=0.0}
+            endif
+        endif
+        <ready> = 1
+        gamemode_gettype
+        if NOT ( <type> = quickplay )
+            <ready> = 0
+        endif
+        if ( $is_network_game = 1 )
+            <ready> = 0
+        endif
+        if ScreenElementExists struct{id=songlist_options}
+            <ready> = 0
+        endif
+        if ScriptIsRunning struct{songlist_item_focus}
+            <ready> = 0
+        endif
+        if NOT ScreenElementExists struct{id=current_menu}
+            <ready> = 0
+        endif
+        if ( <ready> = 1 )
+            songlist_component : MembFunc_Songlist_UIStack_GetMode
+            if NOT ( ( <mode> = play_song ) OR ( <mode> = playlist ) )
+                <ready> = 0
+            endif
+        endif
+        if ( <ready> = 1 )
+            if NOT ScreenElementExists struct{id=ghwor_phone_panel}
+                ghwor_phone_panel_make
+            endif
+            <song> = ( $ghwor_phone_song )
+            if NOT ( <song> = none )
+                songlist_component : GetSingleTag struct{savegame_device}
+                get_savegame_from_controller controller = <savegame_device>
+                // One song or a playlist: the songs that cannot be played are left out, and the list on the TV stays as
+                // it was when none can.
+                <chosen> = 0
+                begin
+                    // A song downloaded while the game runs has no tags yet; without them its end would crash the game.
+                    <playable> = 1
+                    if ( $ghwor_phone_fresh = 1 )
+                        SetGlobalTags savegame = <savegame> <song> params = ( $ghwor_song_tags )
+                        if ( $ghwor_phone_fresh = 1 )
+                            <playable> = 0
+                        endif
+                    endif
+                    if ( <playable> = 1 )
+                    if IsSongSelectable song = <song> savegame = <savegame>
+                        if ( <chosen> = 0 )
+                            songlist_clear
+                        endif
+                        <chosen> = ( <chosen> + 1 )
+                        AddArrayElement array = ( $current_playlist ) element = <song>
+                        Change current_playlist = <array>
+                    endif
+                    endif
+                    <song> = ( $ghwor_phone_next )
+                    if ( <song> = none )
+                        break
+                    endif
+                repeat
+                if ( <chosen> > 0 )
+                    play_band_lobby_complete_sfx
+                    SpawnScriptNow songlist_continue
+                    wait struct{60,gameframe}
+                else
+                    UI_SFX struct{menustate=setlist,uitype=negativeselect}
+                endif
+            endif
+        endif
+    else
+        <missing> = ( <missing> + 1 )
+        if ScreenElementExists struct{id=ghwor_phone_panel}
+            DestroyScreenElement struct{id=ghwor_phone_panel}
+            if ScreenElementExists struct{id=friends_feed_desc_id}
+                friends_feed_desc_id : SE_SetProps struct{alpha=1.0}
+            endif
+        endif
+        if ( <missing> > 60 )
+            break
+        endif
+    endif
+    wait struct{1,gameframe}
+repeat
+endscript
+
+// A new stage for each start from the song list (songlist_continue, after songlist_deinit_music_store): the game picks one
+// at its start and keeps it for the whole session. A stage chosen in the band lobby is kept: it is not the last one that
+// was picked here ($ghwor_stage_auto) or at the start. Only the lobby's venue changes, as its own menu does it:
+// quickplay_start_song sets $current_level from it.
+script ghwor_stage_shuffle
+if NOT ( $ghwor_stage_each_song = 1 )
+    return
+endif
+gamemode_gettype
+if NOT ( <type> = quickplay )
+    return
+endif
+if ( $is_network_game = 1 )
+    return
+endif
+<now> = ( $g_band_lobby_current_level )
+<before> = ( $current_level )
+<picked> = ( $ghwor_stage_auto )
+if ( <picked> = none )
+    <picked> = <before>
+endif
+if NOT ( <now> = <picked> )
+    return
+endif
+quickplay_choose_random_venue struct{allow_current_venue=false}
+ghwor_stage_in_the_round
+<picked> = ( $current_level )
+Change current_level = <before>
+Change g_band_lobby_current_level = <picked>
+Change ghwor_stage_auto = <picked>
+endscript
+
+// GH Metallica's six songs in the round (Battery, Master of Puppets and four more) move the band over a wide stage: in a
+// small room (Paramourn Manor) somebody walks into a wall. A stage that is picked for one is one of the two that are in the
+// round themselves, if they are in the game.
+script ghwor_stage_in_the_round
+Playlist_GetCurrentSong
+if ( <current_song> = null OR <current_song> = none )
+    return
+endif
+if NOT StructureContains structure = $gh_songlist_props <current_song>
+    return
+endif
+if NOT StructureContains structure = ( $gh_songlist_props . <current_song> ) in_the_round
+    return
+endif
+if NOT ( ( $gh_songlist_props . <current_song> . in_the_round ) = 1 )
+    return
+endif
+<level> = load_z_meadowlands
+if NOT StructureContains structure = $ghwor_60fps_venues load_z_Forum
+    GetRandomValue a = 0 b = 1 integer name = ghwor_round
+    if ( <ghwor_round> = 0 )
+        <level> = load_z_Forum
+    endif
+endif
+if StructureContains structure = $LevelZones <level>
+    Change current_level = <level>
+endif
+endscript
+
+// Party Play keeps its stage for some songs, so a song in the round came on any stage. As such a song starts, before the
+// game compares the stage with the one that is loaded (start_gem_scroller loads another), the stage changes as at the end
+// of a song (GuitarEvent_SongWon_Spawned). Once a song: a stage that a player picks during the song stays.
+script ghwor_party_round_stage
+gamemode_gettype
+if NOT ( <type> = freeplay )
+    return
+endif
+Playlist_GetCurrentSong
+if ( <current_song> = ( $ghwor_round_song ) )
+    return
+endif
+Change ghwor_round_song = <current_song>
+if StructureContains structure = $LevelZones $current_level
+    if StructureContains structure = ( $LevelZones . $current_level ) in_the_round
+        return
+    endif
+endif
+<before> = ( $current_level )
+ghwor_stage_in_the_round
+if NOT ( <before> = $current_level )
+    freeplay : FreeplayUIStack_ClearNumSongsSinceVenueChange
+    create_loading_screen
+endif
+endscript
+
+// The live queue: a song of Quickplay started: the first line of quickplay_song_started (only the first song of a
+// playlist gets there), and quickplay_set_new_song_in_gig_list after the switch to the next song.
+script ghwor_phone_song_started
+if ( $ghwor_phone_on = 1 )
+    if ( $is_network_game = 0 )
+        Playlist_GetCurrentSong
+        Change ghwor_phone_current = <current_song>
+        <told> = ( $ghwor_phone_started )
+    endif
+endif
+endscript
+
+// The songs after the one playing as the phone has them now, before the game asks for the next: the first line of
+// GuitarEvent_SongWon_Spawned, GuitarEvent_SongFailed_Spawned and quickplay_skip_song. As the game itself makes a playlist:
+// the song playing is its first and its current one. $current_playlist is the song list's copy.
+script ghwor_phone_queue_sync
+if NOT ( $ghwor_phone_on = 1 )
+    return
+endif
+if ( $is_network_game = 1 )
+    return
+endif
+if ( $g_songlist_infinite_playlist = 1 )
+    return
+endif
+gamemode_gettype
+if NOT ( <type> = quickplay )
+    return
+endif
+if ( $ghwor_phone_queue = 1 )
+    get_savegame_from_controller controller = ( $primary_controller )
+    Playlist_GetCurrentSong
+    <array> = [ ]
+    AddArrayElement array = <array> element = <current_song>
+    Playlist_Clear
+    Playlist_AddSong song = <current_song>
+    begin
+        <song> = ( $ghwor_phone_next )
+        if ( <song> = none )
+            break
+        endif
+        // A song downloaded while the game runs has no tags yet; without them its end would crash the game.
+        <playable> = 1
+        if ( $ghwor_phone_fresh = 1 )
+            SetGlobalTags savegame = <savegame> <song> params = ( $ghwor_song_tags )
+            if ( $ghwor_phone_fresh = 1 )
+                <playable> = 0
+            endif
+        endif
+        if ( <playable> = 1 )
+        if IsSongSelectable song = <song> savegame = <savegame>
+            Playlist_AddSong song = <song>
+            AddArrayElement array = <array> element = <song>
+        endif
+        endif
+    repeat
+    Change current_playlist = <array>
+endif
+endscript
+
 // A new song list (its first opening, and after a song): no search. The list's component keeps its filterspec
 // between them (with GH Tracks shown, songlist_create sets none), so our condition is taken out of it.
 script ghwor_song_search_reset
@@ -5064,7 +6338,6 @@ if GlobalExists struct{name=imported_venue_menu}
     GetArraySize <games>
     if ( <array_size> > 0 )
         num_games = <array_size>
-        if NOT imported_online_with_others
             current_venue = ( $current_level )
             if StructureContains structure = $imported_venue_base_of <current_venue>
                 current_venue = ( ( $imported_venue_base_of ) . <current_venue> )
@@ -5096,7 +6369,24 @@ if GlobalExists struct{name=imported_venue_menu}
                 endif
                 g = ( <g> + 1 )
             repeat <num_games>
+    endif
+endif
+GetArraySize <all>
+if ( <array_size> > 0 )
+    num_all = <array_size>
+    fast = [ ]
+    i = 0
+    begin
+        level = ( <all> [ <i> ] )
+        if NOT StructureContains structure = $ghwor_60fps_venues <level>
+            AddArrayElement array = <fast> element = <level>
+            fast = <array>
         endif
+        i = ( <i> + 1 )
+    repeat <num_all>
+    GetArraySize <fast>
+    if ( <array_size> > 0 )
+        all = <fast>
     endif
 endif
 fresh = [ ]
@@ -5155,12 +6445,552 @@ return change_val = <change_val>
 endscript
 )qb";
 
+// What My Stuff, Options and Saves open of ours (src/own_menus.cpp answers the globals it reads).
+constexpr std::string_view kOwnMenuScripts = R"qb(
+// The chosen item loses the focus until the box closes (ui_options_setlist_warning_cancel gives it back).
+script ghwor_own_menu_leave
+if ScreenElementExists id = <focus_id>
+    LaunchEvent type = unfocus target = <focus_id>
+endif
+endscript
+
+// A box of ours with one button.
+script ghwor_own_menu_tell
+destroy_dialog_box
+create_dialog_box {
+    template = extended
+    heading_text = <title>
+    body_text = <body>
+    player_device = ( $primary_controller )
+    options = [
+        {
+            func = ui_options_setlist_warning_cancel
+            func_params = { focus_id = <focus_id> }
+            text = ( $ghwor_t_ok )
+        }
+    ]
+    back_button_script = ui_options_setlist_warning_cancel
+    back_button_params = { focus_id = <focus_id> }
+}
+endscript
+
+// Practice from the Play menu (PatchTraining), as the game's Training menu opened it.
+script ghwor_open_practice
+get_controller_type controller_index = <device_num>
+if ( <controller_type> = controller )
+    Vocals_GetAvailableMics
+    if ( <available_mics> = 0 )
+        if NOT controller_has_headset controller = <device_num>
+            UI_SFX struct{menustate=generic,uitype=select}
+            destroy_friend_feed
+            generic_event_choose state = UIstate_generic_dialog_box data = { template = continue heading_text = qs'AA163738' body_text = qs'819EE37F' }
+            return
+        endif
+    endif
+endif
+UI_SFX struct{menustate=generic,uitype=select}
+mainmenu_animate struct{id=mainmenu_play_id,block_events=1}
+part = vocals
+if ( <controller_type> = guitar )
+    <part> = guitar
+elseif ( <controller_type> = drum )
+    <part> = drum
+endif
+SetPlayerInfo struct{1,in_game=0}
+SetPlayerInfo struct{2,in_game=0}
+SetPlayerInfo struct{3,in_game=0}
+SetPlayerInfo struct{4,in_game=0}
+SetPlayerInfo 1 part = <part>
+SetPlayerInfo 1 stored_part = <part>
+SetPlayerInfo 1 controller = <device_num>
+hide_band
+hide_crowd_models
+setup_practice_mode
+Change struct{came_to_practice_from=main_menu}
+Change struct{game_mode=practice}
+audio_ui_menu_music_off
+SetPlayerInfo struct{1,in_game=1}
+songlist_force_num_songs_to_choose struct{num_songs=1}
+songlist_clear
+songlist_clear_filterspec
+<dc> = ( $disable_crowd )
+Change struct{disable_crowd=0}
+ensure_current_venue_is_loaded
+Change disable_crowd = <dc>
+restore_user_options_to_playerinfo device_num = <device_num>
+PushDisableRendering struct{context=going_into_songlist,type=unchecked}
+generic_event_choose state = UIstate_songlist data = { device_num = <device_num> no_jamsession mode = practice }
+endscript
+
+// The Play menu, with Practice's own mode still on: its song list was left.
+script ghwor_leave_practice
+if NOT ( $game_mode = practice )
+    return
+endif
+reset_practice_mode
+shut_down_practice_mode
+SetPlayerInfo struct{1,in_game=0}
+songlist_dont_force_num_songs
+Change struct{game_mode=quickplay}
+endscript
+
+// From guitar_startup_spawned's end of the loading screen (the call with wait_for_unload), or else from the start
+// screen. The pictures are in band_lobby, which the boot has loaded, but a state without a pak may be on by then. Over the
+// start screen's own panel, which is never seen, and under its button hints (100000) and the search's box (1000000).
+script ghwor_boot_picture
+ghwor_boot_picture_end
+GetPakManCurrent map = ui_paks
+if NOT ( <pak> = band_lobby )
+SetPakManCurrent map = ui_paks pakname = "band_lobby"
+endif
+// A sprite made before its picture is loaded shows the game's MISSING TEXTURE for good.
+BlockPendingPakManLoads map = ui_paks block_scripts = 0
+CreateScreenElement {
+    type = SpriteElement
+    id = ghwor_boot_background
+    parent = root_window
+    texture = mainmenu_anim_bg
+    dims = (1280.0,720.0)
+    pos = (640.0,360.0)
+    just = [ center center ]
+    z_priority = 50000
+}
+// Not during the search: its box is where the logo is.
+if NOT GotParam logo
+return
+endif
+CreateScreenElement {
+    type = SpriteElement
+    id = ghwor_boot_logo
+    parent = root_window
+    texture = mainmenu_anim_menubg_3
+    dims = (240.0,208.4)
+    pos = (959.0,515.0)
+    just = [ center center ]
+    z_priority = 50001
+}
+endscript
+
+script ghwor_boot_picture_end
+if ScreenElementExists id = ghwor_boot_background
+DestroyScreenElement id = ghwor_boot_background
+endif
+if ScreenElementExists id = ghwor_boot_logo
+DestroyScreenElement id = ghwor_boot_logo
+endif
+endscript
+
+// The start screen's orange fret: src/performance_panel.cpp keeps the other frame rate and starts the game again.
+script ghwor_mode_change
+SetSpawnInstanceLimits struct{max=1,management=ignore_spawn_request}
+UI_SFX struct{menustate=generic,uitype=select}
+Change ghwor_mode_panel = 2
+endscript
+
+script ghwor_open_backups
+SE_GetParentID
+ghwor_own_menu_leave focus_id = <parent_id>
+ghwor_backups_list focus_id = <parent_id>
+endscript
+
+// The newest five, and a way back from a restore asked for.
+script ghwor_backups_list
+count = ( $ghwor_backup_count )
+if ( <count> = 0 )
+    ghwor_own_menu_tell title = ( $ghwor_t_backups ) body = ( $ghwor_t_backups_none ) focus_id = <focus_id>
+else
+    array = [ { func = ui_options_setlist_warning_cancel func_params = { focus_id = <focus_id> } text = ( $ghwor_t_cancel ) } ]
+    if ( $ghwor_backup_waiting = 1 )
+        AddArrayElement array = <array> element = { func = ghwor_backup_dont func_params = { focus_id = <focus_id> } text = ( $ghwor_t_restore_stop ) }
+    endif
+    if ( <count> > 0 )
+        AddArrayElement array = <array> element = { func = ghwor_backup_ask func_params = { pick = 1 focus_id = <focus_id> } text = ( $ghwor_backup_1 ) }
+    endif
+    if ( <count> > 1 )
+        AddArrayElement array = <array> element = { func = ghwor_backup_ask func_params = { pick = 2 focus_id = <focus_id> } text = ( $ghwor_backup_2 ) }
+    endif
+    if ( <count> > 2 )
+        AddArrayElement array = <array> element = { func = ghwor_backup_ask func_params = { pick = 3 focus_id = <focus_id> } text = ( $ghwor_backup_3 ) }
+    endif
+    if ( <count> > 3 )
+        AddArrayElement array = <array> element = { func = ghwor_backup_ask func_params = { pick = 4 focus_id = <focus_id> } text = ( $ghwor_backup_4 ) }
+    endif
+    if ( <count> > 4 )
+        AddArrayElement array = <array> element = { func = ghwor_backup_ask func_params = { pick = 5 focus_id = <focus_id> } text = ( $ghwor_backup_5 ) }
+    endif
+    destroy_dialog_box
+    create_dialog_box {
+        template = extended
+        heading_text = ( $ghwor_t_backups )
+        body_text = ( $ghwor_t_backups_body )
+        player_device = ( $primary_controller )
+        options = <array>
+        back_button_script = ui_options_setlist_warning_cancel
+        back_button_params = { focus_id = <focus_id> }
+    }
+endif
+endscript
+
+script ghwor_backup_ask
+Change ghwor_backup_pick = <pick>
+destroy_dialog_box
+create_dialog_box {
+    template = extended
+    heading_text = ( $ghwor_t_backups )
+    body_text = ( $ghwor_backup_ask_text )
+    player_device = ( $primary_controller )
+    options = [
+        {
+            func = ghwor_backups_list
+            func_params = { focus_id = <focus_id> }
+            text = ( $ghwor_t_cancel )
+        }
+        {
+            func = ghwor_backup_put
+            func_params = { focus_id = <focus_id> }
+            text = ( $ghwor_t_restore )
+        }
+    ]
+    back_button_script = ghwor_backups_list
+    back_button_params = { focus_id = <focus_id> }
+}
+endscript
+
+script ghwor_backup_put
+body = ( $ghwor_t_restore_failed )
+if ( $ghwor_backup_put_back = 1 )
+    <body> = ( $ghwor_t_restore_done )
+endif
+ghwor_own_menu_tell title = ( $ghwor_t_backups ) body = <body> focus_id = <focus_id>
+endscript
+
+script ghwor_backup_dont
+body = ( $ghwor_t_restore_failed )
+if ( $ghwor_backup_stop = 1 )
+    <body> = ( $ghwor_t_restore_stopped )
+endif
+ghwor_own_menu_tell title = ( $ghwor_t_backups ) body = <body> focus_id = <focus_id>
+endscript
+)qb";
+
 // The players who joined on the main menu (src/player_slots.cpp, docs/technical/player-slots.md): $ghwor_slot_1..3 are 1
 // for the controllers (the game's numbers, 0 the first) that come along with the one who opened the lobby or Party Play.
 constexpr std::string_view kPlayerSlotScripts = R"qb(
 // The launcher's settings, chosen in the game's Options (src/settings_menu.cpp opens them at the next frame).
 script ghwor_open_settings
 Change ghwor_settings_open = 1
+endscript
+
+// The same, at Sound (a song's pause).
+script ghwor_open_sound
+UI_SFX struct{menustate=generic,uitype=select}
+Change ghwor_settings_open = 2
+endscript
+
+// The settings menu's Sound and Cheats (src/settings_menu.cpp). $ghwor_set_ask = 1: the game's values into
+// $ghwor_set_volumes (guitar, bass, drums, vocals, the other instruments, microphone, effects, crowd, the microphone's
+// EQ) and $ghwor_set_cheats (ghwor_set_cheat_names' order). $ghwor_set_dirty = 1: each value whose flag is 1 in
+// $ghwor_set_todo (the volumes, then the cheats) is set where the game keeps it, the way its own screens do.
+script ghwor_set_watch
+SetSpawnInstanceLimits struct{max=1,management=ignore_spawn_request}
+setscriptcannotpause
+begin
+    if ( $ghwor_set_ask = 1 )
+        Change ghwor_set_ask = 0
+        ghwor_set_read
+    endif
+    if ( $ghwor_set_dirty = 1 )
+        Change ghwor_set_dirty = 0
+        ghwor_set_apply
+    endif
+    if ( $ghwor_set_save = 2 )
+        ghwor_set_save_now
+    endif
+    if ( $ghwor_rec_ask = 1 )
+        Change ghwor_rec_ask = 0
+        Spawnscriptnow ghwor_records_read
+    endif
+    if ( $playing_song = 1 )
+        wait struct{15,gameframes}
+    else
+        wait struct{3,gameframes}
+    endif
+repeat
+endscript
+
+// $ghwor_set_save: 1 = a value of the game changed, 2 = and the settings menu is closed. The game saves by itself when it
+// leaves its Options and after a song. A change made with the shortcut is saved here, the next time the main menu shows.
+script ghwor_set_save_now
+if ( $playing_song = 1 )
+    return
+endif
+ui_event_get_top
+if NOT ( <base_name> = "mainmenu" )
+    return
+endif
+if NOT ScreenElementExists struct{id=current_menu}
+    return
+endif
+Change ghwor_set_save = 0
+get_savegame_from_controller controller = ( $primary_controller )
+if NOT is_autosave_on savegame = <savegame>
+    return
+endif
+Spawnscriptnow ui_memcard_autosave params = { event = menu_back state = uistate_mainmenu show_mainmenu_bg = 1 }
+endscript
+
+// The rewards, the statistics and the song records for the phone page (src/player_records.cpp): each value into
+// $ghwor_rec_1..5, then taken as one of its names is read. The game's own count of a reward keeps its sums in the tags of
+// its screen, unlock_tracker, so an empty one is there meanwhile. A song that starts ends the reading.
+script ghwor_records_read
+SetSpawnInstanceLimits struct{max=1,management=ignore_spawn_request}
+setscriptcannotpause
+if NOT ScreenElementExists struct{id=unlock_tracker}
+    CreateScreenElement {
+        parent = root_window
+        id = unlock_tracker
+        type = ContainerElement
+        alpha = 0.0
+    }
+endif
+quickplay_get_overall_awards_progress
+Change ghwor_rec_1 = <current_award_points_total>
+Change ghwor_rec_2 = <current_award_points_level>
+Change ghwor_rec_3 = <next_award_points_threshold>
+taken = ( $ghwor_rec_overall )
+GetArraySize ( $g_unlock_tracker_data )
+kinds = <array_size>
+i = 0
+begin
+    next_reward_level_requirement = 0
+    unlock_tracker_get_progress unlockable = ( ( $g_unlock_tracker_data ) [ <i> ] )
+    Change ghwor_rec_1 = <i>
+    Change ghwor_rec_2 = <unlocked_type_total>
+    Change ghwor_rec_3 = <type_total>
+    if ( <next_reward_star_requirement> > 0 )
+        Change ghwor_rec_4 = <next_reward_level_requirement>
+    else
+        Change ghwor_rec_4 = 0
+    endif
+    taken = ( $ghwor_rec_reward )
+    i = ( <i> + 1 )
+    wait struct{1,gameframe}
+repeat <kinds>
+if ScreenElementExists struct{id=unlock_tracker}
+    DestroyScreenElement struct{id=unlock_tracker}
+endif
+get_savegame_from_controller controller = ( $primary_controller )
+seen = 0
+song = ( $ghwor_rec_first )
+begin
+    if ( <song> = none )
+        break
+    endif
+    if ( $playing_song = 1 )
+        return
+    endif
+    num_times_played = 0
+    qp_performance_stars = 0
+    GetGlobalTags <song> savegame = <savegame> param = num_times_played noassert = 1
+    GetGlobalTags <song> savegame = <savegame> param = qp_performance_stars noassert = 1
+    if ( ( <num_times_played> > 0 ) OR ( <qp_performance_stars> > 0 ) )
+        Change ghwor_rec_1 = <num_times_played>
+        Change ghwor_rec_2 = <qp_performance_stars>
+        taken = ( $ghwor_rec_song )
+        ghwor_records_best song = <song>
+        <seen> = 20
+    endif
+    <seen> = ( <seen> + 1 )
+    if ( <seen> > 20 )
+        <seen> = 0
+        wait struct{1,gameframe}
+    endif
+    <song> = ( $ghwor_rec_next )
+repeat
+taken = ( $ghwor_rec_done )
+endscript
+
+// A song's best results: the four parts, the five difficulties.
+script ghwor_records_best
+parts = [ guitar bass drum vocals ]
+p = 0
+begin
+    d = 0
+    begin
+        setlist_bestscore = 0
+        setlist_beststars = 0
+        setlist_bestpercentage = 0
+        GetGlobalTagSongInfo song = <song> difficulty = ( ( $difficulty_list ) [ <d> ] ) part = ( <parts> [ <p> ] )
+        if ( <setlist_bestscore> > 0 )
+            Change ghwor_rec_1 = <p>
+            Change ghwor_rec_2 = <d>
+            Change ghwor_rec_3 = <setlist_bestscore>
+            Change ghwor_rec_4 = <setlist_beststars>
+            Change ghwor_rec_5 = <setlist_bestpercentage>
+            taken = ( $ghwor_rec_best )
+        endif
+        d = ( <d> + 1 )
+    repeat 5
+    p = ( <p> + 1 )
+repeat 4
+endscript
+
+script ghwor_set_cheat_names
+return names = [ "Invincible" "PerformanceMode" "FocusMode" "HUDFreeMode" "AirInstruments" "InvisibleCharacters" "allHOPOs" "AlwaysSlide" "ghwor_all_strums" "MirrorGems" "RandomGems" "ColorShuffle" "Hyperspeed" "AutoKick" "FreeDrum" "UnlockAllCharacters" "UnlockAllVenues" ]
+endscript
+
+script ghwor_set_read
+get_savegame_from_controller controller = ( $primary_controller )
+GetGlobalTags user_options savegame = <savegame>
+levels = ( <volumes> . guitar )
+SetArrayElement ArrayName = ghwor_set_volumes GlobalArray index = 0 newvalue = ( <levels> . guitar . vol )
+SetArrayElement ArrayName = ghwor_set_volumes GlobalArray index = 1 newvalue = ( <levels> . bass . vol )
+SetArrayElement ArrayName = ghwor_set_volumes GlobalArray index = 2 newvalue = ( <levels> . drum . vol )
+SetArrayElement ArrayName = ghwor_set_volumes GlobalArray index = 3 newvalue = ( <levels> . vocals . vol )
+SetArrayElement ArrayName = ghwor_set_volumes GlobalArray index = 4 newvalue = ( <levels> . band . vol )
+SetArrayElement ArrayName = ghwor_set_volumes GlobalArray index = 5 newvalue = ( <levels> . mic . vol )
+SetArrayElement ArrayName = ghwor_set_volumes GlobalArray index = 6 newvalue = ( <levels> . sfx . vol )
+SetArrayElement ArrayName = ghwor_set_volumes GlobalArray index = 7 newvalue = ( <levels> . crowd . vol )
+SetArrayElement ArrayName = ghwor_set_volumes GlobalArray index = 8 newvalue = <vocals_mic_enhancement_save>
+SetArrayElement ArrayName = ghwor_set_cheats GlobalArray index = 15 newvalue = <unlock_Cheat_UnlockAllCharacters>
+SetArrayElement ArrayName = ghwor_set_cheats GlobalArray index = 16 newvalue = <unlock_Cheat_UnlockAllVenues>
+ghwor_set_cheat_names
+i = 0
+begin
+    ghwor_cs_state name = ( <names> [ <i> ] ) player = 1
+    ghwor_set_saved_cheat name = ( <names> [ <i> ] ) state = <state>
+    SetArrayElement ArrayName = ghwor_set_cheats GlobalArray index = <i> newvalue = <state>
+    i = ( <i> + 1 )
+repeat 15
+// The first player's: the lag as the calibration shows it (the video's is kept below zero), the lefty modes.
+RemoveParameter audio_offset
+RemoveParameter video_offset
+get_lag_values
+if GotParam audio_offset
+    SetArrayElement ArrayName = ghwor_set_player GlobalArray index = 0 newvalue = <audio_offset>
+endif
+if GotParam video_offset
+    SetArrayElement ArrayName = ghwor_set_player GlobalArray index = 1 newvalue = ( <video_offset> * -1 )
+endif
+get_progression_instrument_user_option part = guitar controller = ( $primary_controller ) option = "lefty_flip"
+SetArrayElement ArrayName = ghwor_set_player GlobalArray index = 2 newvalue = <user_option>
+get_progression_instrument_user_option part = drum controller = ( $primary_controller ) option = "lefty_flip"
+SetArrayElement ArrayName = ghwor_set_player GlobalArray index = 3 newvalue = <user_option>
+endscript
+
+// A cheat the game remembers: its value in the save. The game sets it only as a player joins the lobby or a song
+// (load_saved_extras_states_for_player), so until then its own value says off.
+script ghwor_set_saved_cheat
+ghwor_cs_cheat_index name = <name>
+if ( <index> < 0 )
+    return state = <state>
+endif
+cheat_struct = ( $guitar_hero_cheats [ <index> ] )
+if NOT StructureContains structure = <cheat_struct> save_persistent_state
+    return state = <state>
+endif
+RemoveParameter cheat_state
+get_user_option_cheat_index_state index = <index> controller = ( $primary_controller )
+if GotParam cheat_state
+    return state = <cheat_state>
+endif
+return state = <state>
+endscript
+
+script ghwor_set_apply
+sound = 0
+i = 0
+begin
+    if ( ( ( $ghwor_set_todo ) [ <i> ] ) = 1 )
+        SetArrayElement ArrayName = ghwor_set_todo GlobalArray index = <i> newvalue = 0
+        if ( <i> < 9 )
+            sound = 1
+        elseif ( <i> < 26 )
+            ghwor_set_cheat index = ( <i> - 9 )
+        else
+            ghwor_set_player_value index = ( <i> - 26 )
+        endif
+    endif
+    i = ( <i> + 1 )
+repeat 30
+if ( <sound> = 1 )
+    ghwor_set_sound
+endif
+endscript
+
+// As the calibration and the lefty question keep them. A player takes the lefty mode as they join, the lag comes with the
+// next song.
+script ghwor_set_player_value
+value = ( ( $ghwor_set_player ) [ <index> ] )
+if ( <index> = 0 )
+    SetGlobalTags user_options params = { lag_audio_calibration = <value> }
+elseif ( <index> = 1 )
+    SetGlobalTags user_options params = { lag_video_calibration = ( <value> * -1 ) }
+elseif ( <index> = 2 )
+    save_progression_instrument_user_option part = guitar controller = ( $primary_controller ) option = "lefty_flip" new_value = <value>
+    save_progression_instrument_user_option part = bass controller = ( $primary_controller ) option = "lefty_flip" new_value = <value>
+else
+    save_progression_instrument_user_option part = drum controller = ( $primary_controller ) option = "lefty_flip" new_value = <value>
+endif
+endscript
+
+script ghwor_set_sound
+get_savegame_from_controller controller = ( $primary_controller )
+GetGlobalTags savegame = <savegame> user_options param = volumes
+levels = ( <volumes> . guitar )
+new_guitar = { ( <levels> . guitar ) vol = ( ( $ghwor_set_volumes ) [ 0 ] ) }
+new_bass = { ( <levels> . bass ) vol = ( ( $ghwor_set_volumes ) [ 1 ] ) }
+new_drum = { ( <levels> . drum ) vol = ( ( $ghwor_set_volumes ) [ 2 ] ) }
+new_vocals = { ( <levels> . vocals ) vol = ( ( $ghwor_set_volumes ) [ 3 ] ) }
+new_band = { ( <levels> . band ) vol = ( ( $ghwor_set_volumes ) [ 4 ] ) }
+new_mic = { ( <levels> . mic ) vol = ( ( $ghwor_set_volumes ) [ 5 ] ) }
+new_sfx = { ( <levels> . sfx ) vol = ( ( $ghwor_set_volumes ) [ 6 ] ) }
+new_crowd = { ( <levels> . crowd ) vol = ( ( $ghwor_set_volumes ) [ 7 ] ) }
+new_levels = { <levels> guitar = <new_guitar> bass = <new_bass> drum = <new_drum> vocals = <new_vocals> band = <new_band> mic = <new_mic> sfx = <new_sfx> crowd = <new_crowd> }
+new_volumes = { <volumes> guitar = <new_levels> }
+SetGlobalTags savegame = <savegame> user_options params = { volumes = <new_volumes> vocals_mic_enhancement_save = ( ( $ghwor_set_volumes ) [ 8 ] ) }
+update_all_volumes_savegame savegame = <savegame>
+update_mic_eq_setting savegame = <savegame>
+endscript
+
+// A cheat for every player (the band's own are the game's globals). The game keeps some of them in the save
+// (save_persistent_state) and sets those again as a player joins the lobby, so they are written there too.
+script ghwor_set_cheat
+value = ( ( $ghwor_set_cheats ) [ <index> ] )
+if ( <index> >= 15 )
+    get_savegame_from_controller controller = ( $primary_controller )
+    if ( <index> = 15 )
+        SetGlobalTags savegame = <savegame> user_options params = { unlock_Cheat_UnlockAllCharacters = <value> }
+    else
+        SetGlobalTags savegame = <savegame> user_options params = { unlock_Cheat_UnlockAllVenues = <value> }
+    endif
+    return
+endif
+ghwor_set_cheat_names
+cheat = ( <names> [ <index> ] )
+GetMaxPlayers
+p = 1
+begin
+    ghwor_cs_set_state name = <cheat> player = <p> state = <value>
+    p = ( <p> + 1 )
+repeat <max_players>
+ghwor_cs_cheat_index name = <cheat>
+if ( <index> >= 0 )
+    cheat_struct = ( $guitar_hero_cheats [ <index> ] )
+    if StructureContains structure = <cheat_struct> save_persistent_state
+        set_user_option_cheat_index_state index = <index> controller = ( $primary_controller ) cheat_state = <value>
+    endif
+endif
+endscript
+
+// Calibrate Lag from Options' Controls: ui_options_choose_calibrate_lag with that screen's id.
+script ghwor_options_calibrate_lag
+if ScreenElementExists id = current_menu
+    LaunchEvent type = unfocus target = current_menu
+    current_menu : SE_SetProps block_events
+endif
+mainmenu_animate id = options_gameplay_menu_id
+choose_calibrate_lag
 endscript
 
 // From ui_init_band_lobby, once the controller that opened the lobby is in: the others join as it did, each in its own
@@ -6325,7 +8155,7 @@ endscript
 script imported_vocalist_guitar_prepare
 Change imported_vocalist_guitar_now = 0
 gamemode_gettype
-if NOT ( <type> = quickplay )
+if NOT ( ( <type> = quickplay ) OR ( <type> = freeplay ) )
     return
 endif
 if NOT GotParam struct{song}
@@ -6342,6 +8172,57 @@ if ScriptExists struct{imported_band_song_on}
         Change imported_vocalist_guitar_now = <singer>
     endif
 endif
+endscript
+
+// Party Play keeps its band from song to song and builds nobody again but a singer of the other sex. So its singer had no
+// guitar in a song whose singer plays one (Battery), and played the air. Here he is built again when the song needs it, and
+// once more with the microphone alone for a song that does not. Before the preparation waits for the characters.
+script imported_party_singer
+gamemode_gettype
+if NOT ( <type> = freeplay )
+    return
+endif
+wanted = vocals
+part = vocals
+if ( $imported_vocalist_guitar_now = 1 )
+    wanted = guitar
+    part = vocals_and_guitar
+endif
+if ( $imported_vocalist_guitar_now = 2 )
+    wanted = bass
+    part = vocals_and_guitar
+endif
+i = 0
+begin
+    data = ( $g_persistent_band_data [ <i> ] )
+    name = ( <data> . object )
+    ExtendCrc <name> "_Info" out = info_struct
+    if ( ( $ <info_struct> . Position ) = VOCALIST )
+        if ( ( <data> . building ) = 1 )
+            cas_queue_wait
+            data = ( $g_persistent_band_data [ <i> ] )
+        endif
+        <again> = 1
+        if ( ( <data> . instrument ) = <wanted> )
+            <again> = 0
+        endif
+        // not a singer: left as he is
+        if NOT ( ( ( <data> . instrument ) = vocals ) OR ( ( <data> . microphone ) = 1 ) )
+            <again> = 0
+        endif
+        if ( <again> = 1 )
+            player = ( <data> . player )
+            if ( <player> < 1 )
+                player = ( <i> + 1 )
+            endif
+            character_id = ( <data> . character_id )
+            savegame = ( <data> . savegame )
+            override = { character_id = <character_id> savegame = <savegame> part = <part> }
+            persistent_band_refresh_character index = <i> player = <player> override = <override>
+        endif
+    endif
+    i = ( <i> + 1 )
+repeat 4
 endscript
 
 // A vocalist's part while the song's singer plays a guitar: GH5's vocals_and_guitar with a mic, or (built) what
@@ -6406,6 +8287,19 @@ script imported_singer_with_guitar
 RequireParams struct{[n:index],all}
 data = ( $g_persistent_band_data [ <index> ] )
 if NOT ( ( ( <data> . instrument ) = guitar ) OR ( ( <data> . instrument ) = bass ) )
+    return struct{false}
+endif
+gamemode_gettype
+if ( <type> = freeplay )
+    // Party Play: the players' parts are not the band's, the place on the stage is
+    if NOT ( ( <data> . microphone ) = 1 )
+        return struct{false}
+    endif
+    name = ( <data> . object )
+    ExtendCrc <name> "_Info" out = info_struct
+    if ( ( $ <info_struct> . Position ) = VOCALIST )
+        return struct{true}
+    endif
     return struct{false}
 endif
 player = ( <data> . player )
@@ -6505,6 +8399,10 @@ void SetSongMocap(bool on) {
   g_song_mocap = on;
 }
 
+void SetSkipIntro(bool on) {
+  g_skip_intro = on;
+}
+
 void SetBrokenSongs(bool on) {
   g_broken_songs = on;
 }
@@ -6568,10 +8466,14 @@ Change ghwor_gem_drums = 0
 if PlayerInfoEquals <player> part = drum
     Change ghwor_gem_drums = 1
 endif
+Change ghwor_gem_lefty = 0
+if PlayerInfoEquals <player> lefthanded_button_ups = 1
+    Change ghwor_gem_lefty = 1
+endif
 ask = $ghwor_gem_ask
 if ( <ask> = 2 )
     MemPushContext struct{bottomupheap}
-    MemInitHeap name = "heap_ghwor_colors" size = 2097152
+    MemInitHeap name = "heap_ghwor_colors" size = 6291456
     MemPopContext
 endif
 if NOT ( <ask> = 0 )
@@ -6717,7 +8619,7 @@ endscript
 
 bool CompileOwn(std::vector<qb::Script>& out, std::string* error, bool with_imports) {
   if (!qb::CompileFile(kMenuScripts, out, error)) return false;
-  if (!qb::CompileFile(kOnlineScripts, out, error)) return false;
+  if (!qb::CompileFile(kLaneScripts, out, error)) return false;
   if (!qb::CompileFile(kSongScripts, out, error)) return false;
   if (!qb::CompileFile(kSongListScripts, out, error)) return false;
   if (!qb::CompileFile(kCustomSettingsScripts, out, error)) return false;
@@ -6725,6 +8627,7 @@ bool CompileOwn(std::vector<qb::Script>& out, std::string* error, bool with_impo
   if (!qb::CompileFile(kVenueDrawScripts, out, error)) return false;
   if (!qb::CompileFile(kPlayerSlotScripts, out, error)) return false;
   if (!qb::CompileFile(kGemColorScripts, out, error)) return false;
+  if (!qb::CompileFile(kOwnMenuScripts, out, error)) return false;
   if (!qb::CompileFile(kSongTimeScripts, out, error)) return false;
   if (g_broken_songs && !qb::CompileFile(kBrokenSongScripts, out, error)) return false;
   if (!with_imports) return true;

@@ -209,4 +209,6 @@ std::optional<SongTexts> TextsOfSong(const uint8_t* base, uint32_t song) {
   return t;
 }
 
+std::string TextOfComponent(const uint8_t* base, uint32_t component) { return ComponentText(base, component); }
+
 }  // namespace ghwor

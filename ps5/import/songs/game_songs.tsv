@@ -1,0 +1,2083 @@
+# From https://guitarhero.fandom.com/wiki/Songs_in_the_Guitar_Hero_series (CC BY-SA 3.0), made by make_table.py.
+# Do not change by hand: other_names.tsv has the spellings of the games, corrections.tsv (same columns, optional) songs that are missing there.
+game	version	title	artist	year	master
+gh1		Ace of Spades	Motörhead	1980	no
+gh1		All of This	Shaimus	2005	yes
+gh1		Bark at the Moon	Ozzy Osbourne	1983	no
+gh1		Behind the Mask	Anarchy Club	2005	yes
+gh1		Callout	The Acro-Brats	2005	yes
+gh1		Cavemen Rejoice	The Bags	2005	yes
+gh1		Cheat on the Church	Graveyard BBQ	2005	yes
+gh1		Cochise	Audioslave	2002	no
+gh1		Cowboys from Hell	Pantera	1990	no
+gh1		Crossroads	Cream	1968	no
+gh1		Decontrol	Drist	2005	yes
+gh1		Eureka, I've Found Love	The Upper Crust	2000	yes
+gh1		Even Rats	The Slip	2005	yes
+gh1		Farewell Myth	Made in Mexico	2005	yes
+gh1		Fat Lip	Sum 41	2001	no
+gh1		Fire it Up	Black Label Society	2005	yes
+gh1		Fly on the Wall	Din	2005	yes
+gh1		Frankenstein	The Edgar Winter Group	1972	no
+gh1		Get Ready 2 Rokk	Freezepop	2001	yes
+gh1		Godzilla	Blue Öyster Cult	1977	no
+gh1		Graveyard Shift	Windtunnel Syndrome	2005	yes
+gh1		Guitar Hero	Monkey Steals the Peach	2005	yes
+gh1		Heart Full of Black	Burning Brides	2004	no
+gh1		Hey	Honest Bob and the Factory-to-Dealer Incentives	2004	yes
+gh1		Hey You	The Exies	2004	no
+gh1		Higher Ground	Red Hot Chili Peppers	1989	no
+gh1		I Love Rock 'n Roll	Joan Jett & the Blackhearts	1982	no
+gh1		I Wanna Be Sedated	Ramones	1978	no
+gh1		Infected	Bad Religion	1994	no
+gh1		Iron Man	Black Sabbath	1970	no
+gh1		Killer Queen	Queen	1974	no
+gh1		More Than a Feeling	Boston	1976	no
+gh1		No One Knows	Queens of the Stone Age	2002	no
+gh1		Sail Your Ship By	Count Zero	2005	yes
+gh1		Sharp Dressed Man	ZZ Top	1983	no
+gh1		Smoke on the Water	Deep Purple	1972	no
+gh1		Spanish Castle Magic (instrumental)	The Jimi Hendrix Experience	1967	no
+gh1		Stellar	Incubus	2000	no
+gh1		Story of My Love	The Model Sons	2005	yes
+gh1		Symphony of Destruction	Megadeth	1992	no
+gh1		Take it Off	The Donnas	2002	no
+gh1		Take Me Out	Franz Ferdinand	2004	no
+gh1		Texas Flood	Stevie Ray Vaughan	1983	no
+gh1		The Breaking Wheel	Artillery	2005	yes
+gh1		Thunder Kiss '65	White Zombie	1992	no
+gh1		Trippolette	Andrew Buch	2005	yes
+gh1		Unsung	Helmet	1992	no
+gh1		You've Got Another Thing Comin'	Judas Priest	1982	no
+gh1		Ziggy Stardust	David Bowie	1972	no
+gh2		Arterial Black	Drist	2006	yes
+gh2		Bad Reputation	Thin Lizzy	1977	no
+gh2		Beast and the Harlot	Avenged Sevenfold	2006	no
+gh2		Billion Dollar Babies	Alice Cooper	1973	no
+gh2		Can't You Hear Me Knockin'	The Rolling Stones	1971	no
+gh2		Carry Me Home	The Living End	2000	no
+gh2		Carry On Wayward Son	Kansas	1976	no
+gh2		Cherry Pie	Warrant	1990	no
+gh2		Collide	Anarchy Club	2006	yes
+gh2		Crazy on You	Heart	1976	no
+gh2		Dead!	My Chemical Romance	2006	yes
+gh2		Drink Up	Ounce of Self	2006	yes
+gh2		Elephant Bones	That Handsome Devil	2006	yes
+gh2		Fall of Pangea	Valient Thorr	2006	yes
+gh2		Free Bird	Lynyrd Skynyrd	1973	no
+gh2		Freya	The Sword	2006	no
+gh2		FTK	VAGIANT	2006	yes
+gh2		Gemini	Brian Kahanek	2004	yes
+gh2		Girlfriend	Matthew Sweet	1991	no
+gh2		Hangar 18	Megadeth	1990	no
+gh2		Heart-Shaped Box	Nirvana	1993	no
+gh2		Hush	Deep Purple	1968	no
+gh2		Institutionalized	Suicidal Tendencies	1983	no
+gh2		Jessica	The Allman Brothers Band	1973	no
+gh2		John the Fisherman	Primus	1990	yes
+gh2		Jordan	Buckethead	2006	yes
+gh2		Kicked to the Curb	Noble Rot	2006	yes
+gh2		Killing in the Name	Rage Against the Machine	1992	no
+gh2		Laid to Rest	Lamb of God	2004	no
+gh2		Last Child	Aerosmith	1976	no
+gh2		Laughtrack	The Acro-Brats	2006	yes
+gh2		Less Talk More Rokk	Freezepop	2006	yes
+gh2		Life Wasted	Pearl Jam	2006	no
+gh2		Madhouse	Anthrax	1985	no
+gh2		Message in a Bottle	The Police	1979	no
+gh2		Misirlou	Dick Dale	1962	no
+gh2		Monkey Wrench	Foo Fighters	1997	no
+gh2		Mother	Danzig	1988	no
+gh2		Mr. Fix It	The Amazing Crowns	2000	yes
+gh2		One for the Road	The Breaking Wheel	2006	yes
+gh2		Parasite	The Neighborhoods	2006	yes
+gh2		Possum Kingdom	Toadies	1994	yes
+gh2		Psychobilly Freakout	Reverend Horton Heat	1990	no
+gh2		Push Push (Lady Lightning)	Bang Camaro	2006	yes
+gh2		Radium Eyes	Count Zero	2006	yes
+gh2		Raw Dog	The Last Vegas	2006	yes
+gh2		Red Lottery	Megasus	2006	yes
+gh2		Rock and Roll, Hoochie Koo	Rick Derringer	1973	no
+gh2		Rock This Town	Stray Cats	1981	no
+gh2		Salvation	Rancid	1994	no
+gh2		Search and Destroy	Iggy Pop and the Stooges	1973	no
+gh2		Shout at the Devil	Mötley Crüe	1983	no
+gh2		Six	All That Remains	2005	yes
+gh2		Soy Bomb	Honest Bob and the Factory-to-Dealer Incentives	2006	yes
+gh2		Stop	Jane's Addiction	1990	yes
+gh2		Strutter	Kiss	1974	no
+gh2		Surrender	Cheap Trick	1978	no
+gh2		Sweet Child o' Mine	Guns N' Roses	1987	no
+gh2		Tattooed Love Boys	The Pretenders	1980	no
+gh2		The Light That Blinds	Shadows Fall	2004	yes
+gh2		The New Black	Every Time I Die	2006	yes
+gh2		The Trooper	Iron Maiden	1983	no
+gh2		Them Bones	Alice in Chains	1992	no
+gh2		Thunderhorse	Dethklok	2006	yes
+gh2		Tonight I'm Gonna Rock You Tonight	Spinal Tap	1984	no
+gh2		Trippin' on a Hole in a Paper Heart	Stone Temple Pilots	1996	no
+gh2		Trogdor	Strong Bad	2003	yes
+gh2		War Pigs	Black Sabbath	1970	no
+gh2		Who Was in My Room Last Night?	The Butthole Surfers	1993	no
+gh2		Woman	Wolfmother	2006	no
+gh2		X-Stream	Voivod	2006	yes
+gh2		Yes We Can	Made in Mexico	2006	yes
+gh2		You Really Got Me	Van Halen	1978	no
+gh2		YYZ	Rush	1981	no
+gh2_dlc		Ace of Spades	Motörhead	1980	no
+gh2_dlc		Bark at the Moon	Ozzy Osbourne	1983	no
+gh2_dlc		Bury the Hatchet	Protest the Hero	2005	yes
+gh2_dlc		Detonation	Trivium	2006	yes
+gh2_dlc		Ex's and Oh's	Atreyu	2006	yes
+gh2_dlc		Exile	Soilwork	2007	yes
+gh2_dlc		Famous Last Words	My Chemical Romance	2006	yes
+gh2_dlc		Frankenstein	The Edgar Winter Group	1973	no
+gh2_dlc		Hey You	The Exies	2004	no
+gh2_dlc		Higher Ground	Red Hot Chili Peppers	1989	no
+gh2_dlc		I Wanna Be Sedated	The Ramones	1978	no
+gh2_dlc		Infected	Bad Religion	1994	no
+gh2_dlc		Killer Queen	Queen	1974	no
+gh2_dlc		Memories of the Grove	Maylene and the Sons of Disaster	2007	yes
+gh2_dlc		Sept	Pleymo	2006	yes
+gh2_dlc		Sin Documentos	Los Rodríguez	1993	yes
+gh2_dlc		Smoke on the Water	Deep Purple	1972	no
+gh2_dlc		Stellar	Incubus	2000	no
+gh2_dlc		Take It Off	The Donnas	2002	no
+gh2_dlc		Teenagers	My Chemical Romance	2006	yes
+gh2_dlc		The State of Massachusetts	Dropkick Murphys	2007	yes
+gh2_dlc		This Is How I Disappear	My Chemical Romance	2006	yes
+gh2_dlc		You Should Be Ashamed of Myself	The Bled	2007	yes
+gh2_dlc		You've Got Another Thing Comin'	Judas Priest	1982	no
+gh80s		(Bang Your Head) Metal Health	Quiet Riot	1983	no
+gh80s		18 and Life	Skid Row	1989	no
+gh80s		Ain't Nothin' But a Good Time	Poison	1988	no
+gh80s		Ballroom Blitz	Krokus	1984	no
+gh80s		Balls to the Wall	Accept	1984	no
+gh80s		Bathroom Wall	Faster Pussycat	1987	no
+gh80s		Because, It's Midnite	Limozeen	2003	yes
+gh80s		Caught in a Mosh	Anthrax	1987	no
+gh80s		Electric Eye	Judas Priest	1982	yes
+gh80s		Heat of the Moment	Asia	1982	no
+gh80s		Hold on Loosely	.38 Special	1981	no
+gh80s		Holy Diver	Dio	1983	no
+gh80s		I Ran (So Far Away)	A Flock of Seagulls	1982	yes
+gh80s		I Wanna Rock	Twisted Sister	1984	yes
+gh80s		Lonely Is the Night	Billy Squier	1981	no
+gh80s		Los Angeles	X	1980	no
+gh80s		No One Like You	Scorpions	1982	no
+gh80s		Only a Lad	Oingo Boingo	1981	no
+gh80s		Play with Me	Extreme	1989	no
+gh80s		Police Truck	Dead Kennedys	1980	no
+gh80s		Radar Love	White Lion	1989	no
+gh80s		Round and Round	Ratt	1984	no
+gh80s		Seventeen	Winger	1988	no
+gh80s		Shakin'	Eddie Money	1982	no
+gh80s		Synchronicity II	The Police	1983	no
+gh80s		The Warrior	Scandal	1984	yes
+gh80s		Turning Japanese	The Vapors	1980	no
+gh80s		We Got the Beat	The Go-Go's	1982	no
+gh80s		What I Like About You	The Romantics	1980	no
+gh80s		Wrathchild	Iron Maiden	1981	no
+gh3		3's & 7's	Queens of the Stone Age	2007	yes
+gh3		Anarchy in the U.K.	Sex Pistols	2007	yes
+gh3		Avalancha	Héroes del Silencio	1995	yes
+gh3		Barracuda	Heart	1977	no
+gh3		Before I Forget	Slipknot	2004	yes
+gh3		Black Magic Woman	Santana	1970	yes
+gh3		Black Sunshine	White Zombie	1992	no
+gh3		Bulls on Parade	Rage Against the Machine	1996	yes
+gh3		Can't Be Saved	Senses Fail	2006	yes
+gh3		Cherub Rock	The Smashing Pumpkins	1993	yes
+gh3		Cities on Flame with Rock and Roll	Blue Öyster Cult	1972	no
+gh3		Cliffs of Dover	Eric Johnson	1990	yes
+gh3		Closer	Lacuna Coil	2006	yes
+gh3		Cult of Personality	Living Colour	2007	yes
+gh3		Don't Hold Back	The Sleeping	2006	yes
+gh3		Down 'n Dirty	L.A. Slum Lords	2007	yes
+gh3		Even Flow	Pearl Jam	1991	yes
+gh3		F.C.P.R.E.M.I.X.	The Fall of Troy	2005	yes
+gh3		Generation Rock	Revolverheld	2005	yes
+gh3		Go That Far	Bret Michaels Band	2006	yes
+gh3		Guitar Battle vs. Slash	Slash	2007	yes
+gh3		Guitar Battle vs. Tom Morello	Tom Morello	2007	yes
+gh3		Helicopter	Bloc Party	2004	yes
+gh3		Hier kommt Alex	Die Toten Hosen	1988	yes
+gh3		Hit Me with Your Best Shot	Pat Benatar	1980	no
+gh3		Holiday in Cambodia	Dead Kennedys	1980	no
+gh3		I'm in the Band	Hellacopters	2005	yes
+gh3		Impulse	An Endless Sporadic	2007	yes
+gh3		In Love	Scouts of St. Sebastian	2006	yes
+gh3		In the Belly of a Shark	Gallows	2006	yes
+gh3		Knights of Cydonia	Muse	2006	yes
+gh3		Kool Thing	Sonic Youth	1990	yes
+gh3		La Grange	ZZ Top	1973	no
+gh3		Lay Down	Priestess	2006	yes
+gh3		Mauvais Garçon	Naast	2007	yes
+gh3		Metal Heavy Lady	Lions	2007	yes
+gh3		Minus Celsius	Backyard Babies	2003	yes
+gh3		Miss Murder	AFI	2006	yes
+gh3		Mississippi Queen	Mountain	1970	no
+gh3		Monsters	Matchbook Romance	2006	yes
+gh3		My Curse	Killswitch Engage	2006	yes
+gh3		My Name Is Jonas	Weezer	1994	yes
+gh3		Nothing for Me Here	Dope	2007	yes
+gh3		One	Metallica	1988	yes
+gh3		Paint It Black	The Rolling Stones	1966	yes
+gh3		Paranoid	Black Sabbath	1970	no
+gh3		Prayer of the Refugee	Rise Against	2006	yes
+gh3		Pride and Joy	Stevie Ray Vaughan	1983	no
+gh3		Radio Song	Superbus	2004	yes
+gh3		Raining Blood	Slayer	1986	yes
+gh3		Reptilia	The Strokes	2003	yes
+gh3		Rock and Roll All Nite	Kiss	1975	no
+gh3		Rock You Like a Hurricane	Scorpions	1984	no
+gh3		Ruby	Kaiser Chiefs	2007	yes
+gh3		Sabotage	Beastie Boys	1994	yes
+gh3		Same Old Song and Dance	Aerosmith	1974	yes
+gh3		School's Out	Alice Cooper	1972	no
+gh3		She Bangs the Drums	The Stone Roses	1989	no
+gh3		Slow Ride	Foghat	1975	no
+gh3		Story of My Life	Social Distortion	1990	yes
+gh3		Stricken	Disturbed	2005	yes
+gh3		Suck My Kiss	Red Hot Chili Peppers	1991	yes
+gh3		Sunshine of Your Love	Cream	1968	no
+gh3		Take This Life	In Flames	2006	yes
+gh3		Talk Dirty to Me	Poison	1987	yes
+gh3		The Devil Went Down to Georgia	Steve Ouimette (Inspired by The Charlie Daniels Band)	2007	yes
+gh3		The Metal	Tenacious D	2006	yes
+gh3		The Number of the Beast	Iron Maiden	1982	yes
+gh3		The Seeker	The Who	1970	no
+gh3		The Way It Ends	Prototype	2006	yes
+gh3		Through the Fire and Flames	DragonForce	2006	yes
+gh3		Welcome to the Jungle	Guns N' Roses	1987	yes
+gh3		When You Were Young	The Killers	2006	yes
+gh3_dlc		(F)lannigan's Ball	Dropkick Murphys	2007	yes
+gh3_dlc		(We Are) The Road Crew	Motörhead	2008	yes
+gh3_dlc		All My Life	Foo Fighters	2002	yes
+gh3_dlc		All Nightmare Long	Metallica	2008	yes
+gh3_dlc		Almost Easy	Avenged Sevenfold	2007	yes
+gh3_dlc		Antisocial	Trust	1980	yes
+gh3_dlc		Any Way You Want It	Journey	1980	yes
+gh3_dlc		Broken, Beat & Scarred	Metallica	2008	yes
+gh3_dlc		Carcinogen Crush	AFI	2007	yes
+gh3_dlc		Cyanide	Metallica	2008	yes
+gh3_dlc		Don't Speak	No Doubt	1996	yes
+gh3_dlc		Dream On	Aerosmith	2007	yes
+gh3_dlc		Ernten Was Wir Säen	Die Fantastischen Vier	2007	yes
+gh3_dlc		Excuse Me Mr.	No Doubt	1996	yes
+gh3_dlc		Exo-Politics	Muse	2006	yes
+gh3_dlc		Famous For Nothing	Dropkick Murphys	2007	yes
+gh3_dlc		For the Love of God	Steve Vai	1990	yes
+gh3_dlc		God Put a Smile upon Your Face	Coldplay	2002	yes
+gh3_dlc		Halo Theme MJOLNIR Mix	O'Donnell/Salvatori/Vai	2004	yes
+gh3_dlc		Heroes of Our Time	DragonForce	2008	yes
+gh3_dlc		Hole in the Earth	Deftones	2006	yes
+gh3_dlc		I Am Murloc	L70ETC	2008	yes
+gh3_dlc		I Predict a Riot	Kaiser Chiefs	2004	yes
+gh3_dlc		Johnny, I Hardly Knew Ya	Dropkick Murphys	2007	yes
+gh3_dlc		Jukebox Hero	Foreigner	1981	yes
+gh3_dlc		Messages	Velvet Revolver	2007	yes
+gh3_dlc		Motorhead	Motörhead	2008	yes
+gh3_dlc		My Apocalypse	Metallica	2008	yes
+gh3_dlc		Nine Lives	Def Leppard	2008	yes
+gh3_dlc		No More Sorrow	Linkin Park	2007	yes
+gh3_dlc		Operation Ground and Pound	DragonForce	2006	yes
+gh3_dlc		Peace of Mind	Boston	1976	yes
+gh3_dlc		Photograph (Live)	Def Leppard	1983	yes
+gh3_dlc		Pretty Handsome Awkward	The Used	2007	yes
+gh3_dlc		Problems (Live at Brixton)	Sex Pistols	2008	yes
+gh3_dlc		Putting Holes in Happiness (Nick Zinner Remix)	Marilyn Manson	2007	yes
+gh3_dlc		Revolution Deathsquad	DragonForce	2006	yes
+gh3_dlc		Rock of Ages (Live)	Def Leppard	1983	yes
+gh3_dlc		She Builds Quick Machines	Velvet Revolver	2007	yes
+gh3_dlc		Shoot the Runner	Kasabian	2006	yes
+gh3_dlc		Slash Guitar Battle	Slash	2007	yes
+gh3_dlc		Sleeping Giant	Mastodon	2006	yes
+gh3_dlc		Slither	Velvet Revolver	2004	yes
+gh3_dlc		So Payaso	Extremoduro	1996	yes
+gh3_dlc		Soothsayer	Buckethead	2006	yes
+gh3_dlc		Stay Clean	Motörhead	2008	yes
+gh3_dlc		Stockholm Syndrome	Muse	2003	yes
+gh3_dlc		Suicide & Redemption J.H.	Metallica	2008	yes
+gh3_dlc		Suicide & Redemption K.H.	Metallica	2008	yes
+gh3_dlc		Sunday Morning	No Doubt	1996	yes
+gh3_dlc		Supermassive Black Hole	Muse	2006	yes
+gh3_dlc		Surfing with the Alien	Joe Satriani	1987	yes
+gh3_dlc		That Was Just Your Life	Metallica	2008	yes
+gh3_dlc		The Arsonist	Thrice	2007	yes
+gh3_dlc		The Day That Never Comes	Metallica	2008	yes
+gh3_dlc		The Devil Went Down to Georgia	Steve Ouimette Inspired by the Charlie Daniels Band	2007	yes
+gh3_dlc		The End Begins (to Rock)	God of War II	2008	yes
+gh3_dlc		The End of the Line	Metallica	2008	yes
+gh3_dlc		The Judas Kiss	Metallica	2008	yes
+gh3_dlc		The Pretender	Foo Fighters	2007	yes
+gh3_dlc		The Unforgiven III	Metallica	2008	yes
+gh3_dlc		This Is a Call	Foo Fighters	1995	yes
+gh3_dlc		Tina	Flyleaf	2007	yes
+gh3_dlc		Tom Morello Guitar Battle	Tom Morello	2007	yes
+gh3_dlc		Top Gun Anthem	Steve Ouimette	1986	yes
+gh3_dlc		Violet Hill	Coldplay	2008	yes
+gh3_dlc		We Three Kings	Steve Ouimette	2007	yes
+gh3_dlc		Yellow	Coldplay	2000	yes
+gha		All Day and All of the Night	The Kinks (cover by WaveGroup)	1964	no
+gha		All the Young Dudes	Mott the Hoople (cover by WaveGroup)	1972	no
+gha		Always on the Run	Lenny Kravitz and Slash	1991	yes
+gha		Back in the Saddle	Aerosmith	1976	yes
+gha		Beyond Beautiful	Aerosmith	2001	yes
+gha		Bright Light Fright	Aerosmith	1977	yes
+gha		Cat Scratch Fever	Ted Nugent	1977	yes
+gha		Combination	Aerosmith	1976	yes
+gha		Complete Control	The Clash	1977	yes
+gha		Draw the Line	Aerosmith	1977	yes
+gha		Dream On	Aerosmith	2008	yes
+gha		Dream Police	Cheap Trick	1979	yes
+gha		Guitar Battle vs Joe Perry	Joe Perry	2008	yes
+gha		Hard to Handle	The Black Crowes (cover by Steve Ouimette)	1990	no
+gha		I Hate Myself for Loving You	Joan Jett	1988	yes
+gha		Joe Perry Guitar Battle	Joe Perry	2007	yes
+gha		King of Rock	Run-D.M.C.	1985	yes
+gha		Kings and Queens	Aerosmith	1977	yes
+gha		Let the Music Do the Talking	Aerosmith	1985	yes
+gha		Livin' on the Edge	Aerosmith	1993	yes
+gha		Love in an Elevator	Aerosmith	1989	yes
+gha		Make It	Aerosmith	2008	yes
+gha		Mama Kin	Aerosmith	2008	yes
+gha		Mercy	Joe Perry	2005	yes
+gha		Movin' Out	Aerosmith	2008	yes
+gha		No Surprize	Aerosmith	1979	yes
+gha		Nobody's Fault	Aerosmith	1976	yes
+gha		Pandora's Box	Aerosmith	1974	yes
+gha		Personality Crisis	New York Dolls (cover by Steve Ouimette)	1973	no
+gha		Pink	Aerosmith	1998	yes
+gha		Rag Doll	Aerosmith	1987	yes
+gha		Rats in the Cellar	Aerosmith	1976	yes
+gha		Sex Type Thing	Stone Temple Pilots	1992	yes
+gha		Shakin' My Cage	Joe Perry	2005	yes
+gha		She Sells Sanctuary	The Cult	1985	yes
+gha		Sweet Emotion	Aerosmith	1975	yes
+gha		Talk Talkin	Joe Perry	2005	yes
+gha		Toys in the Attic	Aerosmith	1975	yes
+gha		Train Kept A-Rollin'	Aerosmith	1974	yes
+gha		Uncle Salty	Aerosmith	1975	yes
+gha		Walk This Way	Aerosmith	1975	yes
+gha		Walk This Way	Aerosmith featuring Run-D.M.C.	1986	yes
+ghot	EU	All Right Now	Free	1970	yes
+ghot	EU	All Star	Smash Mouth	1999	yes
+ghot	EU	All the Small Things	Blink-182	1999	yes
+ghot	EU	Anna Molly	Incubus	2006	yes
+ghot	EU	Are You Gonna Be My Girl	Jet	2003	yes
+ghot	EU	Are You Gonna Go My Way	Lenny Kravitz	1993	yes
+ghot	EU	Avalancha	Héroes del Silencio	1995	yes
+ghot	EU	Black Magic Woman	Santana	1970	no
+ghot	EU	Breed	Nirvana	1991	yes
+ghot	EU	Buddy Holly	Weezer	1994	yes
+ghot	EU	Can't Stop	Red Hot Chili Peppers	2003	yes
+ghot	EU	Diventerai Una Star	Finley	2006	yes
+ghot	EU	Do What You Want	OK Go	2005	yes
+ghot	EU	Down	Stone Temple Pilots	1999	yes
+ghot	EU	Estrella Polar	Pereza	2007	yes
+ghot	EU	Everything is Everything	Phoenix	2004	yes
+ghot	EU	Eye of the Tiger	Survivor	1982	yes
+ghot	EU	Free Ride	Edgar Winter Group	1972	yes
+ghot	EU	Helicopter	Bloc Party	2005	yes
+ghot	EU	Hit Me with Your Best Shot	Pat Benatar	1980	yes
+ghot	EU	I Believe in a Thing Called Love	The Darkness	2003	yes
+ghot	EU	I Don't Wanna Stop	Ozzy Osbourne	2007	yes
+ghot	EU	I Know a Little	Lynyrd Skynyrd	1977	no
+ghot	EU	Knock Me Down	Red Hot Chili Peppers	1989	yes
+ghot	EU	La Bamba	Los Lobos	1987	yes
+ghot	EU	La Grange	ZZ Top	1973	no
+ghot	EU	Monsoon	Tokio Hotel	2007	yes
+ghot	EU	Monster	Beatsteaks	2004	yes
+ghot	EU	No Rain	Blind Melon	1992	yes
+ghot	EU	One Step Closer	Linkin Park	2000	yes
+ghot	EU	One Way or Another	Blondie	1978	yes
+ghot	EU	Pride and Joy	Stevie Ray Vaughan	1983	yes
+ghot	EU	Ready, Set, Go!	Tokio Hotel	2007	yes
+ghot	EU	Rock and Roll All Nite	Kiss	1975	no
+ghot	EU	Rock the Night	Europe	1985	yes
+ghot	EU	Satch Boogie	Joe Satriani	1987	yes
+ghot	EU	Smooth Criminal	Alien Ant Farm	2001	yes
+ghot	EU	Some Might Say	Oasis	1995	yes
+ghot	EU	Spiderwebs	No Doubt	1995	yes
+ghot	EU	Stray Cat Strut	Stray Cats	1981	yes
+ghot	EU	Sweet Home Alabama (Live)	Lynyrd Skynyrd	1976	yes
+ghot	EU	Tarantula	The Smashing Pumpkins	2007	yes
+ghot	EU	The Middle	Jimmy Eat World	2001	yes
+ghot	EU	The One I Love	R.E.M.	1987	yes
+ghot	EU	The Pretender	Foo Fighters	2007	yes
+ghot	EU	The Take Over, the Breaks Over	Fall Out Boy	2007	yes
+ghot	EU	This Love	Maroon 5	2002	yes
+ghot	EU	We Are The Champions	Queen	1977	yes
+ghot	EU	We're Not Gonna Take It	Twisted Sister	1984	yes
+ghot	EU	You Can't Stop Me	Guano Apes	2003	yes
+ghot	EU	You Give Love a Bad Name	Bon Jovi	1986	yes
+ghot	EU	Youth Gone Wild	Skid Row	1989	no
+ghot	EU	Ça Me Vexe	Mademoiselle K	2006	yes
+ghot	Modern Hits EU	'54, '74, '90, 2010	Sportfreunde Stiller	2006	yes
+ghot	Modern Hits EU	All My Life	Foo Fighters	2002	yes
+ghot	Modern Hits EU	Always Where I Need to Be	The Kooks	2007	yes
+ghot	Modern Hits EU	Bohemian Like You	The Dandy Warhols	2000	yes
+ghot	Modern Hits EU	Chelsea Dagger	The Fratellis	2006	yes
+ghot	Modern Hits EU	Dimension	Wolfmother	2006	yes
+ghot	Modern Hits EU	Everybody Get Dangerous	Weezer	2008	yes
+ghot	Modern Hits EU	Golden Skans	Klaxons	2007	yes
+ghot	Modern Hits EU	Half-Truism	The Offspring	2008	yes
+ghot	Modern Hits EU	In the Shadows	The Rasmus	2003	yes
+ghot	Modern Hits EU	Miss Murder	AFI	2005	yes
+ghot	Modern Hits EU	Napoleon Says	Phoenix	2006	yes
+ghot	Modern Hits EU	On Call	Kings Of Leon	2007	yes
+ghot	Modern Hits EU	Our Velocity	Maxïmo Park	2007	yes
+ghot	Modern Hits EU	Que No	Deluxe	2004	yes
+ghot	Modern Hits EU	Reptilia	The Strokes	2003	yes
+ghot	Modern Hits EU	Ruby	Kaiser Chiefs	2007	yes
+ghot	Modern Hits EU	Scream Aim Fire	Bullet For My Valentine	2008	yes
+ghot	Modern Hits EU	Still Waiting	Sum 41	2002	yes
+ghot	Modern Hits EU	Sweet Sacrifice	Evanescence	2007	yes
+ghot	Modern Hits EU	The Bitter End	Placebo	2003	yes
+ghot	Modern Hits EU	The Fallen	Franz Ferdinand	2005	yes
+ghot	Modern Hits EU	The Metal	Tenacious D	2005	yes
+ghot	Modern Hits EU	This Ain't a Scene, It's an Arms Race	Fall Out Boy	2006	yes
+ghot	Modern Hits EU	Via Le Mani Dagli Occhi	Negramaro	2008	yes
+ghot	Modern Hits EU	Violet Hill	Coldplay	2008	yes
+ghot	Modern Hits EU	When You're Gone	Avril Lavigne	2007	yes
+ghot	Modern Hits EU	Where Are We Runnin'?	Lenny Kravitz	2004	yes
+ghot	Modern Hits NA	Adrenaline	12 Stones	2008	yes
+ghot	Modern Hits NA	All My Life	Foo Fighters	2002	yes
+ghot	Modern Hits NA	Always Where I Need to Be	The Kooks	2007	yes
+ghot	Modern Hits NA	Call to Arms	Angels & Airwaves	2007	yes
+ghot	Modern Hits NA	Chelsea Dagger	The Fratellis	2006	yes
+ghot	Modern Hits NA	Dashboard	Modest Mouse	2007	yes
+ghot	Modern Hits NA	Dimension	Wolfmother	2006	yes
+ghot	Modern Hits NA	Do the Panic	Phantom Planet	2008	yes
+ghot	Modern Hits NA	Everybody Get Dangerous	Weezer	2008	yes
+ghot	Modern Hits NA	Falling Down	Atreyu	2008	yes
+ghot	Modern Hits NA	Half-Truism	The Offspring	2008	yes
+ghot	Modern Hits NA	I Wanna Be Your Man	Endeverafter	2007	yes
+ghot	Modern Hits NA	Lassoo	The Duke Spirit	2008	yes
+ghot	Modern Hits NA	Lights and Sounds	Yellowcard	2005	yes
+ghot	Modern Hits NA	Miss Murder	AFI	2005	yes
+ghot	Modern Hits NA	Paralyzer	Finger Eleven	2007	yes
+ghot	Modern Hits NA	Reptilia	The Strokes	2003	yes
+ghot	Modern Hits NA	Ruby	Kaiser Chiefs	2007	yes
+ghot	Modern Hits NA	Shockwave	Black Tide	2008	yes
+ghot	Modern Hits NA	Still Waiting	Sum 41	2002	yes
+ghot	Modern Hits NA	Sweet Sacrifice	Evanescence	2007	yes
+ghot	Modern Hits NA	The Fallen	Franz Ferdinand	2005	yes
+ghot	Modern Hits NA	The Metal	Tenacious D	2005	yes
+ghot	Modern Hits NA	This Ain't a Scene, It's an Arms Race	Fall Out Boy	2006	yes
+ghot	Modern Hits NA	Unconditional	The Bravery	2005	yes
+ghot	Modern Hits NA	Violet Hill	Coldplay	2008	yes
+ghot	Modern Hits NA	What Do I Have to Do	The Donnas	2007	yes
+ghot	Modern Hits NA	Where Are We Runnin'?	Lenny Kravitz	2004	yes
+ghot	Modern Hits UK	All My Life	Foo Fighters	2002	yes
+ghot	Modern Hits UK	Always Where I Need to Be	The Kooks	2007	yes
+ghot	Modern Hits UK	Bohemian Like You	The Dandy Warhols	2000	yes
+ghot	Modern Hits UK	Call to Arms	Angels & Airwaves	2007	yes
+ghot	Modern Hits UK	Chelsea Dagger	The Fratellis	2006	yes
+ghot	Modern Hits UK	Dimension	Wolfmother	2006	yes
+ghot	Modern Hits UK	Do the Panic	Phantom Planet	2008	yes
+ghot	Modern Hits UK	Everybody Get Dangerous	Weezer	2008	yes
+ghot	Modern Hits UK	Falling Down	Atreyu	2008	yes
+ghot	Modern Hits UK	Golden Skans	Klaxons	2007	yes
+ghot	Modern Hits UK	Half-Truism	The Offspring	2008	yes
+ghot	Modern Hits UK	In the Shadows	The Rasmus	2003	yes
+ghot	Modern Hits UK	Lassoo	The Duke Spirit	2008	yes
+ghot	Modern Hits UK	Miss Murder	AFI	2005	yes
+ghot	Modern Hits UK	On Call	Kings Of Leon	2007	yes
+ghot	Modern Hits UK	Our Velocity	Maxïmo Park	2007	yes
+ghot	Modern Hits UK	Reptilia	The Strokes	2003	yes
+ghot	Modern Hits UK	Ruby	Kaiser Chiefs	2007	yes
+ghot	Modern Hits UK	Scream Aim Fire	Bullet For My Valentine	2008	yes
+ghot	Modern Hits UK	Still Waiting	Sum 41	2002	yes
+ghot	Modern Hits UK	Sweet Sacrifice	Evanescence	2007	yes
+ghot	Modern Hits UK	The Bitter End	Placebo	2003	yes
+ghot	Modern Hits UK	The Fallen	Franz Ferdinand	2005	yes
+ghot	Modern Hits UK	The Metal	Tenacious D	2005	yes
+ghot	Modern Hits UK	This Ain't a Scene, It's an Arms Race	Fall Out Boy	2006	yes
+ghot	Modern Hits UK	Violet Hill	Coldplay	2008	yes
+ghot	Modern Hits UK	When You're Gone	Avril Lavigne	2007	yes
+ghot	Modern Hits UK	Where Are We Runnin'?	Lenny Kravitz	2004	yes
+ghot	NA	All Right Now	Free	1970	yes
+ghot	NA	Any Way You Want It	Journey	1980	yes
+ghot	NA	Are You Gonna Go My Way	Lenny Kravitz	1993	yes
+ghot	NA	Buddy Holly	Weezer	1994	yes
+ghot	NA	Can't Stop	Red Hot Chili Peppers	2003	yes
+ghot	NA	Crushcrushcrush	Paramore	2007	yes
+ghot	NA	Dirty Little Secret	The All-American Rejects	2005	yes
+ghot	NA	Down	Stone Temple Pilots	1999	yes
+ghot	NA	Free Ride	Edgar Winter Group	1972	yes
+ghot	NA	I Believe in a Thing Called Love	The Darkness	2003	yes
+ghot	NA	I Can't Drive 55	Sammy Hagar	1984	yes
+ghot	NA	La Bamba	Los Lobos	1987	yes
+ghot	NA	No Rain	Blind Melon	1992	yes
+ghot	NA	One Step Closer	Linkin Park	2000	yes
+ghot	NA	One Way or Another	Blondie	1978	yes
+ghot	NA	Remedy	Seether	2004	yes
+ghot	NA	Rock and Roll Band	Boston	1976	yes
+ghot	NA	Satch Boogie	Joe Satriani	1987	yes
+ghot	NA	Smooth Criminal	Alien Ant Farm	2001	yes
+ghot	NA	Sweet Home Alabama (Live)	Lynyrd Skynyrd	1976	yes
+ghot	NA	Tarantula	The Smashing Pumpkins	2007	yes
+ghot	NA	The Middle	Jimmy Eat World	2001	yes
+ghot	NA	The One I Love	R.E.M.	1987	yes
+ghot	NA	The Pretender	Foo Fighters	2007	yes
+ghot	NA	The Take Over, the Breaks Over	Fall Out Boy	2007	yes
+ghot	NA	Volcano Girls	Veruca Salt	1997	yes
+ghot	NA	We Are The Champions	Queen	1977	yes
+ghot	NA	You Give Love a Bad Name	Bon Jovi	1986	yes
+ghot	On Tour	All Star	Smash Mouth	1999	yes
+ghot	On Tour	All the Small Things	Blink-182	1999	yes
+ghot	On Tour	Anna Molly	Incubus	2006	yes
+ghot	On Tour	Are You Gonna Be My Girl	Jet	2003	yes
+ghot	On Tour	Black Magic Woman	Santana	1970	no
+ghot	On Tour	Breed	Nirvana	1991	yes
+ghot	On Tour	China Grove	The Doobie Brothers	1973	yes
+ghot	On Tour	Do What You Want	OK Go	2005	yes
+ghot	On Tour	Heaven	Los Lonely Boys	2004	yes
+ghot	On Tour	Helicopter	Bloc Party	2005	yes
+ghot	On Tour	Hit Me with Your Best Shot	Pat Benatar	1980	yes
+ghot	On Tour	I Don't Wanna Stop	Ozzy Osbourne	2007	yes
+ghot	On Tour	I Know a Little	Lynyrd Skynyrd	1977	no
+ghot	On Tour	Jessie's Girl	Rick Springfield	1981	yes
+ghot	On Tour	Jet Airliner	Steve Miller Band	1977	no
+ghot	On Tour	Knock Me Down	Red Hot Chili Peppers	1989	yes
+ghot	On Tour	La Grange	ZZ Top	1973	no
+ghot	On Tour	Pride and Joy	Stevie Ray Vaughan	1983	yes
+ghot	On Tour	Rock and Roll All Nite	Kiss	1975	no
+ghot	On Tour	Spiderwebs	No Doubt	1995	yes
+ghot	On Tour	Stray Cat Strut	Stray Cats	1981	yes
+ghot	On Tour	This Love	Maroon 5	2002	yes
+ghot	On Tour	We're Not Gonna Take It	Twisted Sister	1984	yes
+ghot	On Tour	What I Want	Daughtry featuring Slash	2006	yes
+ghot	On Tour	Youth Gone Wild	Skid Row	1989	no
+ghot	UK, NL, AUS	All Right Now	Free	1970	yes
+ghot	UK, NL, AUS	Any Way You Want It	Journey	1980	yes
+ghot	UK, NL, AUS	Are You Gonna Go My Way	Lenny Kravitz	1993	yes
+ghot	UK, NL, AUS	Buddy Holly	Weezer	1994	yes
+ghot	UK, NL, AUS	Can't Stop	Red Hot Chili Peppers	2003	yes
+ghot	UK, NL, AUS	Crushcrushcrush	Paramore	2007	yes
+ghot	UK, NL, AUS	Down	Stone Temple Pilots	1999	yes
+ghot	UK, NL, AUS	Everything is Everything	Phoenix	2004	yes
+ghot	UK, NL, AUS	Eye of the Tiger	Survivor	1982	yes
+ghot	UK, NL, AUS	Free Ride	Edgar Winter Group	1972	yes
+ghot	UK, NL, AUS	I Believe in a Thing Called Love	The Darkness	2003	yes
+ghot	UK, NL, AUS	La Bamba	Los Lobos	1987	yes
+ghot	UK, NL, AUS	No Rain	Blind Melon	1992	yes
+ghot	UK, NL, AUS	One Step Closer	Linkin Park	2000	yes
+ghot	UK, NL, AUS	One Way or Another	Blondie	1978	yes
+ghot	UK, NL, AUS	Ready, Set, Go!	Tokio Hotel	2007	yes
+ghot	UK, NL, AUS	Rock and Roll Band	Boston	1976	yes
+ghot	UK, NL, AUS	Satch Boogie	Joe Satriani	1987	yes
+ghot	UK, NL, AUS	Smooth Criminal	Alien Ant Farm	2001	yes
+ghot	UK, NL, AUS	Some Might Say	Oasis	1995	yes
+ghot	UK, NL, AUS	Sweet Home Alabama (Live)	Lynyrd Skynyrd	1976	yes
+ghot	UK, NL, AUS	Tarantula	The Smashing Pumpkins	2007	yes
+ghot	UK, NL, AUS	The Middle	Jimmy Eat World	2001	yes
+ghot	UK, NL, AUS	The One I Love	R.E.M.	1987	yes
+ghot	UK, NL, AUS	The Pretender	Foo Fighters	2007	yes
+ghot	UK, NL, AUS	The Take Over, the Breaks Over	Fall Out Boy	2007	yes
+ghot	UK, NL, AUS	We Are The Champions	Queen	1977	yes
+ghot	UK, NL, AUS	You Give Love a Bad Name	Bon Jovi	1986	yes
+ghwt		About a Girl (Unplugged Live)	Nirvana	1994	yes
+ghwt		Aggro	The Enemy	2007	yes
+ghwt		American Woman	The Guess Who	1970	yes
+ghwt		Antisocial	Trust	1980	yes
+ghwt		Are You Gonna Go My Way	Lenny Kravitz	1993	yes
+ghwt		Assassin	Muse	2006	yes
+ghwt		B.Y.O.B.	System of a Down	2005	yes
+ghwt		Band on the Run	Wings	1973	yes
+ghwt		Beat It	Michael Jackson	1982	yes
+ghwt		Beautiful Disaster	311	1997	yes
+ghwt		Crazy Train	Ozzy Osbourne	1980	yes
+ghwt		Dammit	Blink-182	1997	yes
+ghwt		Demolition Man (Live)	Sting	2005	yes
+ghwt		Do It Again	Steely Dan	1972	yes
+ghwt		Escuela de Calor	Radio Futura	1984	yes
+ghwt		Everlong	Foo Fighters	1997	yes
+ghwt		Eye of the Tiger	Survivor	1982	yes
+ghwt		Feel the Pain	Dinosaur Jr.	1994	yes
+ghwt		Float On	Modest Mouse	2004	yes
+ghwt		Freak on a Leash	Korn	1998	yes
+ghwt		Go Your Own Way	Fleetwood Mac	1977	yes
+ghwt		Good God	Anouk	2007	yes
+ghwt		Hail to the Freaks	Beatsteaks	2008	yes
+ghwt		Heartbreaker	Pat Benatar	1979	yes
+ghwt		Hey Man, Nice Shot	Filter	1995	yes
+ghwt		Hollywood Nights	Bob Seger & The Silver Bullet Band	1978	yes
+ghwt		Hot for Teacher	Van Halen	1984	yes
+ghwt		Hotel California	Eagles	1976	yes
+ghwt		Kick Out the Jams	MC5's Wayne Kramer	2008	yes
+ghwt		L'Via L'Viaquez	The Mars Volta	2005	yes
+ghwt		La Bamba	Los Lobos	1987	yes
+ghwt		Lazy Eye	Silversun Pickups	2007	yes
+ghwt		Livin' on a Prayer	Bon Jovi	1986	yes
+ghwt		Love Me Two Times	The Doors	1967	yes
+ghwt		Love Removal Machine	The Cult	1987	yes
+ghwt		Love Spreads	The Stone Roses	1994	yes
+ghwt		Misery Business	Paramore	2007	yes
+ghwt		Monsoon	Tokio Hotel	2005	yes
+ghwt		Mountain Song	Jane's Addiction	1988	yes
+ghwt		Mr. Crowley	Ozzy Osbourne	1980	yes
+ghwt		Never Too Late	The Answer	2005	yes
+ghwt		No Sleep Till Brooklyn	Beastie Boys featuring Kerry King	1986	yes
+ghwt		Nuvole E Lenzuola	Negramaro	2006	yes
+ghwt		Obstacle 1	Interpol	2002	yes
+ghwt		On the Road Again (Live)	Willie Nelson	1980	yes
+ghwt		One Armed Scissor	At the Drive-In	2000	yes
+ghwt		One Way or Another	Blondie	1978	yes
+ghwt		Our Truth	Lacuna Coil	2006	yes
+ghwt		Overkill	Motörhead	2008	yes
+ghwt		Parabola	Tool	2002	yes
+ghwt		Pretty Vacant	Sex Pistols	2007	yes
+ghwt		Prisoner of Society	The Living End	1998	yes
+ghwt		Pull Me Under	Dream Theater	1992	yes
+ghwt		Purple Haze (Live)	The Jimi Hendrix Experience	1968	yes
+ghwt		Ramblin' Man	The Allman Brothers Band	1973	yes
+ghwt		Re-Education (Through Labor)	Rise Against	2008	yes
+ghwt		Rebel Yell	Billy Idol	1984	yes
+ghwt		Rooftops (A Liberation Broadcast)	Lostprophets	2006	yes
+ghwt		Santeria	Sublime	1996	yes
+ghwt		Satch Boogie	Joe Satriani	1987	yes
+ghwt		Schism	Tool	2001	yes
+ghwt		Scream Aim Fire	Bullet for My Valentine	2007	yes
+ghwt		Shiver	Coldplay	2000	yes
+ghwt		Some Might Say	Oasis	1995	yes
+ghwt		Soul Doubt	NOFX	1992	yes
+ghwt		Spiderwebs	No Doubt	1995	yes
+ghwt		Stillborn	Black Label Society	2003	yes
+ghwt		Stranglehold	Ted Nugent	1975	yes
+ghwt		Sweet Home Alabama (Live)	Lynyrd Skynyrd	1974	yes
+ghwt		Ted Nugent Guitar Duel	Ted Nugent	2008	yes
+ghwt		The Joker	Steve Miller Band	1973	yes
+ghwt		The Kill	Thirty Seconds to Mars	2005	yes
+ghwt		The Middle	Jimmy Eat World	2001	yes
+ghwt		The One I Love	R.E.M.	1987	yes
+ghwt		The Wind Cries Mary	The Jimi Hendrix Experience	1967	yes
+ghwt		Today	The Smashing Pumpkins	1993	yes
+ghwt		Too Much, Too Young, Too Fast	Airbourne	2007	yes
+ghwt		Toy Boy	Stuck in the Sound	2006	yes
+ghwt		Trapped Under Ice	Metallica	1984	yes
+ghwt		Up Around the Bend	Creedence Clearwater Revival	1970	yes
+ghwt		Vicarious	Tool	2006	yes
+ghwt		VinterNoll2	Kent	2002	yes
+ghwt		Weapon of Choice	Black Rebel Motorcycle Club	2007	yes
+ghwt		What I've Done	Linkin Park	2007	yes
+ghwt		You're Gonna Say Yeah!	HushPuppies	2005	yes
+ghwt		Zakk Wylde Guitar Duel	Zakk Wylde	2008	yes
+ghwt_dlc		'54, '74, '90, 2010	Sportfreunde Stiller	2006	yes
+ghwt_dlc		(Get Off Your) High Horse Lady	Oasis	2008	yes
+ghwt_dlc		1979	The Smashing Pumpkins	1996	yes
+ghwt_dlc		21st Century (Digital Boy)	Bad Religion	2004	yes
+ghwt_dlc		Adrenalina	Finley	2008	yes
+ghwt_dlc		Ain't Got Nothin'	Oasis	2008	yes
+ghwt_dlc		All Nightmare Long	Metallica	2008	yes
+ghwt_dlc		All the World Is Mad	Thrice	2008	yes
+ghwt_dlc		Angel	Jimi Hendrix	1971	yes
+ghwt_dlc		Another Way to Die	Jack White & Alicia Keys	2007	yes
+ghwt_dlc		Anything	An Endless Sporadic	2008	yes
+ghwt_dlc		Anything 'Cept the Truth	Eagles of Death Metal	2008	yes
+ghwt_dlc		Audience of One	Rise Against	2008	yes
+ghwt_dlc		Bag It Up	Oasis	2008	yes
+ghwt_dlc		Because of You	Nickelback	2003	yes
+ghwt_dlc		Black Betty	Ram Jam	2008	yes
+ghwt_dlc		Black Friday	Steely Dan	1975	yes
+ghwt_dlc		Bloodmeat	Protest the Hero	2008	yes
+ghwt_dlc		Bodhisattva	Steely Dan	1973	yes
+ghwt_dlc		Bomb the World	The Sleeping	2008	yes
+ghwt_dlc		Born to Run	Bruce Springsteen	1975	yes
+ghwt_dlc		Break It Out	Vanilla Sky	2007	yes
+ghwt_dlc		Broken, Beat & Scarred	Metallica	2008	yes
+ghwt_dlc		C'est Comme Ça	Les Rita Mitsouko	1986	yes
+ghwt_dlc		C-lebrity	Queen + Paul Rodgers	2008	yes
+ghwt_dlc		Cadillac Solitario (Live)	Loquillo y Trogloditas	2008	yes
+ghwt_dlc		Camel's Night Out	Eric Johnson	2008	yes
+ghwt_dlc		Carolina (Live)	M-Clan	2008	yes
+ghwt_dlc		Chalk Dust Torture (Live)	Phish	2008	yes
+ghwt_dlc		Cherry Cola	Eagles of Death Metal	2008	yes
+ghwt_dlc		Commotion	Creedence Clearwater Revival	1969	yes
+ghwt_dlc		Consoler of the Lonely	The Raconteurs	2008	yes
+ghwt_dlc		Cyanide	Metallica	2008	yes
+ghwt_dlc		Death Blossoms	Rise Against	2009	yes
+ghwt_dlc		Debaser	Pixies	2008	yes
+ghwt_dlc		Degenerated	Backyard Babies	2008	yes
+ghwt_dlc		Dez Moines	The Devil Wears Prada	2008	yes
+ghwt_dlc		Dimension	Wolfmother	2006	yes
+ghwt_dlc		Dis-Moi	BB Brunes	2007	yes
+ghwt_dlc		Disconnected	In Flames	2008	yes
+ghwt_dlc		Down with Disease (Live)	Phish	2008	yes
+ghwt_dlc		Drive	Incubus	1999	yes
+ghwt_dlc		Dueling Banjos	Steve Ouimette	2008	yes
+ghwt_dlc		Electro Rock	Sworn	2008	yes
+ghwt_dlc		Everything's Magic	Angels & Airwaves	2008	yes
+ghwt_dlc		Falling Down	Oasis	2008	yes
+ghwt_dlc		Fat Bottomed Girls	Queen	1978	yes
+ghwt_dlc		Fire (Live at Woodstock)	Jimi Hendrix	1969	yes
+ghwt_dlc		Fly One Time	Ben Harper and Relentless7	2008	yes
+ghwt_dlc		Foxy Lady (Live at Woodstock)	Jimi Hendrix	1969	yes
+ghwt_dlc		Frail Grasp on the Big Picture	Eagles	2007	yes
+ghwt_dlc		Freedom	Jimi Hendrix	1971	yes
+ghwt_dlc		G.L.O.W.	The Smashing Pumpkins	2008	yes
+ghwt_dlc		Get Out of Denver	Bob Seger	2008	yes
+ghwt_dlc		Gimme All Your Lovin'	ZZ Top	2008	yes
+ghwt_dlc		Grave of Opportunity	Unearth	2008	yes
+ghwt_dlc		Guitar Hero On Tour: Modern Hits Theme	S.U.P.R.A.H.U.M.A.N. - ProtoShredanoid	2008	yes
+ghwt_dlc		Her Strut	Bob Seger & the Silver Bullet Band	1980	yes
+ghwt_dlc		Hi Hi Hi	Wings	1972	yes
+ghwt_dlc		Hier kommt Alex	Die Toten Hosen	1988	yes
+ghwt_dlc		Hillbilly Deluxe (song)	Brooks & Dunn	2005	yes
+ghwt_dlc		Hold Up	The Raconteurs	2008	yes
+ghwt_dlc		Horse to Water	R.E.M.	2008	yes
+ghwt_dlc		Hot Blooded	Foreigner	1978	yes
+ghwt_dlc		Human	The Killers	2008	yes
+ghwt_dlc		I Am the Arsonist	Silverstein	2008	yes
+ghwt_dlc		I Only Want You	Eagles of Death Metal	2008	yes
+ghwt_dlc		I'll Never Know	Hundred Reasons	2008	yes
+ghwt_dlc		I'm Outta Time	Oasis	2008	yes
+ghwt_dlc		I'm Shipping Up to Boston	Dropkick Murphys	2008	yes
+ghwt_dlc		If 6 Was 9	Jimi Hendrix	1967	yes
+ghwt_dlc		In the Shadows	The Rasmus	2003	yes
+ghwt_dlc		Iron Fist	Motörhead	2008	yes
+ghwt_dlc		It's Nice to Know You Work Alone	Silversun Pickups	2008	yes
+ghwt_dlc		Jailbait	Motörhead	2008	yes
+ghwt_dlc		Jessie's Girl	Rick Springfield	1981	yes
+ghwt_dlc		Jet	Wings	1973	yes
+ghwt_dlc		Jimi	Slightly Stoopid	2007	yes
+ghwt_dlc		Johnny	Di-rect	2007	yes
+ghwt_dlc		Junior's Farm	Wings	1974	yes
+ghwt_dlc		Kid Charlemagne	Steely Dan	1976	yes
+ghwt_dlc		Life in the Fast Lane	Eagles	1976	yes
+ghwt_dlc		Light It Up	Rev Theory	2008	yes
+ghwt_dlc		Linoleum	NOFX	1991	yes
+ghwt_dlc		Little Wing	Jimi Hendrix	1967	yes
+ghwt_dlc		Look Good in Leather	Cody ChesnuTT	2008	yes
+ghwt_dlc		Losing Touch	The Killers	2008	yes
+ghwt_dlc		Love Me Like a Reptile	Motörhead	2008	yes
+ghwt_dlc		Low (Travis Barker Remix)	Flo Rida featuring T-Pain	2008	yes
+ghwt_dlc		Lycanthrope	+44	2006	yes
+ghwt_dlc		Mama Maè	Negrita	2008	yes
+ghwt_dlc		Man-Sized Wreath	R.E.M.	2008	yes
+ghwt_dlc		Me and My Gang	Rascal Flatts	2006	yes
+ghwt_dlc		Monkey Gone to Heaven	Pixies	2008	yes
+ghwt_dlc		Mr. Brightside	The Killers	2004	yes
+ghwt_dlc		My Apocalypse	Metallica	2008	yes
+ghwt_dlc		My Lucky Day	Bruce Springsteen	2008	yes
+ghwt_dlc		Negative Creep	Nirvana	1989	yes
+ghwt_dlc		New Slang	The Shins	2001	yes
+ghwt_dlc		New Wave	Against Me!	2008	yes
+ghwt_dlc		NJ Legion Iced Tea	A Day to Remember	2008	yes
+ghwt_dlc		No Rain	Blind Melon	1992	yes
+ghwt_dlc		Nothing All the Time	H Is Orange	2008	yes
+ghwt_dlc		Number with No Name	Ben Harper and Relentless7	2008	yes
+ghwt_dlc		Oh Yeah!	Housse de Racket	2008	yes
+ghwt_dlc		Old Time Rock and Roll	Bob Seger & the Silver Bullet Band	1978	yes
+ghwt_dlc		On Broken Glass	Chimaira	2008	yes
+ghwt_dlc		One of These Nights	Eagles	1975	yes
+ghwt_dlc		Outtathaway!	The Vines	2002	yes
+ghwt_dlc		Panic Switch	Silversun Pickups	2008	yes
+ghwt_dlc		Por la Boca Vive el Pez	Fito & Fitipaldis	2006	yes
+ghwt_dlc		Ready to Fall	Rise Against	2006	yes
+ghwt_dlc		Rock and Roll Band	Boston	1976	yes
+ghwt_dlc		Ruby Soho	Rancid	1995	yes
+ghwt_dlc		Sacrifice	Expendables	2004	yes
+ghwt_dlc		Salute Your Solution	The Raconteurs	2006	yes
+ghwt_dlc		Sample in a Jar (Live)	Phish	2008	yes
+ghwt_dlc		Sappy	Nirvana	1993	yes
+ghwt_dlc		Shimmer & Shine	Ben Harper and Relentless7	2008	yes
+ghwt_dlc		Sliver	Nirvana	1990	yes
+ghwt_dlc		So What	Pink	2008	yes
+ghwt_dlc		Soldier On	Oasis	2008	yes
+ghwt_dlc		Stay Away	Nirvana	1991	yes
+ghwt_dlc		Stop and Stare	OneRepublic	2008	yes
+ghwt_dlc		Suicide & Redemption J.H.	Metallica	2008	yes
+ghwt_dlc		Suicide & Redemption K.H.	Metallica	2008	yes
+ghwt_dlc		Supernatural Superserious	R.E.M.	2008	yes
+ghwt_dlc		Ted Nugent Guitar Duel (Co-Op)	Ted Nugent	2008	yes
+ghwt_dlc		That Was Just Your Life	Metallica	2008	yes
+ghwt_dlc		The Bitter End	Placebo	2008	yes
+ghwt_dlc		The Day That Never Comes	Metallica	2008	yes
+ghwt_dlc		The End of the Line	Metallica	2008	yes
+ghwt_dlc		The Everlasting Gaze	The Smashing Pumpkins	1999	yes
+ghwt_dlc		The James Bond Theme	Richard Fortus	2008	yes
+ghwt_dlc		The Judas Kiss	Metallica	2008	yes
+ghwt_dlc		The Martyr	Senses Fail	2008	yes
+ghwt_dlc		The Nature of Reality	Oasis	2008	yes
+ghwt_dlc		The Sad Punk	Pixies	2008	yes
+ghwt_dlc		The Shock of the Lightning	Oasis	2008	yes
+ghwt_dlc		The Silence Is Deafening	Awaken	2008	yes
+ghwt_dlc		The Touch	Stan Bush	2008	yes
+ghwt_dlc		The Turning	Oasis	2008	yes
+ghwt_dlc		The Unforgiven III	Metallica	2008	yes
+ghwt_dlc		Ticks	Brad Paisley	2007	yes
+ghwt_dlc		To Be Where There's Life	Oasis	2008	yes
+ghwt_dlc		Tomorrow	Silverchair	1995	yes
+ghwt_dlc		Use Me	Hinder	2008	yes
+ghwt_dlc		Very Ape	Nirvana	1993	yes
+ghwt_dlc		Waiting for the Rapture	Oasis	2008	yes
+ghwt_dlc		We Are the Champions	Queen	1977	yes
+ghwt_dlc		Well Thought Out Twinkles	Silversun Pickups	2008	yes
+ghwt_dlc		What Have You Done	Within Temptation	2008	yes
+ghwt_dlc		What's My Age Again?	Blink-182	1999	yes
+ghwt_dlc		Wonderwall	Ryan Adams	2004	yes
+ghwt_dlc		You Know You're Right	Nirvana	2002	yes
+ghwt_dlc		Young Cardinals	Alexisonfire	2008	yes
+ghwt_dlc		Your Face	Pepper	2006	yes
+ghwt_dlc		Zakk Wylde Guitar Duel (Co-Op)	Zakk Wylde	2008	yes
+ghm		Ace of Spades	Motörhead	2008	yes
+ghm		Albatross	Corrosion of Conformity	1994	yes
+ghm		All Nightmare Long	Metallica	2008	yes
+ghm		Am I Evil?	Diamond Head	1982	yes
+ghm		Armed and Ready	Michael Schenker Group	1980	yes
+ghm		Battery	Metallica	1986	yes
+ghm		Beautiful Mourning	Machine Head	2007	yes
+ghm		Blood and Thunder	Mastodon	2004	yes
+ghm		Broken, Beat & Scarred	Metallica	2008	yes
+ghm		Creeping Death	Metallica	1984	yes
+ghm		Cyanide	Metallica	2008	yes
+ghm		Demon Cleaner	Kyuss	1994	yes
+ghm		Disposable Heroes	Metallica	1986	yes
+ghm		Dyers Eve	Metallica	1988	yes
+ghm		Enter Sandman	Metallica	1991	yes
+ghm		Evil	Mercyful Fate	2008	yes
+ghm		Fade to Black	Metallica	1984	yes
+ghm		Fight Fire With Fire	Metallica	1984	yes
+ghm		For Whom the Bell Tolls	Metallica	1984	yes
+ghm		Frantic	Metallica	2003	yes
+ghm		Fuel	Metallica	1997	yes
+ghm		Hell Bent for Leather	Judas Priest	1978	yes
+ghm		Hit the Lights	Metallica	1983	yes
+ghm		King Nothing	Metallica	1996	yes
+ghm		Master of Puppets	Metallica	1986	yes
+ghm		Mercyful Fate	Metallica	1998	yes
+ghm		Mommy's Little Monster (Live)	Social Distortion	1998	yes
+ghm		Mother of Mercy	Samhain	1986	yes
+ghm		My Apocalypse	Metallica	2008	yes
+ghm		No Excuses	Alice in Chains	1994	yes
+ghm		No Leaf Clover	Metallica	1999	yes
+ghm		Nothing Else Matters	Metallica	1991	yes
+ghm		One	Metallica	1988	yes
+ghm		Orion	Metallica	1986	yes
+ghm		Sad but True	Metallica	1991	yes
+ghm		Seek & Destroy	Metallica	1983	yes
+ghm		Stacked Actors	Foo Fighters	1999	yes
+ghm		Stone Cold Crazy	Queen	1974	yes
+ghm		The Black River	The Sword	2008	yes
+ghm		The Boys Are Back in Town	Thin Lizzy	1976	yes
+ghm		The Memory Remains	Metallica	1997	yes
+ghm		The Shortest Straw	Metallica	1988	yes
+ghm		The Thing That Should Not Be	Metallica	1986	yes
+ghm		The Unforgiven	Metallica	1991	yes
+ghm		Toxicity	System of a Down	2001	yes
+ghm		Tuesday's Gone	Lynyrd Skynyrd	1973	yes
+ghm		Turn the Page (Live)	Bob Seger and the Silver Bullet Band	1976	yes
+ghm		War Ensemble	Slayer	1990	yes
+ghm		War Inside My Head	Suicidal Tendencies	1990	yes
+ghm		Welcome Home (Sanitarium)	Metallica	1986	yes
+ghm		Wherever I May Roam	Metallica	1991	yes
+ghm		Whiplash	Metallica	1983	yes
+ghsh		Back in the Saddle	Aerosmith	1977	yes
+ghsh		Bark at the Moon	Ozzy Osbourne	1983	yes
+ghsh		Barracuda	Heart	1977	yes
+ghsh		Beast and the Harlot	Avenged Sevenfold	2005	yes
+ghsh		Carry On Wayward Son	Kansas	1976	yes
+ghsh		Caught in a Mosh	Anthrax	1987	yes
+ghsh		Cherry Pie	Warrant	1990	yes
+ghsh		Cowboys from Hell (Live)	Pantera	1991	yes
+ghsh		Cult of Personality	Living Colour	2007	yes
+ghsh		Electric Eye	Judas Priest	1982	yes
+ghsh		Free Bird	Lynyrd Skynyrd	1973	yes
+ghsh		Freya	The Sword	2006	yes
+ghsh		Godzilla	Blue Öyster Cult	1977	yes
+ghsh		Heart-Shaped Box	Nirvana	1993	yes
+ghsh		Hey You	The Exies	2005	yes
+ghsh		Hit Me with Your Best Shot	Pat Benatar	1980	yes
+ghsh		I Love Rock 'n Roll	Joan Jett and the Blackhearts	1982	yes
+ghsh		I Wanna Rock	Twisted Sister	1984	yes
+ghsh		Killer Queen	Queen	1974	yes
+ghsh		Killing in the Name	Rage Against the Machine	1992	yes
+ghsh		Laid to Rest	Lamb of God	2004	yes
+ghsh		Lay Down	Priestess	2006	yes
+ghsh		Message in a Bottle	The Police	1979	yes
+ghsh		Miss Murder	AFI	2006	yes
+ghsh		Monkey Wrench	Foo Fighters	1997	yes
+ghsh		More Than a Feeling	Boston	1976	yes
+ghsh		Mother	Danzig	1988	yes
+ghsh		No One Knows	Queens of the Stone Age	2002	yes
+ghsh		Nothin' but a Good Time	Poison	1988	yes
+ghsh		Play with Me	Extreme	1989	yes
+ghsh		Psychobilly Freakout	Reverend Horton Heat	1990	yes
+ghsh		Raining Blood	Slayer	1986	yes
+ghsh		Rock and Roll All Nite	Kiss	1976	yes
+ghsh		Round and Round	Ratt	1984	yes
+ghsh		Shout at the Devil	Mötley Crüe	1983	yes
+ghsh		Smoke on the Water	Deep Purple	1973	yes
+ghsh		Stellar	Incubus	2000	yes
+ghsh		Stop!	Jane's Addiction	1990	yes
+ghsh		Take It Off	The Donnas	2002	yes
+ghsh		Take Me Out	Franz Ferdinand	2004	yes
+ghsh		The Trooper	Iron Maiden	1983	yes
+ghsh		Them Bones	Alice in Chains	1992	yes
+ghsh		Through the Fire and Flames	DragonForce	2006	yes
+ghsh		Thunder Kiss '65	White Zombie	1992	yes
+ghsh		Trippin' on a Hole in a Paper Heart	Stone Temple Pilots	1996	yes
+ghsh		Unsung (Live in Chicago)	Helmet	1992	yes
+ghsh		Woman	Wolfmother	2006	yes
+ghsh		YYZ	Rush	1981	yes
+ghvh		Ain't Talkin' 'Bout Love	Van Halen	1978	yes
+ghvh		And the Cradle Will Rock...	Van Halen	1980	yes
+ghvh		Atomic Punk	Van Halen	1978	yes
+ghvh		Beautiful Girls	Van Halen	1979	yes
+ghvh		Best of You	Foo Fighters	2005	yes
+ghvh		Cathedral	Van Halen	1982	yes
+ghvh		Come to Life	Alter Bridge	2007	yes
+ghvh		Dance the Night Away	Van Halen	1979	yes
+ghvh		Dope Nose	Weezer	2002	yes
+ghvh		Double Vision	Foreigner	1978	yes
+ghvh		Eruption	Van Halen	1978	yes
+ghvh		Everybody Wants Some!!	Van Halen	1980	yes
+ghvh		Feel Your Love Tonight	Van Halen	1978	yes
+ghvh		First Date	Blink-182	2001	yes
+ghvh		Hang ‘Em High	Van Halen	1982	yes
+ghvh		Hear About It Later	Van Halen	1981	yes
+ghvh		Hot for Teacher	Van Halen	1984	yes
+ghvh		I Want It All	Queen	1989	yes
+ghvh		I'm the One	Van Halen	1978	yes
+ghvh		Ice Cream Man	Van Halen	1978	yes
+ghvh		Intruder/(Oh) Pretty Woman	Van Halen	1982	yes
+ghvh		Jamie's Cryin'	Van Halen	1978	yes
+ghvh		Jump	Van Halen	1984	yes
+ghvh		Little Guitars	Van Halen	1982	yes
+ghvh		Loss of Control	Van Halen	1980	yes
+ghvh		Master Exploder	Tenacious D	2006	yes
+ghvh		Mean Street	Van Halen	1981	yes
+ghvh		Pain	Jimmy Eat World	2004	yes
+ghvh		Painkiller	Judas Priest	1990	yes
+ghvh		Panama	Van Halen	1984	yes
+ghvh		Pretty Fly (for a White Guy)	The Offspring	1998	yes
+ghvh		Rock and Roll Is Dead	Lenny Kravitz	1995	yes
+ghvh		Romeo Delight	Van Halen	1980	yes
+ghvh		Runnin' with the Devil	Van Halen	1978	yes
+ghvh		Safe European Home	The Clash	1978	yes
+ghvh		Semi-Charmed Life	Third Eye Blind	1997	yes
+ghvh		Sick, Sick, Sick	Queens of the Stone Age	2007	yes
+ghvh		So This Is Love?	Van Halen	1981	yes
+ghvh		Somebody Get Me a Doctor	Van Halen	1979	yes
+ghvh		Space Truckin'	Deep Purple	1972	yes
+ghvh		Spanish Fly	Van Halen	1979	yes
+ghvh		Stacy's Mom	Fountains of Wayne	2003	yes
+ghvh		The End of Heartache	Killswitch Engage	2004	yes
+ghvh		The Takedown	Yellowcard	2007	yes
+ghvh		Unchained	Van Halen	1981	yes
+ghvh		White Wedding (Part 1)	Billy Idol	1982	yes
+ghvh		You Really Got Me	Van Halen	1978	yes
+gh5		2 Minutes to Midnight	Iron Maiden	1984	yes
+gh5		20th Century Boy	T. Rex	1973	yes
+gh5		21st Century Schizoid Man	King Crimson	1969	yes
+gh5		A-Punk	Vampire Weekend	2008	yes
+gh5		All Along the Watchtower	Bob Dylan	1967	yes
+gh5		All The Pretty Faces	The Killers	2006	yes
+gh5		American Girl	Tom Petty and the Heartbreakers	1976	yes
+gh5		Back Round	Wolfmother	2009	yes
+gh5		Bleed American	Jimmy Eat World	2001	yes
+gh5		Blue Day	Darker My Love	2008	yes
+gh5		Blue Orchid	The White Stripes	2005	yes
+gh5		Brianstorm	Arctic Monkeys	2007	yes
+gh5		Bring the Noise 20XX	Public Enemy featuring Zakk Wylde	2009	yes
+gh5		Bullet with Butterfly Wings	The Smashing Pumpkins	1995	yes
+gh5		Cigarettes, Wedding Bands	Band of Horses	2007	yes
+gh5		Comedown	Bush	1994	yes
+gh5		Dancing with Myself	Billy Idol	1982	yes
+gh5		Deadbolt	Thrice	2002	yes
+gh5		Demon(s)	Darkest Hour	2007	yes
+gh5		Disconnected	Face to Face	1995	yes
+gh5		Do You Feel Like We Do? (Live)	Peter Frampton	1976	yes
+gh5		Done with Everything, Die for Nothing	Children of Bodom	2008	yes
+gh5		Du Hast	Rammstein	1997	yes
+gh5		Ex-Girlfriend	No Doubt	2000	yes
+gh5		Fame	David Bowie	1975	yes
+gh5		Feel Good Inc.	Gorillaz	2005	yes
+gh5		Gamma Ray	Beck	2008	yes
+gh5		Gratitude	Beastie Boys	1992	yes
+gh5		Hungry Like the Wolf	Duran Duran	1982	yes
+gh5		Hurts So Good	John Mellencamp	1982	yes
+gh5		In My Place	Coldplay	2002	yes
+gh5		In the Meantime	Spacehog	2007	yes
+gh5		Incinerate	Sonic Youth	2006	yes
+gh5		Jailbreak	Thin Lizzy	1976	yes
+gh5		Judith	A Perfect Circle	2000	yes
+gh5		Kryptonite	3 Doors Down	2000	yes
+gh5		L.A.	Elliott Smith	2000	yes
+gh5		Lithium (Live)	Nirvana	1992	yes
+gh5		Lonely Is the Night	Billy Squier	1981	yes
+gh5		Looks That Kill	Mötley Crüe	1983	yes
+gh5		Lust for Life (Live)	Iggy Pop	1993	yes
+gh5		Maiden, Mother & Crone	The Sword	2008	yes
+gh5		Make It wit Chu	Queens of the Stone Age	2007	yes
+gh5		Medicate	AFI	2009	yes
+gh5		Mirror People	Love and Rockets	2008	yes
+gh5		Nearly Lost You	Screaming Trees	1992	yes
+gh5		Never Miss a Beat	Kaiser Chiefs	2008	yes
+gh5		No One to Depend On (Live)	Santana	1993	yes
+gh5		One Big Holiday	My Morning Jacket	2003	yes
+gh5		Only Happy When It Rains	Garbage	1995	yes
+gh5		Play That Funky Music	Wild Cherry	1976	yes
+gh5		Plug In Baby	Muse	2001	yes
+gh5		Ring of Fire	Johnny Cash	1963	yes
+gh5		Runnin' Down a Dream	Tom Petty	1989	yes
+gh5		Saturday Night's Alright for Fighting	Elton John	1973	yes
+gh5		Scatterbrain (Live)	Jeff Beck	2008	yes
+gh5		Send a Little Love Token	The Duke Spirit	2008	yes
+gh5		Seven	Sunny Day Real Estate	1994	yes
+gh5		Sex on Fire	Kings of Leon	2008	yes
+gh5		Shout It Out Loud	Kiss	1976	yes
+gh5		Six Days a Week	The Bronx	2008	yes
+gh5		Smells Like Teen Spirit	Nirvana	1991	yes
+gh5		Sneak Out	Rose Hill Drive	2008	yes
+gh5		So Lonely	The Police	1978	yes
+gh5		Song 2	Blur	1997	yes
+gh5		Sowing Season (Yeah)	Brand New	2006	yes
+gh5		Steady, As She Goes	The Raconteurs	2006	yes
+gh5		Streamline Woman	Gov't Mule	2006	yes
+gh5		Sultans of Swing	Dire Straits	1978	yes
+gh5		Superstition	Stevie Wonder	1972	yes
+gh5		Sweating Bullets	Megadeth	1992	yes
+gh5		Sympathy for the Devil	The Rolling Stones	1968	yes
+gh5		The Rock Show	Blink-182	2001	yes
+gh5		The Spirit of Radio (Live)	Rush	1980	yes
+gh5		They Say	Scars on Broadway	2008	yes
+gh5		Under Pressure	Queen and David Bowie	1982	yes
+gh5		Wannabe in L.A.	Eagles of Death Metal	2008	yes
+gh5		We're an American Band	Grand Funk Railroad	1973	yes
+gh5		What I Got	Sublime	1996	yes
+gh5		Why Bother?	Weezer	1996	yes
+gh5		Wolf Like Me	TV on the Radio	2006	yes
+gh5		Woman From Tokyo ('99 Remix)	Deep Purple	1999	yes
+gh5		You and Me	Attack! Attack!	2008	yes
+gh5		You Give Love a Bad Name	Bon Jovi	1986	yes
+gh5		Younk Funk	The Derek Trucks Band	1998	yes
+gh5_dlc		"The Take Over, the Breaks Over"	Fall Out Boy	2007	yes
+gh5_dlc		(I Can't Get No) Satisfaction (Live)	The Rolling Stones	1969	yes
+gh5_dlc		(No More) Paddy's Lament	Flogging Molly	2008	yes
+gh5_dlc		100 Little Curses	Street Sweeper Social Club	2009	yes
+gh5_dlc		1901	Phoenix	2009	yes
+gh5_dlc		7 Things	Miley Cyrus	2008	yes
+gh5_dlc		A Classic Case of Transference	The Fall of Troy	2009	yes
+gh5_dlc		Adam's Song	Blink-182	1999	yes
+gh5_dlc		Addicted	Saving Abel	2008	yes
+gh5_dlc		After Forever	Black Sabbath	1971	yes
+gh5_dlc		Afterlife	Avenged Sevenfold	2007	yes
+gh5_dlc		All the Right Moves	OneRepublic	2009	yes
+gh5_dlc		All the Small Things	Blink-182	1999	yes
+gh5_dlc		Almost Easy	Avenged Sevenfold	2007	yes
+gh5_dlc		Astro Zombies	Misfits	1982	yes
+gh5_dlc		Attack	Thirty Seconds to Mars	2005	yes
+gh5_dlc		Avon	Queens of the Stone Age	1998	yes
+gh5_dlc		Bad Moon Rising	Creedence Clearwater Revival	1969	yes
+gh5_dlc		Beautiful Thieves	AFI	2009	yes
+gh5_dlc		Between the Lines	Stone Temple Pilots	2010	yes
+gh5_dlc		Beverly Hills	Weezer	2005	yes
+gh5_dlc		Blue Monday	Orgy	1998	yes
+gh5_dlc		Boom	P.O.D.	2002	yes
+gh5_dlc		Broken Man	Scott McKeon	2009	yes
+gh5_dlc		California Queen	Wolfmother	2009	yes
+gh5_dlc		Can You Take Me	Third Eye Blind	2009	yes
+gh5_dlc		Cosmic Egg	Wolfmother	2009	yes
+gh5_dlc		Cousins	Vampire Weekend	2010	yes
+gh5_dlc		Crazy Little Thing Called Love	Queen	1980	yes
+gh5_dlc		Cut Your Hair	Pavement	1994	yes
+gh5_dlc		Damned If I Do Ya (Damned If I Don't) (Live)	All Time Low	2010	yes
+gh5_dlc		Dear Maria, Count Me In	All Time Low	2007	yes
+gh5_dlc		Devour	Shinedown	2008	yes
+gh5_dlc		Do What You Want	OK Go	2005	yes
+gh5_dlc		Down With The Sickness	Disturbed	2000	yes
+gh5_dlc		Dull Life	Yeah Yeah Yeahs	2009	yes
+gh5_dlc		Epic	Faith No More	1989	yes
+gh5_dlc		Everybody Loves Me	OneRepublic	2009	yes
+gh5_dlc		Everybody Wants You	Billy Squier	1982	yes
+gh5_dlc		Everything Is Everything	Phoenix	2005	yes
+gh5_dlc		Face Down	Alpha Rev	2010	yes
+gh5_dlc		Falling Down	Selena Gomez & the Scene	2009	yes
+gh5_dlc		Fat Lip	Sum 41	2001	yes
+gh5_dlc		Fight! Smash! Win!	Street Sweeper Social Club	2009	yes
+gh5_dlc		Fireflies	Owl City	2009	yes
+gh5_dlc		First Date	Blink-182	2001	yes
+gh5_dlc		Fly Away	Lenny Kravitz	1998	yes
+gh5_dlc		Free Bird	Lynyrd Skynyrd	1973	yes
+gh5_dlc		Freeze Frame	The J. Geils Band	1981	yes
+gh5_dlc		From the Blue/Point of No Return/T.T.R.T.S	An Endless Sporadic	2009	yes
+gh5_dlc		From Yesterday	Thirty Seconds to Mars	2005	yes
+gh5_dlc		Get Over It	OK Go	2002	yes
+gh5_dlc		Gimme Three Steps	Lynyrd Skynyrd	1973	yes
+gh5_dlc		Girl's Not Grey	AFI	2003	yes
+gh5_dlc		Girls, Girls, Girls	Mötley Crüe	1987	yes
+gh5_dlc		Give Me a Sign	Breaking Benjamin	2009	yes
+gh5_dlc		Gives You Hell	The All-American Rejects	2008	yes
+gh5_dlc		God Save the Queen (GH Version)	Steve Ouimette	2010	yes
+gh5_dlc		Gor-Gor	GWAR	1992	yes
+gh5_dlc		Guilty Pleasures	Tony Solis	2009	yes
+gh5_dlc		Hangar 18	Megadeth	1990	yes
+gh5_dlc		Harder to Breathe	Maroon 5	2002	yes
+gh5_dlc		Hark! The Herald Angels Sing	Steve Ouimette	2008	yes
+gh5_dlc		Here It Goes Again	OK Go	2005	yes
+gh5_dlc		Here We Go Again	Demi Lovato	2009	yes
+gh5_dlc		Hi-Speed Soul	Nada Surf	2003	yes
+gh5_dlc		Holiday	Vampire Weekend	2010	yes
+gh5_dlc		How to Handle a Rope	Queens of the Stone Age	1998	yes
+gh5_dlc		I Stand Alone	Godsmack	2003	yes
+gh5_dlc		I Was Made for Lovin' You	Kiss	1979	yes
+gh5_dlc		I'm Eighteen	Alice Cooper	1971	yes
+gh5_dlc		I'm Free (Live)	The Rolling Stones	1969	yes
+gh5_dlc		Il Canto degli Italiani (GH Version)	Steve Ouimette	2010	yes
+gh5_dlc		In Too Deep	Sum 41	2001	yes
+gh5_dlc		Indestructible	Disturbed	2008	yes
+gh5_dlc		Into the Void	Black Sabbath	1971	yes
+gh5_dlc		Island in the Sun	Weezer	2001	yes
+gh5_dlc		Juke Box Hero	Foreigner	1981	yes
+gh5_dlc		Just Dance	Lady Gaga (Feat. Colby O'Donis)	2008	yes
+gh5_dlc		Killer Queen	Queen	1974	yes
+gh5_dlc		Kings and Queens	Thirty Seconds to Mars	2009	yes
+gh5_dlc		La Marseillaise (GH Version)	Steve Ouimette	2010	yes
+gh5_dlc		Lady	Lenny Kravitz	2004	yes
+gh5_dlc		Laser Cannon Deth Sentence	Dethklok	2009	yes
+gh5_dlc		Last Resort	Papa Roach	2000	yes
+gh5_dlc		Lay It on the Line	Triumph	1979	yes
+gh5_dlc		Lemon Frosting	Bunny Knutson	2006	yes
+gh5_dlc		Let Love Rule	Lenny Kravitz	1989	yes
+gh5_dlc		Lick It Up	Kiss	1983	yes
+gh5_dlc		Lied der Deutschen (GH Version)	Steve Ouimette	2010	yes
+gh5_dlc		Lisztomania	Phoenix	2009	yes
+gh5_dlc		Livin' on the Edge	Aerosmith	1993	yes
+gh5_dlc		Lonesome Road Blues	Joe Bonamassa	2009	yes
+gh5_dlc		Losing a Whole Year	Third Eye Blind	1997	yes
+gh5_dlc		Love Holds It Down	Dom Liberati	2009	yes
+gh5_dlc		Love in an Elevator	Aerosmith	1989	yes
+gh5_dlc		Low Day	Capra	2009	yes
+gh5_dlc		Mercy	OneRepublic	2007	yes
+gh5_dlc		Mexicola	Queens of the Stone Age	1998	yes
+gh5_dlc		Modern Day Delilah	Kiss	2009	yes
+gh5_dlc		Munich	Editors	2005	yes
+gh5_dlc		Never Let You Go	Third Eye Blind	1999	yes
+gh5_dlc		New	No Doubt	2000	yes
+gh5_dlc		Nookie	Limp Bizkit	1999	yes
+gh5_dlc		Our Song	Taylor Swift	2006	yes
+gh5_dlc		Panic Attack!	The Fall of Troy	2009	yes
+gh5_dlc		Peace Sells	Megadeth	1986	yes
+gh5_dlc		Pilgrim	Wolfmother	2009	yes
+gh5_dlc		Plush	Stone Temple Pilots	1993	yes
+gh5_dlc		Pork and Beans	Weezer	2008	yes
+gh5_dlc		Pretty Handsome Awkward	The Used	2007	yes
+gh5_dlc		Prodigal Son (Live)	The Rolling Stones	1969	yes
+gh5_dlc		Proud Mary	Creedence Clearwater Revival	1969	yes
+gh5_dlc		Rag Doll	Aerosmith	1987	yes
+gh5_dlc		Requiem for a Dying Song	Flogging Molly	2008	yes
+gh5_dlc		RockNRola	Nancy Fullforce	2009	yes
+gh5_dlc		School's Out	Alice Cooper	1972	yes
+gh5_dlc		Scream	Avenged Sevenfold	2007	yes
+gh5_dlc		Second Chance	Shinedown	2008	yes
+gh5_dlc		Sex Type Thing	Stone Temple Pilots	1992	yes
+gh5_dlc		Show Me the Way (Live)	Peter Frampton	1975	yes
+gh5_dlc		Simple Man	Lynyrd Skynyrd	1973	yes
+gh5_dlc		Single	The Fall of Troy	2009	yes
+gh5_dlc		Sister Christian	Night Ranger	1983	yes
+gh5_dlc		Sister Jack	Spoon	2005	yes
+gh5_dlc		Somebody to Love	Queen	1976	yes
+gh5_dlc		Somewhere in the World It's Midnight	Street Sweeper Social Club	2009	yes
+gh5_dlc		Sooner or Later	Breaking Benjamin	2004	yes
+gh5_dlc		Sound Of Madness	Shinedown	2008	yes
+gh5_dlc		Southtown	P.O.D.	2000	yes
+gh5_dlc		Still I Rise	Shadows Fall	2009	yes
+gh5_dlc		Still Waiting	Sum 41	2002	yes
+gh5_dlc		Stricken	Disturbed	2005	yes
+gh5_dlc		Sweet Home Alabama (Live)	Lynyrd Skynyrd	1976	yes
+gh5_dlc		Sweet Leaf	Black Sabbath	1971	yes
+gh5_dlc		Symphony of Destruction	Megadeth	1992	yes
+gh5_dlc		Take the Money and Run	Steve Miller Band	1976	yes
+gh5_dlc		The Beautiful People	Marilyn Manson	1996	yes
+gh5_dlc		The Bird and the Worm	The Used	2007	yes
+gh5_dlc		The Dope Show	Marilyn Manson	1998	yes
+gh5_dlc		The Geeks Were Right	The Faint	2008	yes
+gh5_dlc		The Kids Don't Stand a Chance	Vampire Weekend	2008	yes
+gh5_dlc		The Missing Frame	AFI	2006	yes
+gh5_dlc		The Seven Deadly Sins	Flogging Molly	2004	yes
+gh5_dlc		The Star-Spangled Banner (GH Version)	Steve Ouimette	2010	yes
+gh5_dlc		The Stroke	Billy Squier	1981	yes
+gh5_dlc		The Taste of Ink	The Used	2002	yes
+gh5_dlc		There's No Other Way	Blur	1991	yes
+gh5_dlc		This Ain't a Scene, It's an Arms Race	Fall Out Boy	2007	yes
+gh5_dlc		This Love	Maroon 5	2002	yes
+gh5_dlc		Thnks fr th Mmrs	Fall Out Boy	2007	yes
+gh5_dlc		Travelin' Band	Creedence Clearwater Revival	1970	yes
+gh5_dlc		Twilight of the Thunder God	Amon Amarth	2009	yes
+gh5_dlc		Under My Thumb (Live)	The Rolling Stones	1969	yes
+gh5_dlc		Until the End	Breaking Benjamin	2006	yes
+gh5_dlc		We Got the Beat	The Go-Go's	1981	yes
+gh5_dlc		Weightless	All Time Low	2009	yes
+gh5_dlc		Welcome to My Nightmare	Alice Cooper	1975	yes
+gh5_dlc		When She Comes to Me	Billy Squier	2009	yes
+gh5_dlc		Who I Am	Tyler Bryant	2009	yes
+gh5_dlc		You Gotta Move (Live)	The Rolling Stones	1969	yes
+gh5_dlc		You Really Like Me	Davidicus	2009	yes
+gh5_dlc		You're All I Have	Snow Patrol	2006	yes
+gh5_dlc		Youth of the Nation	P.O.D.	2001	yes
+bh		A Million Ways	OK Go	2005	yes
+bh		ABC	The Jackson 5	1970	yes
+bh		American Pie	Don McLean	1971	yes
+bh		Angels of the Silences	Counting Crows	1996	yes
+bh		Back Again	Parachute	2009	yes
+bh		Bad Reputation	Joan Jett	1981	yes
+bh		Beautiful Soul	Jesse McCartney	2004	yes
+bh		Believe	The Bravery	2007	yes
+bh		Black Cat	Janet Jackson	1990	yes
+bh		Black Horse and the Cherry Tree	KT Tunstall	2005	yes
+bh		Bring Me to Life	Evanescence	2003	yes
+bh		Dirty Little Secret	The All-American Rejects	2005	yes
+bh		Do You Really Want to Hurt Me	Culture Club	1982	yes
+bh		Don't Speak	No Doubt	1995	yes
+bh		Every Rose Has Its Thorn	Poison	1988	yes
+bh		Fascination	Alphabeat	2008	yes
+bh		Gasoline	The Airborne Toxic Event	2008	yes
+bh		Hands Down	Dashboard Confessional	2003	yes
+bh		Hang Me Up to Dry	Cold War Kids	2007	yes
+bh		Happy Together	The Turtles	1967	yes
+bh		Honky Tonk Women	The Rolling Stones	1969	yes
+bh		I Heard It Through the Grapevine	Marvin Gaye	1968	yes
+bh		I Want You to Want Me (Live)	Cheap Trick	1979	yes
+bh		If You Could Only See	Tonic	1996	yes
+bh		In a Big Country	Big Country	1983	yes
+bh		Just a Girl	No Doubt	1995	yes
+bh		Kids	Robbie Williams and Kylie Minogue	2000	yes
+bh		Kung Fu Fighting	Carl Douglas	1974	yes
+bh		L.E.S. Artistes	Santigold	2008	yes
+bh		Let's Dance	David Bowie	1983	yes
+bh		Lifeline	Papa Roach	2009	yes
+bh		Like Whoa	Aly & AJ	2007	yes
+bh		Lips of an Angel	Hinder	2006	yes
+bh		Love Is a Battlefield	Pat Benatar	1983	yes
+bh		Love Story (Pop Mix)	Taylor Swift	2008	yes
+bh		Mr. Roboto	Styx	1983	yes
+bh		Naïve	The Kooks	2006	yes
+bh		Ocean Avenue	Yellowcard	2003	yes
+bh		Oh, Pretty Woman	Roy Orbison	1964	yes
+bh		Our Lips Are Sealed	The Go-Go's	1981	yes
+bh		Paralyzer	Finger Eleven	2007	yes
+bh		Picture to Burn	Taylor Swift	2006	yes
+bh		Pictures of You	The Last Goodnight	2007	yes
+bh		Put Your Records On	Corinne Bailey Rae	2006	yes
+bh		Rio	Duran Duran	1982	yes
+bh		Rock Star	N.E.R.D.	2002	yes
+bh		Santa Monica	Everclear	1995	yes
+bh		She Will Be Loved	Maroon 5	2004	yes
+bh		So Yesterday	Hilary Duff	2003	yes
+bh		Steal My Kisses	Ben Harper and the Innocent Criminals	1999	yes
+bh		Sugar, We're Goin Down	Fall Out Boy	2005	yes
+bh		Take a Picture	Filter	1999	yes
+bh		Take Back the City	Snow Patrol	2008	yes
+bh		Take What You Take	Lily Allen	2006	yes
+bh		The Adventure	Angels & Airwaves	2006	yes
+bh		The Impression That I Get	The Mighty Mighty Bosstones	1997	yes
+bh		Turn Off the Light	Nelly Furtado	2001	yes
+bh		Walking on Sunshine	Katrina and the Waves	1985	yes
+bh		Wannabe	Spice Girls	1996	yes
+bh		Warwick Avenue	Duffy	2008	yes
+bh		When I'm Gone	3 Doors Down	2002	yes
+bh		Whip It	Devo	1980	yes
+bh		Y.M.C.A.	Village People	1978	yes
+bh		You Belong with Me	Taylor Swift	2008	yes
+bh		You Had Me	Joss Stone	2004	yes
+bhot	EU	Call Me When You're Sober	Evanescence	2006	yes
+bhot	EU	Club Foot	Kasabian	2004	yes
+bhot	EU	Everything About You	Ugly Kid Joe	1992	yes
+bhot	EU	Excuse Me Mr.	No Doubt	1995	yes
+bhot	EU	Fascination	Alphabeat	2006	yes
+bhot	EU	Feel Good Inc.	Gorillaz	2005	yes
+bhot	EU	First Date	Blink-182	2001	yes
+bhot	EU	Fly Away	Lenny Kravitz	1998	yes
+bhot	EU	Girlfriend	Avril Lavigne	2007	yes
+bhot	EU	Golden Touch	Razorlight	2004	yes
+bhot	EU	Grace Kelly	Mika	2007	yes
+bhot	EU	I Predict a Riot	Kaiser Chiefs	2004	yes
+bhot	EU	Let's Get It Started	The Black Eyed Peas	2003	yes
+bhot	EU	Manhattan	Kings of Leon	2008	yes
+bhot	EU	Monkey Wrench	Foo Fighters	1997	yes
+bhot	EU	Munich	Editors	2005	yes
+bhot	EU	My Favourite Game	The Cardigans	1998	yes
+bhot	EU	No One Knows	Queens of the Stone Age	2002	yes
+bhot	EU	She Will Be Loved	Maroon 5	2002	yes
+bhot	EU	So What	Pink	2008	yes
+bhot	EU	Song 2	Blur	1997	yes
+bhot	EU	Spaceman	The Killers	2008	yes
+bhot	EU	Suddenly I See	KT Tunstall	2004	yes
+bhot	EU	Take What You Take	Lily Allen	2006	yes
+bhot	EU	The Age of the Understatement	The Last Shadow Puppets	2008	yes
+bhot	EU	Thnks fr th Mmrs	Fall Out Boy	2007	yes
+bhot	EU	Tripping	Robbie Williams	2005	yes
+bhot	EU	Under My Thumb (Live)	The Rolling Stones	1969	yes
+bhot	EU	Windows	N.E.R.D	2008	yes
+bhot	EU	Yellow	Coldplay	2000	yes
+bhot	NA	A-Punk	Vampire Weekend	2008	yes
+bhot	NA	All You Need	Sublime	1994	yes
+bhot	NA	Believe	The All-American Rejects	2008	yes
+bhot	NA	Boots of Chinese Plastic	The Pretenders	2008	yes
+bhot	NA	Call Me When You're Sober	Evanescence	2006	yes
+bhot	NA	Crazy Little Thing Called Love	Queen	1980	yes
+bhot	NA	Everything About You	Ugly Kid Joe	1992	yes
+bhot	NA	Excuse Me Mr.	No Doubt	1995	yes
+bhot	NA	First Date	Blink-182	2001	yes
+bhot	NA	Get Free	The Vines	2002	yes
+bhot	NA	Girlfriend	Avril Lavigne	2007	yes
+bhot	NA	Hungry Like the Wolf	Duran Duran	1982	yes
+bhot	NA	I Predict a Riot	Kaiser Chiefs	2004	yes
+bhot	NA	In Too Deep	Sum 41	2001	yes
+bhot	NA	Let's Get It Started	The Black Eyed Peas	2003	yes
+bhot	NA	Lump	The Presidents of the United States of America	1995	yes
+bhot	NA	Manhattan	Kings of Leon	2008	yes
+bhot	NA	Monkey Wrench	Foo Fighters	1997	yes
+bhot	NA	No One Knows	Queens of the Stone Age	2002	yes
+bhot	NA	Our Truth	Lacuna Coil	2006	yes
+bhot	NA	So What	Pink	2008	yes
+bhot	NA	Spaceman	The Killers	2008	yes
+bhot	NA	Suddenly I See	KT Tunstall	2004	yes
+bhot	NA	The Great Escape	Boys Like Girls	2006	yes
+bhot	NA	Thnks fr th Mmrs	Fall Out Boy	2007	yes
+bhot	NA	Troublemaker	Weezer	2008	yes
+bhot	NA	Two Princes	Spin Doctors	1991	yes
+bhot	NA	Under My Thumb (Live)	The Rolling Stones	1969	yes
+bhot	NA	Wannabe in L.A.	Eagles of Death Metal	2004	yes
+bhot	NA	You Better Pray	The Red Jumpsuit Apparatus	2009	yes
+ghwor		(You Can Still) Rock in America	Night Ranger	2009	yes
+ghwor		2112 Pt. 1 – Overture	Rush	1976	yes
+ghwor		2112 Pt. 2 – The Temples of Syrinx	Rush	1976	yes
+ghwor		2112 Pt. 3 – Discovery	Rush	1976	yes
+ghwor		2112 Pt. 4 – Presentation	Rush	1976	yes
+ghwor		2112 Pt. 5 – Oracle: The Dream	Rush	1976	yes
+ghwor		2112 Pt. 6 – Soliloquy	Rush	1976	yes
+ghwor		2112 Pt. 7 – Grand Finale	Rush	1976	yes
+ghwor		Again	Flyleaf	2009	yes
+ghwor		Aqualung	Jethro Tull	1971	yes
+ghwor		Bat Country	Avenged Sevenfold	2005	yes
+ghwor		Been Caught Stealing	Jane's Addiction	1990	yes
+ghwor		Black Rain	Soundgarden	2010	yes
+ghwor		Black Widow of La Porte	John 5 featuring Jim Root	2007	yes
+ghwor		Bleed It Out	Linkin Park	2007	yes
+ghwor		Bloodlines	Dethklok	2009	yes
+ghwor		Bodies	Drowning Pool	2001	yes
+ghwor		Bohemian Rhapsody	Queen	1975	yes
+ghwor		Burn	Deep Purple	1974	yes
+ghwor		Burnin' for You	Blue Öyster Cult	1993	yes
+ghwor		Call Me the Breeze (Live)	Lynyrd Skynyrd	1976	yes
+ghwor		Calling	Strung Out	2007	yes
+ghwor		Chemical Warfare	Slayer	1984	yes
+ghwor		Cherry Bomb	The Runaways	2010	yes
+ghwor		Children of the Grave	Black Sabbath	1971	yes
+ghwor		Cryin'	Aerosmith	1993	yes
+ghwor		Dance, Dance	Fall Out Boy	2005	yes
+ghwor		Dancing Through Sunday	AFI	2003	yes
+ghwor		Deadfall	Snot	1997	yes
+ghwor		Fascination Street	The Cure	1989	yes
+ghwor		Feels Like the First Time	Foreigner	2007	yes
+ghwor		Fortunate Son	Creedence Clearwater Revival	1969	yes
+ghwor		Free Ride	The Edgar Winter Group	1997	yes
+ghwor		Fury of the Storm	DragonForce	2004	yes
+ghwor		Get Free	The Vines	2002	yes
+ghwor		Ghost	Slash featuring Ian Astbury	2010	yes
+ghwor		Graduate	Third Eye Blind	2009	yes
+ghwor		Hard to See	Five Finger Death Punch	2009	yes
+ghwor		Holy Wars... The Punishment Due	Megadeth	1990	yes
+ghwor		How You Remind Me	Nickelback	2001	yes
+ghwor		I Know What I Am	Band of Skulls	2009	yes
+ghwor		I'm Broken	Pantera	1994	yes
+ghwor		I'm Not Okay (I Promise)	My Chemical Romance	2004	yes
+ghwor		If You Want Peace... Prepare for War	Children of Bodom	2005	yes
+ghwor		Indians	Anthrax	1987	yes
+ghwor		Interstate Love Song	Stone Temple Pilots	1994	yes
+ghwor		It's Only Another Parsec...	RX Bandits	2009	yes
+ghwor		Jet City Woman	Queensrÿche	1990	yes
+ghwor		Lasso	Phoenix	2009	yes
+ghwor		Listen to Her Heart	Tom Petty and the Heartbreakers	1978	yes
+ghwor		Losing My Religion	R.E.M.	1991	yes
+ghwor		Love Gun	Kiss	2007	yes
+ghwor		Lunatic Fringe	Red Rider	1981	yes
+ghwor		Machinehead	Bush	1994	yes
+ghwor		Modern Day Cowboy	Tesla	1986	yes
+ghwor		Money for Nothing	Dire Straits	1985	yes
+ghwor		Motivation	Sum 41	2001	yes
+ghwor		Move It On Over (Live)	George Thorogood and the Destroyers	1995	yes
+ghwor		Nemesis	Arch Enemy	2005	yes
+ghwor		No More Mr. Nice Guy	Alice Cooper	2010	yes
+ghwor		No Way Back	Foo Fighters	2005	yes
+ghwor		Paranoid (Live)	Metallica & Ozzy Osbourne	2009	yes
+ghwor		Pour Some Sugar on Me (Live)	Def Leppard	2009	yes
+ghwor		Psychosocial	Slipknot	2008	yes
+ghwor		Ravenous	Atreyu	2009	yes
+ghwor		Re-Ignition (Live)	Bad Brains	1987	yes
+ghwor		Renegade	Styx	2009	yes
+ghwor		Rockin' in the Free World	Neil Young	1989	yes
+ghwor		Savior	Rise Against	2008	yes
+ghwor		Scumbag Blues	Them Crooked Vultures	2009	yes
+ghwor		Self Esteem	The Offspring	1994	yes
+ghwor		Setting Fire to Sleeping Giants	The Dillinger Escape Plan	2004	yes
+ghwor		Seven Nation Army	The White Stripes	2003	yes
+ghwor		Sharp Dressed Man (Live)	ZZ Top	2007	yes
+ghwor		Slow Hands	Interpol	2004	yes
+ghwor		Speeding (Vault Version)	Steve Vai	2010	yes
+ghwor		Stray Cat Blues	The Rolling Stones	1968	yes
+ghwor		Sudden Death	Megadeth	2010	yes
+ghwor		Suffocated	Orianthi	2009	yes
+ghwor		The Feel Good Drag	Anberlin	2008	yes
+ghwor		The Outsider	A Perfect Circle	2003	yes
+ghwor		Theme from Spiderman	Ramones	1995	yes
+ghwor		There's No Secrets This Year	Silversun Pickups	2009	yes
+ghwor		This Day We Fight!	Megadeth	2009	yes
+ghwor		Tick Tick Boom	The Hives	2007	yes
+ghwor		Ties That Bind	Alter Bridge	2007	yes
+ghwor		Tones of Home	Blind Melon	1992	yes
+ghwor		Unskinny Bop	Poison	1990	yes
+ghwor		Uprising	Muse	2009	yes
+ghwor		Waidmanns Heil	Rammstein	2009	yes
+ghwor		We're Not Gonna Take It	Twisted Sister	2005	yes
+ghwor		What Do I Get?	Buzzcocks	1978	yes
+ghwor		Wish	Nine Inch Nails	1992	yes
+ghwor_dlc		2nd Sucks	A Day to Remember	2010	yes
+ghwor_dlc		Across 5 Oceans	Madina Lake	2010	yes
+ghwor_dlc		All I Want	A Day to Remember	2010	yes
+ghwor_dlc		Always	Saliva	2002	yes
+ghwor_dlc		Beyond the Life You Know	Darkest Hour	2011	yes
+ghwor_dlc		Birth Ritual	Soundgarden	1992	yes
+ghwor_dlc		Black Hole Sun	Soundgarden	1994	yes
+ghwor_dlc		Black Sunday	Black Label Society	2010	yes
+ghwor_dlc		Blackout	Linkin Park	2010	yes
+ghwor_dlc		Blooddrunk	Children of Bodom	2008	yes
+ghwor_dlc		Blow Up the Outside World	Soundgarden	1996	yes
+ghwor_dlc		Bulletproof Heart	My Chemical Romance	2010	yes
+ghwor_dlc		Burden in My Hand	Soundgarden	1996	yes
+ghwor_dlc		Buried Myself Alive	The Used	2002	yes
+ghwor_dlc		Burning in the Skies	Linkin Park	2010	yes
+ghwor_dlc		Calling Dr. Love	KISS	1976	yes
+ghwor_dlc		Closer	Nine Inch Nails	1994	yes
+ghwor_dlc		Coma White	Marilyn Manson	1998	yes
+ghwor_dlc		Crazy Horse	Black Label Society	2010	yes
+ghwor_dlc		Detroit Rock City	KISS	1976	yes
+ghwor_dlc		Doomsayer	Darkest Hour	2007	yes
+ghwor_dlc		Downfall of Us All	A Day to Remember	2009	yes
+ghwor_dlc		Elected	Alice Cooper	1973	yes
+ghwor_dlc		Fell on Black Days	Soundgarden	1995	yes
+ghwor_dlc		Get Your Gunn	Marilyn Manson	1994	yes
+ghwor_dlc		Hands All Over	Soundgarden	1989	yes
+ghwor_dlc		Hands Open	Snow Patrol	2006	yes
+ghwor_dlc		Head Like a Hole	Nine Inch Nails	2010	yes
+ghwor_dlc		Headstrong	Trapt	2002	yes
+ghwor_dlc		Helena	My Chemical Romance	2004	yes
+ghwor_dlc		Hey Superstar	Madina Lake	2010	yes
+ghwor_dlc		Hot Patootie	The Rocky Horror Picture Show	1975	yes
+ghwor_dlc		Hunted Down	Soundgarden	1987	yes
+ghwor_dlc		Ignorance	Paramore	2009	yes
+ghwor_dlc		Lifelong Dayshift	Middle Class Rut	2010	yes
+ghwor_dlc		Limelight	Rush	1981	yes
+ghwor_dlc		Little Sister	Queens of the Stone Age	2005	yes
+ghwor_dlc		Living Dead Beat	Children of Bodom	2005	yes
+ghwor_dlc		Love Song	Tesla	1989	yes
+ghwor_dlc		My Wave	Soundgarden	1994	yes
+ghwor_dlc		Na Na Na	My Chemical Romance	2010	yes
+ghwor_dlc		Name	Goo Goo Dolls	1995	yes
+ghwor_dlc		New Low	Middle Class Rut	2010	yes
+ghwor_dlc		Nothing to Say	Slash (With M. Shadows)	2010	yes
+ghwor_dlc		Outshined	Soundgarden	1991	yes
+ghwor_dlc		Parade of the Dead	Black Label Society	2010	yes
+ghwor_dlc		Plowed	Sponge	1994	yes
+ghwor_dlc		Poison	Alice Cooper	1989	yes
+ghwor_dlc		Psycho	Puddle of Mudd	2007	yes
+ghwor_dlc		Real World	Matchbox Twenty	1996	yes
+ghwor_dlc		Red Barchetta	Rush	1981	yes
+ghwor_dlc		Rescue Me	Hawthorne Heights	2008	yes
+ghwor_dlc		Resistance	Muse	2009	yes
+ghwor_dlc		Rock and Roll All Nite	KISS	1975	yes
+ghwor_dlc		Rusty Cage	Soundgarden	1992	yes
+ghwor_dlc		Sad to Know	Middle Class Rut	2010	yes
+ghwor_dlc		Savor the Kill	Darkest Hour	2011	yes
+ghwor_dlc		Sex and Candy	Marcy Playground	1997	yes
+ghwor_dlc		She's a Genius	Jet	2009	yes
+ghwor_dlc		Sic Transit Gloria... Glory Fades	Brand New	2003	yes
+ghwor_dlc		Sorrow	Bad Religion	2002	yes
+ghwor_dlc		Spoonman	Soundgarden	1994	yes
+ghwor_dlc		Supermassive Black Hole	Muse	2006	yes
+ghwor_dlc		Sweet Transvestite	The Rocky Horror Picture Show	1975	yes
+ghwor_dlc		Talk Dirty To Me	Poison	1986	yes
+ghwor_dlc		Teenagers	My Chemical Romance	2006	yes
+ghwor_dlc		That's What You Get	Paramore	2007	yes
+ghwor_dlc		The Catalyst	Linkin Park	2010	yes
+ghwor_dlc		The Hand That Feeds	Nine Inch Nails	2005	yes
+ghwor_dlc		The Infection	Disturbed	2010	yes
+ghwor_dlc		The Messenger	Linkin Park	2010	yes
+ghwor_dlc		Time Warp	The Rocky Horror Picture Show	1975	yes
+ghwor_dlc		Tom Sawyer	Rush	1981	yes
+ghwor_dlc		Tourniquet	Marilyn Manson	1996	yes
+ghwor_dlc		Waiting for the End	Linkin Park	2010	yes
+ghwor_dlc		Was It Worth It	Children of Bodom	2011	yes
+ghwor_dlc		Watch This	Slash (With Dave Grohl and Duff McKagan)	2010	yes
+ghwor_dlc		We're All Gonna Die	Slash (With Iggy Pop)	2010	yes
+ghwor_dlc		We've Got a Situation Here	The Damned Things	2010	yes
+ghwor_dlc		Welcome to the Black Parade	My Chemical Romance	2006	yes
+ghwor_dlc		What's the Frequency, Kenneth?	R.E.M.	1994	yes
+ghwor_dlc		Wings of a Butterfly	HIM	2005	yes
+ghwor_dlc		World on Fire	Firewind	2010	yes
+ghwor_dlc		Wretches and Kings	Linkin Park	2010	yes
+ghl		45	The Gaslight Anthem	2012	yes
+ghl		Bangarang (ft. Sirah)	Skrillex	2011	yes
+ghl		Been Away Too Long	Soundgarden	2012	yes
+ghl		Berzerk	Eminem	2013	yes
+ghl		Bones Exposed	Of Mice & Men	2014	yes
+ghl		California King Bed	Rihanna	2010	yes
+ghl		Club Foot	Kasabian	2004	yes
+ghl		Counting Stars	OneRepublic	2013	yes
+ghl		Demons	Imagine Dragons	2012	yes
+ghl		Everybody Talks	Neon Trees	2011	yes
+ghl		Girls	The 1975	2013	yes
+ghl		Gold on the Ceiling	The Black Keys	2011	yes
+ghl		Grounds for Divorce	Elbow	2008	yes
+ghl		Here's to Never Growing Up	Avril Lavigne	2013	yes
+ghl		Ho Hey	The Lumineers	2012	yes
+ghl		I Will Wait	Mumford & Sons	2012	yes
+ghl		Keep on Swinging	Rival Sons	2012	yes
+ghl		King for a Day (ft. Kellin Quinn)	Pierce the Veil	2012	yes
+ghl		Lazaretto	Jack White	2014	yes
+ghl		Lies	Deap Vally	2013	yes
+ghl		Little Monster	Royal Blood	2014	yes
+ghl		Lived a Lie	You Me at Six	2014	yes
+ghl		Love Bites (So Do I)	Halestorm	2012	yes
+ghl		Mind Your Manners	Pearl Jam	2013	yes
+ghl		Mountain Sound	Of Monsters and Men	2012	yes
+ghl		My Songs Know What You Did in the Dark (Light Em Up)	Fall Out Boy	2013	yes
+ghl		Now	Paramore	2013	yes
+ghl		Nuclear Family	Green Day	2012	yes
+ghl		Paint It Black	The Rolling Stones	1966	yes
+ghl		R U Mine?	Arctic Monkeys	2013	yes
+ghl		Shadow Moses	Bring Me the Horizon	2013	yes
+ghl		Sundial	Wolfmother	2009	yes
+ghl		The Anthem	Good Charlotte	2002	yes
+ghl		The Kill	Thirty Seconds to Mars	2005	yes
+ghl		The Rock Show	Blink-182	2001	yes
+ghl		Tie Your Mother Down	Queen	1976	yes
+ghl		Tragedy + Time	Rise Against	2014	yes
+ghl		Victory Over the Sun	Biffy Clyro	2013	yes
+ghl		Waking Up in Vegas	Katy Perry	2008	yes
+ghl		Wastelands	Linkin Park	2014	yes
+ghl		When You Were Young	The Killers	2006	yes
+ghl		Won't Get Fooled Again	The Who	1971	yes
+ghtv		1000hp	Godsmack	2014	yes
+ghtv		45	The Gaslight Anthem	2012	yes
+ghtv		A Great Big Sled (ft. Toni Halliday)	The Killers	2011	yes
+ghtv		A Heartbreak	Angus & Julia Stone	2014	yes
+ghtv		A-Punk	Vampire Weekend	2008	yes
+ghtv		According to You	Orianthi	2009	yes
+ghtv		Addicted to Love	Robert Palmer	1985	yes
+ghtv		Addicted to Pain	Alter Bridge	2013	yes
+ghtv		Aerials	System of a Down	2001	yes
+ghtv		After Midnight	DOROTHY	2014	yes
+ghtv		Albatross	Corrosion of Conformity	1994	yes
+ghtv		All the Rage Back Home	Interpol	2014	yes
+ghtv		All the Small Things	Blink-182	1999	yes
+ghtv		Also Am I	36 Crazyfists	2015	yes
+ghtv		Always with Me, Always with You	Joe Satriani	1987	yes
+ghtv		American Idiot	Green Day	2004	yes
+ghtv		American You	Yelawolf	2015	yes
+ghtv		Anna Sun	Walk the Moon	2012	yes
+ghtv		Another Day (ft. Popeska)	Modestep	2013	yes
+ghtv		Another is Waiting	The Avett Brothers	2013	yes
+ghtv		Apocalyptic	Halestorm	2015	yes
+ghtv		Are You Gonna Be My Girl	Jet	2003	yes
+ghtv		Are You Gonna Go My Way	Lenny Kravitz	1993	yes
+ghtv		Arms Around Your Love	Chris Cornell	2007	yes
+ghtv		Asleep at the Wheel	Band of Skulls	2014	yes
+ghtv		At Night in Dreams	White Denim	2013	yes
+ghtv		B.Y.O.B.	System of a Down	2005	yes
+ghtv		Back in the Game	Airbourne	2013	yes
+ghtv		Back to the Shack	Weezer	2014	yes
+ghtv		Ban All the Music	Nothing But Thieves	2015	yes
+ghtv		Barbarian	The Darkness	2015	yes
+ghtv		Be Still (Live)	The Dead Weather	2015	yes
+ghtv		Because We Can	Bon Jovi	2013	yes
+ghtv		Been Away Too Long	Soundgarden	2012	yes
+ghtv		Before He Cheats	Carrie Underwood	2005	yes
+ghtv		Before I Forget	Slipknot	2004	yes
+ghtv		Believer	American Authors	2014	yes
+ghtv		Best Day of My Life	American Authors	2014	yes
+ghtv		Better Than It Ever Could Be	The Preatures	2014	yes
+ghtv		Birth in Reverse	St. Vincent	2014	yes
+ghtv		Bitter Rivals	Sleigh Bells	2013	yes
+ghtv		Black Chandelier	Biffy Clyro	2013	yes
+ghtv		Black Hole Sun	Soundgarden	1994	yes
+ghtv		Black Me Out	Against Me!	2014	yes
+ghtv		Black Rain	Soundgarden	2010	yes
+ghtv		Blaze of Glory	Jon Bon Jovi	1990	yes
+ghtv		Blinded	The Bots	2015	yes
+ghtv		Bloodline	Crown the Empire	2014	yes
+ghtv		Bohemian Like You	The Dandy Warhols	2000	yes
+ghtv		Brainfreeze	Decade	2013	yes
+ghtv		Brainwashed	While She Sleeps	2015	yes
+ghtv		Brandenburg Gate (ft. Tim Armstrong)	Anti-Flag	2015	yes
+ghtv		Break the Cycle	Motionless in White	2014	yes
+ghtv		Breaking the Law	Judas Priest	1980	yes
+ghtv		Broken Generation	Of Mice & Men	2015	yes
+ghtv		Budapest	George Ezra	2014	yes
+ghtv		Buddy Holly	Weezer	1994	yes
+ghtv		Bulls in the Bronx	Pierce the Veil	2012	yes
+ghtv		Bulls on Parade	Rage Against the Machine	1996	yes
+ghtv		Buried Alive (Live)	Avenged Sevenfold	2015	yes
+ghtv		Burn Baby Burn	Ash	2001	yes
+ghtv		California (Cast Iron Soul)	Jamestown Revival	2014	yes
+ghtv		Can't Get Happy	Only Real	2015	yes
+ghtv		Can't Kill Us	The Glitch Mob	2014	yes
+ghtv		Can't Let Go	Heaven's Basement	2013	yes
+ghtv		Carried Away	Passion Pit	2012	yes
+ghtv		Carry On Wayward Son	Kansas	1976	yes
+ghtv		Centipede	Knife Party	2012	yes
+ghtv		Centuries (Live)	Fall Out Boy	2015	yes
+ghtv		Chasing the Sun	Hilary Duff	2015	yes
+ghtv		Cheer Up London	Slaves	2015	yes
+ghtv		Cherry Pie	Warrant	1990	yes
+ghtv		Children of the Night	Survivor	1982	yes
+ghtv		Chocolate	The 1975	2013	yes
+ghtv		Chop Suey!	System of a Down	2001	yes
+ghtv		Christmas Time (Don't Let the Bells End)	The Darkness	2003	yes
+ghtv		City	Spring King	2015	yes
+ghtv		Closing Time	Semisonic	1998	yes
+ghtv		Cochise	Audioslave	2002	yes
+ghtv		Coconut Dracula	Islander	2014	yes
+ghtv		Cold Shot	Stevie Ray Vaughan and Double Trouble	1984	yes
+ghtv		Come On Over	Royal Blood	2014	yes
+ghtv		Come with Me Now	Kongos	2012	yes
+ghtv		Coming Home	Leon Bridges	2015	yes
+ghtv		Coming of Age	Foster the People	2014	yes
+ghtv		Coming of Age	The Karma Killers	2015	yes
+ghtv		Cool Kids	Echosmith	2013	yes
+ghtv		Could Have Been Me	The Struts	2014	yes
+ghtv		Counting Stars	OneRepublic	2013	yes
+ghtv		Cowboys from Hell	Pantera	1990	yes
+ghtv		Crazy Crazy Nights	KISS	1987	yes
+ghtv		Creepin'	Eric Church	2011	yes
+ghtv		Crossfire	Stevie Ray Vaughan	1989	yes
+ghtv		Cry of Achilles	Alter Bridge	2013	yes
+ghtv		Cult of Personality	Living Colour	1988	yes
+ghtv		Cut Me and I'll Bleed	Blossoms	2015	yes
+ghtv		Dammit	Blink-182	1997	yes
+ghtv		Dance of the Dead	Corrosion of Conformity	1991	yes
+ghtv		Dangerous	Def Leppard	2015	yes
+ghtv		Dark Sunglasses	Chrissie Hynde	2014	yes
+ghtv		Deep Six	Marilyn Manson	2015	yes
+ghtv		Delete	DMA's	2015	yes
+ghtv		Deliver Us	In Flames	2011	yes
+ghtv		Demon Dance	Surfer Blood	2013	yes
+ghtv		Demon to Lean On	Wavves	2013	yes
+ghtv		Diamond Eyes	Deftones	2010	yes
+ghtv		Dimension	Wolfmother	2005	yes
+ghtv		Disposable Teens	Marilyn Manson	2000	yes
+ghtv		Do Me a Favor	Stone Sour	2013	yes
+ghtv		Dog on a Leash	Adelitas Way	2014	yes
+ghtv		Don't Be Cruel	Cheap Trick	1988	yes
+ghtv		Don't Forget Who You Are	Miles Kane	2013	yes
+ghtv		Don't Give Up	Kevin Rudolf	2012	yes
+ghtv		Don't Let Me Be Lonely	The Band Perry	2013	yes
+ghtv		Don't Owe You a Thang	Gary Clark, Jr.	2011	yes
+ghtv		Don't Stop (Color on the Walls)	Foster the People	2011	yes
+ghtv		Don't You (Forget About Me)	Simple Minds	1985	yes
+ghtv		Down Boys	Warrant	1989	yes
+ghtv		Down the Wrong Way	Chrissie Hynde	2014	yes
+ghtv		Down with the Sickness	Disturbed	2000	yes
+ghtv		Drive	Incubus	1999	yes
+ghtv		Drop Dead Cynical	Amaranthe	2014	yes
+ghtv		Drown	Bring Me the Horizon	2014	yes
+ghtv		Drunken Lullabies	Flogging Molly	2002	yes
+ghtv		Duality	Slipknot	2004	yes
+ghtv		Edge of a Revolution	Nickelback	2014	yes
+ghtv		Electric Love	BØRNS	2015	yes
+ghtv		Electric Man (Live)	Rival Sons	2015	yes
+ghtv		Elevated	State Champs	2013	yes
+ghtv		Empire	Of Monsters and Men	2015	yes
+ghtv		English Kids In America	Lower Than Atlantis	2014	yes
+ghtv		Epic	Faith No More	1989	yes
+ghtv		Erase Me (ft. Kanye West)	Kid Cudi	2010	yes
+ghtv		Everybody Talks	Neon Trees	2011	yes
+ghtv		Ex's and Oh's	Elle King	2015	yes
+ghtv		Eye of the Tiger	Survivor	1982	yes
+ghtv		Eyes of a Stranger	Queensrÿche	1988	yes
+ghtv		Face Everything and Rise	Papa Roach	2015	yes
+ghtv		Face to the Floor	Chevelle	2011	yes
+ghtv		Fall Into the Party	Twin Atlantic	2014	yes
+ghtv		Fallen Angels	Black Veil Brides	2011	yes
+ghtv		Fallen Angels (Live)	Black Veil Brides	2015	yes
+ghtv		Famous	Charli XCX	2014	yes
+ghtv		Fat Bottomed Girls	Queen	1978	yes
+ghtv		Fat Lip	Sum 41	2001	yes
+ghtv		Feed the Mantaray	Slaves	2015	yes
+ghtv		Feel So Close	Calvin Harris	2012	yes
+ghtv		Fell in Love with a Girl	The White Stripes	2001	yes
+ghtv		Finale	Funeral Party	2011	yes
+ghtv		First Date	Blink-182	2001	yes
+ghtv		Five Foot One	Iggy Pop	1979	yes
+ghtv		Flavor of the Weak	American Hi-Fi	2001	yes
+ghtv		Float On	Modest Mouse	2004	yes
+ghtv		Fly by Night	Rush	1975	yes
+ghtv		Forever	Puppy	2015	yes
+ghtv		Freak on a Leash	Korn	1998	yes
+ghtv		Freedom at 21	Jack White	2012	yes
+ghtv		Friday Night, Don't Ever Let It End	Spector	2012	yes
+ghtv		Future Pleasures	WHITE	2015	yes
+ghtv		Geronimo	Sheppard	2014	yes
+ghtv		Get 'Em Up	Nickelback	2014	yes
+ghtv		Ghost Walking	Lamb of God	2012	yes
+ghtv		Giant Peach	Wolf Alice	2015	yes
+ghtv		Girl's Not Grey	AFI	2003	yes
+ghtv		Girls	The 1975	2013	yes
+ghtv		Girls & Boys	Good Charlotte	2002	yes
+ghtv		Girls, Girls, Girls	Mötley Crüe	1987	yes
+ghtv		Girls/Girls/Boys	Panic! at the Disco	2013	yes
+ghtv		Girlschool	Britny Fox	1988	yes
+ghtv		Glass Built Castles	Black Peaks	2016	yes
+ghtv		Go Down In History	Four Year Strong	2015	yes
+ghtv		Go Go Go	Sleeping with Sirens	2015	yes
+ghtv		Going to Hell	The Pretty Reckless	2014	yes
+ghtv		Going Under	Evanescence	2003	yes
+ghtv		Gold on the Ceiling	The Black Keys	2011	yes
+ghtv		Gonna Make My Own Money	Deap Vally	2013	yes
+ghtv		Good Girl	Carrie Underwood	2012	yes
+ghtv		Goodbye Agony	Black Veil Brides	2014	yes
+ghtv		Got the Time	Anthrax	1990	yes
+ghtv		Gravedigger	Architects	2014	yes
+ghtv		Greyhound	Ashley Clark	2015	yes
+ghtv		Grounds for Divorce	Elbow	2008	yes
+ghtv		Guerrilla Radio	Rage Against the Machine	1999	yes
+ghtv		Hammer to Fall	Queen	1984	yes
+ghtv		Handlebars	Flobots	2007	yes
+ghtv		Hands and Knees	Sammy Hagar	1987	yes
+ghtv		Handwritten	The Gaslight Anthem	2012	yes
+ghtv		Hangar 18	Megadeth	1990	yes
+ghtv		Hanging on the Telephone	Blondie	1978	yes
+ghtv		Harlem	New Politics	2013	yes
+ghtv		Heart and Soul	Huey Lewis and the News	1983	yes
+ghtv		Heart of Fire	Black Veil Brides	2014	yes
+ghtv		Heart of Fire (Live)	Black Veil Brides	2015	yes
+ghtv		Heartbreaker	Motörhead	2013	yes
+ghtv		Heaven	The Psychedelic Furs	1984	yes
+ghtv		Heavy Cross	Gossip	2009	yes
+ghtv		Hell Yeah	Rev Theory	2008	yes
+ghtv		Here It Comes Again	The Amazing Snakeheads	2014	yes
+ghtv		Here We Go	Lower Than Atlantis	2014	yes
+ghtv		Hey Girl	Billy Currington	2013	yes
+ghtv		High Road	Mastodon	2014	yes
+ghtv		Higher Ground	Red Hot Chili Peppers	1989	yes
+ghtv		Hit Me with Your Best Shot (Live)	Pat Benatar	1983	yes
+ghtv		Hold Back the River	James Bay	2015	yes
+ghtv		Hooligans	Issues	2013	yes
+ghtv		Hot Squash	Pulled Apart by Horses	2014	yes
+ghtv		House of the Rising Sun	Five Finger Death Punch	2013	yes
+ghtv		Hunger Strike	Temple of the Dog	1991	yes
+ghtv		Hymnals (Live)	Grizfolk	2015	yes
+ghtv		I Am Mine	Pearl Jam	2002	yes
+ghtv		I Am Santa	The Darkness	2015	yes
+ghtv		I Believe in a Thing Called Love	The Darkness	2003	yes
+ghtv		I Can't Drive 55	Sammy Hagar	1984	yes
+ghtv		I Feel Love (Every Million Miles) (Live)	The Dead Weather	2015	yes
+ghtv		I Fought the Law	The Clash	1979	yes
+ghtv		I Gotsta Get Paid	ZZ Top	2012	yes
+ghtv		I Have a Problem	Beartooth	2014	yes
+ghtv		I Like You So Much Better When You're Naked	Ida Maria	2008	yes
+ghtv		I Love You (But I Hate Your Friends)	Neon Trees	2014	yes
+ghtv		I Wanna Dance (But I Don't Know How)	Skaters	2014	yes
+ghtv		I Want It All	Queen	1989	yes
+ghtv		I Want to Break Free	Queen	1984	yes
+ghtv		I Want You to Know (ft. Selena Gomez)	Zedd	2015	yes
+ghtv		I'll Sleep When I'm Dead	Bon Jovi	1992	yes
+ghtv		I'm Good	The Mowgli's	2015	yes
+ghtv		Identity	August Burns Red	2015	yes
+ghtv		If You Can't Hang	Sleeping with Sirens	2011	yes
+ghtv		If You Want My Love	Cheap Trick	1982	yes
+ghtv		In Due Time	Killswitch Engage	2013	yes
+ghtv		In the Dark	3 Doors Down	2016	yes
+ghtv		In the End	Black Veil Brides	2013	yes
+ghtv		In the End (Live)	Black Veil Brides	2015	yes
+ghtv		In Too Deep	Sum 41	2001	yes
+ghtv		Iris	Goo Goo Dolls	1998	yes
+ghtv		Irresistible (Live)	Fall Out Boy	2015	yes
+ghtv		Issues	Escape the Fate	2010	yes
+ghtv		It Must Really Suck to Be Four Year Strong Right Now	Four Year Strong	2010	yes
+ghtv		It's About Time	Young the Giant	2014	yes
+ghtv		It's Real	Real Estate	2011	yes
+ghtv		Jekyll and Hyde	Five Finger Death Punch	2015	yes
+ghtv		Jerry Was a Race Car Driver	Primus	1991	yes
+ghtv		Jessie's Girl	Rick Springfield	1981	yes
+ghtv		Just Because	Jane's Addiction	2003	yes
+ghtv		Just Drive	Four Year Strong	2011	yes
+ghtv		Kathleen	Catfish and the Bottlemen	2014	yes
+ghtv		Keep on Swinging (Live)	Rival Sons	2015	yes
+ghtv		Keepsake	Rival State	2015	yes
+ghtv		Killing in the Name	Rage Against the Machine	1992	yes
+ghtv		King of the World	Young Rising Sons	2014	yes
+ghtv		Kiss Me Deadly	Lita Ford	1988	yes
+ghtv		Kiss This	The Struts	2014	yes
+ghtv		Kryptonite	3 Doors Down	2000	yes
+ghtv		Lazaretto	Jack White	2014	yes
+ghtv		Lazerray	TV on the Radio	2014	yes
+ghtv		Leave It Alone	Broken Bells	2014	yes
+ghtv		Left Hand Free	alt-J	2014	yes
+ghtv		Let Her Go	Passenger	2012	yes
+ghtv		Let It Rock (ft. Lil Wayne)	Kevin Rudolf	2008	yes
+ghtv		Let Me Through (Live)	The Dead Weather	2015	yes
+ghtv		Let's Go	Def Leppard	2015	yes
+ghtv		Let's Ride	Easton Corbin	2015	yes
+ghtv		Lifestyles of the Rich and Famous	Good Charlotte	2002	yes
+ghtv		Like a Stone	Audioslave	2002	yes
+ghtv		Limelight	Rush	1981	yes
+ghtv		Little Games	The Colourist	2014	yes
+ghtv		Little Talks	Of Monsters and Men	2012	yes
+ghtv		Live While We're Young	One Direction	2012	yes
+ghtv		Livin' on a Prayer	Bon Jovi	1986	yes
+ghtv		Living After Midnight	Judas Priest	1980	yes
+ghtv		Lonely Day	System of a Down	2005	yes
+ghtv		Lonely Girl	Tonight Alive	2013	yes
+ghtv		Losing My Religion	R.E.M.	1991	yes
+ghtv		Louder Than Ever	Cold War Kids	2011	yes
+ghtv		Love Don't Die	The Fray	2014	yes
+ghtv		Love Me	The 1975	2015	yes
+ghtv		Love Rears Its Ugly Head	Living Colour	1990	yes
+ghtv		Love Train	Wolfmother	2005	yes
+ghtv		Low	Cracker	1993	yes
+ghtv		Lust for Life	Iggy Pop	1977	yes
+ghtv		Lydia	Highly Suspect	2015	yes
+ghtv		Man in the Box	Alice in Chains	1990	yes
+ghtv		Me and Mary Jane	Black Stone Cherry	2014	yes
+ghtv		Medicine	Sunset Sons	2015	yes
+ghtv		Megalomaniac	Incubus	2004	yes
+ghtv		Merry Christmas, Kiss My Ass	All Time Low	2011	yes
+ghtv		Metal Health (Bang Your Head)	Quiet Riot	1983	yes
+ghtv		Metal Zone	The Vines	2014	yes
+ghtv		Misery	Soul Asylum	1995	yes
+ghtv		Miss Teen Massachusetts	Skaters	2014	yes
+ghtv		Moaning Lisa Smile	Wolf Alice	2015	yes
+ghtv		mOBSCENE	Marilyn Manson	2003	yes
+ghtv		Modern Day Cowboy	Tesla	1986	yes
+ghtv		Modzilla	Scott Weiland & The Wildabouts	2015	yes
+ghtv		Mona Lisa	Little Daylight	2014	yes
+ghtv		Money Power Fame	Don Broco	2015	yes
+ghtv		Monster	Paramore	2011	yes
+ghtv		More Than a Feeling	Boston	1976	yes
+ghtv		Most Space	Worriers	2015	yes
+ghtv		Motorcycle Emptiness	Manic Street Preachers	1992	yes
+ghtv		Mountain Sound	Of Monsters and Men	2012	yes
+ghtv		Move Along	The All-American Rejects	2005	yes
+ghtv		Move Shake Hide	Marmozets	2014	yes
+ghtv		Movies	Alien Ant Farm	2001	yes
+ghtv		Mr. Brightside	The Killers	2004	yes
+ghtv		My Apocalypse	Arch Enemy	2005	yes
+ghtv		My Friends Over You	New Found Glory	2002	yes
+ghtv		My Own Worst Enemy	Lit	1999	yes
+ghtv		My Songs Know What You Did in the Dark (Light Em Up)	Fall Out Boy	2013	yes
+ghtv		Na Na Na (Na Na Na Na Na Na Na Na Na)	My Chemical Romance	2010	yes
+ghtv		Nasty	The Prodigy	2015	yes
+ghtv		Nearly Lost You	Screaming Trees	1992	yes
+ghtv		Never Run Away	Kurt Vile	2013	yes
+ghtv		New Horizons	Flyleaf	2012	yes
+ghtv		New Moon Rising	Wolfmother	2009	yes
+ghtv		Nightmare (Live)	Avenged Sevenfold	2015	yes
+ghtv		Nine Lives	Turbowolf	2015	yes
+ghtv		No Excuses	Alice in Chains	1994	yes
+ghtv		No Rain	Blind Melon	1992	yes
+ghtv		No Shows	Gerard Way	2014	yes
+ghtv		Nobody Move, Nobody Get Hurt	We Are Scientists	2006	yes
+ghtv		Nobody Really Cares If You Don't Go to the Party	Courtney Barnett	2015	yes
+ghtv		Nothin' but a Good Time	Poison	1988	yes
+ghtv		Ocean Breathes Salty	Modest Mouse	2004	yes
+ghtv		Oh Love	Green Day	2012	yes
+ghtv		Once Bitten, Twice Shy	Great White	1989	yes
+ghtv		Painkiller	Judas Priest	1990	yes
+ghtv		Party Hard	Andrew W.K.	2001	yes
+ghtv		Party Like Tomorrow Is the End of the World	Steel Panther	2014	yes
+ghtv		Pedestrian at Best	Courtney Barnett	2015	yes
+ghtv		Pour Some Sugar on Me	Def Leppard	1987	yes
+ghtv		Pressure and Time (Live)	Rival Sons	2015	yes
+ghtv		Pretty Fly (for a White Guy)	The Offspring	1998	yes
+ghtv		Pretty Pimpin'	Kurt Vile	2015	yes
+ghtv		Priorities	Don Broco	2012	yes
+ghtv		Pumped Up Kicks	Foster the People	2011	yes
+ghtv		Purple Rage	Dilly Dally	2015	yes
+ghtv		Put Your Money On Me	The Struts	2014	yes
+ghtv		Rabbits Foot	Turbowolf	2015	yes
+ghtv		Radioactive	Kings of Leon	2010	yes
+ghtv		Raising Hell	Bullet for My Valentine	2013	yes
+ghtv		Real Wild Child (Wild One)	Iggy Pop	1986	yes
+ghtv		Red Hands	Walk off the Earth	2013	yes
+ghtv		Reincarnate	Motionless in White	2014	yes
+ghtv		Remember	Sunset Sons	2014	yes
+ghtv		Reptilia	The Strokes	2003	yes
+ghtv		Right Back at It Again	A Day to Remember	2013	yes
+ghtv		Rimbaud Eyes	Dum Dum Girls	2014	yes
+ghtv		Rip and Tear	L.A. Guns	1989	yes
+ghtv		Rise of the Fenix	Tenacious D	2012	yes
+ghtv		Rise Up (ft. Tom Morello)	Cypress Hill	2010	yes
+ghtv		Rock and Roll All Nite	Kiss	1975	yes
+ghtv		Rock Me	Great White	1987	yes
+ghtv		Rock of Ages	Def Leppard	1983	yes
+ghtv		Rock the Night	Europe	1985	yes
+ghtv		Rollercoaster	Bleachers	2014	yes
+ghtv		Rollin' and Tumblin'	The Gaslight Anthem	2014	yes
+ghtv		Rose of Sharon	Title Fight	2015	yes
+ghtv		Round and Round	Ratt	1984	yes
+ghtv		Rubberband	The Gills	2015	yes
+ghtv		Ruby Soho	Rancid	1995	yes
+ghtv		Run	COIN	2015	yes
+ghtv		Rusted Nail	In Flames	2014	yes
+ghtv		Saint Joe on the School Bus	Marcy Playground	1997	yes
+ghtv		San Francisco	The Mowgli's	2012	yes
+ghtv		Santeria	Sublime	1996	yes
+ghtv		Satellite	Rise Against	2011	yes
+ghtv		Say It Ain't So	Weezer	1994	yes
+ghtv		Say It Ain't So (Live)	Weezer	2015	yes
+ghtv		Send the Pain Below	Chevelle	2002	yes
+ghtv		Seven Nation Army	The White Stripes	2003	yes
+ghtv		Sex and Candy	Marcy Playground	1997	yes
+ghtv		Sex on Fire	Kings of Leon	2008	yes
+ghtv		Shake It Little Tina	Low Cut Connie	2015	yes
+ghtv		Shake Me	Cinderella	1986	yes
+ghtv		Shark Attack	Grouplove	2013	yes
+ghtv		She Looks So Perfect	5 Seconds of Summer	2014	yes
+ghtv		Shepherd of Fire (Live)	Avenged Sevenfold	2015	yes
+ghtv		Shiny Happy People	R.E.M.	1991	yes
+ghtv		Shockwave Supernova	Joe Satriani	2015	yes
+ghtv		Shut Up and Dance	Walk the Moon	2014	yes
+ghtv		Silvertongue	Young the Giant	2016	yes
+ghtv		Since You Been Gone	Rainbow	1979	yes
+ghtv		Sing	Ed Sheeran	2014	yes
+ghtv		Sirens	Pearl Jam	2013	yes
+ghtv		Sixteen Saltines	Jack White	2012	yes
+ghtv		Sleep Now in the Fire	Rage Against the Machine	1999	yes
+ghtv		Sling the Decks	The Crystal Method	2014	yes
+ghtv		Slumville Sunrise	Jake Bugg	2013	yes
+ghtv		So Others May Live	Atreyu	2015	yes
+ghtv		Somebody Save Me	Cinderella	1987	yes
+ghtv		Somebody to You (ft. Demi Lovato)	The Vamps	2014	yes
+ghtv		Somebody Told Me	The Killers	2004	yes
+ghtv		Something in the Water	Carrie Underwood	2014	yes
+ghtv		Something to Believe In	Young the Giant	2016	yes
+ghtv		Sometimes	Blitz Kids	2014	yes
+ghtv		Sometimes She Cries	Warrant	1989	yes
+ghtv		Sounds Like Balloons	Biffy Clyro	2013	yes
+ghtv		Spoonman	Soundgarden	1994	yes
+ghtv		Stache	Zedd	2012	yes
+ghtv		Stacy's Mom	Fountains of Wayne	2003	yes
+ghtv		Stay (Wasting Time)	Dave Matthews Band	1998	yes
+ghtv		Still Into You	Paramore	2013	yes
+ghtv		Still Waiting	Sum 41	2002	yes
+ghtv		Stone	Alice in Chains	2013	yes
+ghtv		Stricken	Disturbed	2005	yes
+ghtv		Strife	Trivium	2013	yes
+ghtv		Stroke	Lyger	2014	yes
+ghtv		Sugar, We're Goin Down	Fall Out Boy	2005	yes
+ghtv		Summer Song	Joe Satriani	1992	yes
+ghtv		Summertime Boy	Seasick Steve	2015	yes
+ghtv		Sunshine of Your Youth	Cheerleader	2015	yes
+ghtv		Supersoaker	Kings of Leon	2013	yes
+ghtv		Sweater Weather	The Neighbourhood	2013	yes
+ghtv		Sweet Remain	Vista Chino	2013	yes
+ghtv		Take a Walk	Passion Pit	2012	yes
+ghtv		Take It From Me	Kongos	2016	yes
+ghtv		Take Me Away	Blue Öyster Cult	1983	yes
+ghtv		Taken for a Fool	The Strokes	2011	yes
+ghtv		Taste It	Jake Bugg	2012	yes
+ghtv		Tears Don't Fall	Bullet for My Valentine	2006	yes
+ghtv		Teen Angst (What the World Needs Now)	Cracker	1992	yes
+ghtv		Temper Temper	Bullet for My Valentine	2013	yes
+ghtv		Thank God for Girls (Live)	Weezer	2015	yes
+ghtv		That Fire	Black Tide	2011	yes
+ghtv		That's My Kind of Night	Luke Bryan	2013	yes
+ghtv		The '59 Sound	The Gaslight Anthem	2008	yes
+ghtv		The Best Thing (That Never Happened)	We Are the In Crowd	2014	yes
+ghtv		The Blue, The Green	Lonely the Brave	2014	yes
+ghtv		The Christmas Song	The Raveonettes	2011	yes
+ghtv		The Clincher	Chevelle	2004	yes
+ghtv		The Cowboys' Christmas Ball	The Killers	2011	yes
+ghtv		The Day I Tried to Live	Soundgarden	1994	yes
+ghtv		The Fight Song	Marilyn Manson	2000	yes
+ghtv		The Final Episode (Let's Change the Channel)	Asking Alexandria	2009	yes
+ghtv		The Great Beyond	Puppy	2015	yes
+ghtv		The Kids Aren't Alright	The Offspring	1998	yes
+ghtv		The Lazy Song	Bruno Mars	2010	yes
+ghtv		The Lines	Beartooth	2014	yes
+ghtv		The Looking Glass	Dream Theater	2013	yes
+ghtv		The Ocean	Tonight Alive	2013	yes
+ghtv		The One I Love	R.E.M.	1987	yes
+ghtv		The Only Son of the Widow from Nain	Mudhoney	2013	yes
+ghtv		The Reason	Hoobastank	2003	yes
+ghtv		The Rifle's Spiral	The Shins	2012	yes
+ghtv		The River (ft. M. Shadows and Synyster Gates)	Good Charlotte	2007	yes
+ghtv		The Rock Show	Blink-182	2001	yes
+ghtv		The Struggle	Grizfolk	2014	yes
+ghtv		The Struggle (Live)	Grizfolk	2015	yes
+ghtv		The Way It Is	Tesla	1989	yes
+ghtv		The Wire	Haim	2013	yes
+ghtv		Them Bones	Alice in Chains	1992	yes
+ghtv		Through Blood and Dirt and Bone	Trivium	2013	yes
+ghtv		Through the Fire and Flames	DragonForce	2006	yes
+ghtv		Thunder Kiss '65	White Zombie	1992	yes
+ghtv		Thunder on the Mountain	Bob Dylan	2006	yes
+ghtv		Tighten Up	The Black Keys	2010	yes
+ghtv		Time to Pretend	MGMT	2007	yes
+ghtv		Tom Sawyer	Rush	1981	yes
+ghtv		Toxicity	System of a Down	2001	yes
+ghtv		Tragedy + Time	Rise Against	2014	yes
+ghtv		Tribute	Tenacious D	2001	yes
+ghtv		Troublemaker (Live)	Grizfolk	2015	yes
+ghtv		Try	Pink	2012	yes
+ghtv		Trying	Bully	2015	yes
+ghtv		Turn Up the Radio	Autograph	1984	yes
+ghtv		TV	Colleen Green	2015	yes
+ghtv		Two Cents	DAVIS	2016	yes
+ghtv		Two Fingers	Jake Bugg	2012	yes
+ghtv		Two Princes	Spin Doctors	1991	yes
+ghtv		Type	Living Colour	1990	yes
+ghtv		Uma Thurman (Live)	Fall Out Boy	2015	yes
+ghtv		Under Cover of Darkness	The Strokes	2011	yes
+ghtv		Under the Pressure	The War on Drugs	2014	yes
+ghtv		Underclass Hero	Sum 41	2007	yes
+ghtv		Undone – The Sweater Song (Live)	Weezer	2015	yes
+ghtv		Unsung	Helmet	1992	yes
+ghtv		Until the Sun Explodes	The Pains of Being Pure at Heart	2014	yes
+ghtv		Use Me	Hinder	2008	yes
+ghtv		Use Somebody	Kings of Leon	2008	yes
+ghtv		Valentine's Day	David Bowie	2013	yes
+ghtv		Victorious	Wolfmother	2015	yes
+ghtv		Victory Line	Lonely the Brave	2015	yes
+ghtv		Villain (ft. ASAP Ferg)	Liam Bailey	2014	yes
+ghtv		Violent Shiver	Benjamin Booker	2014	yes
+ghtv		Volcano Girls	Veruca Salt	1997	yes
+ghtv		Vultures and Sharks	Oceans Ate Alaska	2015	yes
+ghtv		Walking Dead Man	Black Tide	2011	yes
+ghtv		War Eternal	Arch Enemy	2014	yes
+ghtv		We Are Done	The Madden Brothers	2014	yes
+ghtv		We Are the Champions	Queen	1977	yes
+ghtv		We Built This City	Starship	1985	yes
+ghtv		We Won't Go Home	The Colourist	2014	yes
+ghtv		Weatherman	Dead Sara	2012	yes
+ghtv		What About Love	Heart	1985	yes
+ghtv		What Are You Afraid Of?	The Family Rain	2015	yes
+ghtv		What Doesn't Kill You	Jake Bugg	2013	yes
+ghtv		What You Know	Two Door Cinema Club	2010	yes
+ghtv		When Are We Waking Up?	Mallory Knox	2014	yes
+ghtv		When You Were Young	The Killers	2006	yes
+ghtv		Whirring	The Joy Formidable	2011	yes
+ghtv		Who Needs You	The Orwells	2014	yes
+ghtv		Why Am I the One	fun.	2012	yes
+ghtv		Why Don't You?	Spiders	2014	yes
+ghtv		Witchcraft	Pendulum	2010	yes
+ghtv		Working for the Weekend	Loverboy	1981	yes
+ghtv		You Better Run	Pat Benatar	1980	yes
+ghtv		You Can't Be My Girl	Darwin Deez	2013	yes
+ghtv		You Give Love a Bad Name	Bon Jovi	1986	yes
+ghtv		You Know I'm No Good	Amy Winehouse	2006	yes
+ghtv		You Only Live Once	The Strokes	2006	yes
+ghtv		You Stole the Sun from My Heart	Manic Street Preachers	1998	yes
+ghtv		You Wanna Know	Don Broco	2013	yes
+ghtv		You're Not the One	Sky Ferreira	2013	yes
+ghtv		You've Got Another Thing Comin'	Judas Priest	1982	yes
+ghtv		Your Betrayal	Bullet for My Valentine	2010	yes
+ghtv		Your Love	The Outfield	1985	yes
+ghtv		Your Love Alone Is Not Enough (ft. Nina Persson)	Manic Street Preachers	2007	yes
+ghtv		Your Rules	Andrew W.K.	2003	yes

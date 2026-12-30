@@ -3,6 +3,7 @@
 #include "song_sources.h"
 
 #include "guest_qb.h"
+#include "settings.h"
 
 #include <rex/kernel/heap.h>
 #include <rex/logging/log_category.h>
@@ -161,9 +162,12 @@ int Apply(uint8_t* base, rex::kernel::ISystemHeap* memory) {
   if (user_root.empty()) return 0;
   const std::filesystem::path file = user_root / "0000000000000000" / "41560883" / "00000002" / "gxnova-dlc-index" /
                                      "songlist_sources.txt";
-  std::error_code ec;
-  if (!std::filesystem::exists(file, ec)) return 0;
-  const File read = ReadFile(file);
+  // The menus' mod pack has the icons of the games it knows; the index's own lines come after them and win. An import makes
+  // the index's folder again, so nothing of ours can stay there.
+  File read = ReadFile(user_root / "Mods" / "new-menus" / "songlist_sources.txt");
+  File own = ReadFile(file);
+  read.changes.insert(read.changes.end(), own.changes.begin(), own.changes.end());
+  read.sources = std::move(own.sources);
   const std::vector<Change>& changes = read.changes;
   if (changes.empty() && read.sources.empty()) return 0;
   if (!base || !memory) return -1;
@@ -211,6 +215,28 @@ int Apply(uint8_t* base, rex::kernel::ISystemHeap* memory) {
   }
   if (!read.sources.empty()) changed += std::max(0, AddSources(base, memory, gh_songlist, read.sources));
   return changed;
+}
+
+int NameDownloads(uint8_t* base) {
+  if (!ghwor::GetSettings().dlc_with_its_game.Get()) return 0;
+  const std::vector<uint32_t> sources = ArrayStructs(base, GlobalArray(base, "gh_songlist"));
+  const auto find = [&](const char* crc) -> uint32_t {
+    for (const uint32_t s : sources) {
+      const uint32_t c = Component(base, s, QbKey("crc"));
+      if (c && L32(base, c + 8) == QbKey(crc)) return Component(base, s, QbKey("frontend_desc"));
+    }
+    return 0;
+  };
+  int renamed = 0;
+  for (const char* game : {"gh6", "gh5", "gh4"}) {
+    const uint32_t from = find(game), to = find((std::string(game) + "_dlc").c_str());
+    if (!from || !to) continue;
+    base[to + 2] = base[from + 2];
+    S32(base, to + 8, L32(base, from + 8));
+    ++renamed;
+  }
+  REXLOG_INFO("[song sources] {} games' downloads under their own game's name", renamed);
+  return renamed;
 }
 
 }  // namespace song_sources

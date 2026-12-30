@@ -16,5 +16,6 @@ rex::hid::IInputSystem* InputSystem();
 // above; a singer has none), or the scripts say so (SongRuns, src/widescreen.h). For NativeXRenderer's summary of the
 // song's frames (native_x_renderer::SetMainActivity, src/framerate.cpp).
 bool PlayingSong();
+void MarkSongFrame();
 
 }  // namespace ghwor

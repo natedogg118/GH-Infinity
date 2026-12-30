@@ -16,6 +16,13 @@ only when the game offers AMD FSR 3.1). Their notices:
 
 NVIDIA and DLSS are trademarks or registered trademarks of NVIDIA Corporation in the U.S. and other countries.
 
+## GHWoR-PS5
+
+The PS5 build's USB guitar reader and the steps of its guitar check (`src/ps5/guitar/`) come from [GHWoR-PS5](https://github.com/gangouskhan/GHWoR-PS5) by
+gangouskhan, another PS5 port of this project: GPL 3.0 with the same additional terms. Its report layouts rest on
+[PlasticBand](https://github.com/TheNathannator/PlasticBand) and the Linux HID contributors.
+The note rules of the Guitar Hero II import (`src/ps5/gh2_songs.cpp`) follow the same project's `gh2_midi.cpp`.
+
 ## Steamworks API
 
 `steam_api64.dll` (the Steamworks API, Copyright Valve Corporation) is shipped beside `rexsteam.exe`, the SDK's helper

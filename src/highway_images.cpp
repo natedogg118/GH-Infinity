@@ -23,6 +23,7 @@
 #include <native_x_renderer/native_x_renderer.h>
 #include "guest_qb.h"
 #include "player_choices.h"
+#include "player_gem_colors.h"
 #include "settings.h"
 #include <rex/kernel/heap.h>
 #include <rex/kernel/thread_state.h>
@@ -461,7 +462,10 @@ void GHWoRMaterialTextureHook(PPCRegister& r1, PPCRegister& r5, PPCRegister& r30
       guest_qb::QbKey("Material_Highway_p1"), guest_qb::QbKey("Material_Highway_p2"),
       guest_qb::QbKey("Material_Highway_p3"), guest_qb::QbKey("Material_Highway_p4")};
   const uint8_t* base = guest_qb::GuestBase();
-  if (!base || !r5.u32 || !r30.u32 || guest_qb::L32(base, r1.u32 + 84) != kTexture) return;
+  if (!base || !r5.u32 || !r30.u32) return;
+  const uint32_t picture = guest_qb::L32(base, r1.u32 + 84);
+  ghwor::player_gem_colors::OnTexture(r30.u32, guest_qb::L32(base, r1.u32 + 80), picture, r5.u32);
+  if (picture != kTexture) return;
   if (!ghwor::player_choices::On() || !native_x_renderer::Renders()) return;
   const auto found = std::find(kMaterials.begin(), kMaterials.end(), guest_qb::L32(base, r30.u32));
   if (found == kMaterials.end()) return;

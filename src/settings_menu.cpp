@@ -11,7 +11,8 @@
 // languages (launcher/game.cpp and the launcher's texts.cpp, compiled into the game too). A change is written into the
 // launcher's options file when the menu closes, under the launcher's names. What the game reads again takes it at once
 // (kNow) or in the next song (kNextSong); what it reads once as it starts is only written (kRestart), its setting left
-// alone: a renderer half on the new value is worse than one on the old.
+// alone: a renderer half on the new value is worse than one on the old. Sound and Cheats are the game's own values, kept
+// in its save (below).
 
 #include "settings_menu.h"
 
@@ -22,8 +23,14 @@
 #include "player_choices.h"
 #include "players.h"
 #include "settings.h"
+#include "settings_table.h"
+#include "song_buttons.h"
 #include "startup.h"
+#include "web_settings.h"
 #include "widescreen.h"
+#ifdef __PROSPERO__
+#include "ps5/guitar/guitar_screen.h"
+#endif
 
 #include "game.h"   // launcher/
 #include "texts.h"  // recomp_launcher/src/core/
@@ -42,10 +49,23 @@
 #include <atomic>
 #include <cstdlib>
 #include <map>
+#include <memory>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
+
+// A PS5's names of the buttons, as in the game menu.
+#ifdef __PROSPERO__
+#define PAD_START "OPTIONS"
+#define PAD_BACK "TOUCH PAD"
+#define PAD_OWN "TRIANGLE"  // opens the highway's menu and a player's panel: every controller has it
+#else
+#define PAD_START "START"
+#define PAD_BACK "BACK"
+#define PAD_OWN "BACK"
+#endif
 
 namespace ghwor::settings_menu {
 
@@ -131,52 +151,52 @@ struct Texts {
 const Texts& TextsFor(uint32_t language) {
   static const Texts kEnglish = {
       "Settings", "Highway", "Gameplay", "Songs' bands", "Graphics",
-      "In a song's pause, BACK opens these with the highway in view.",
-      "For everyone. Each player can choose their own hit window and picture in their panel: BACK held on the main menu.",
+      "In a song's pause, " PAD_OWN " opens these with the highway in view.",
+      "For everyone. Each player can choose their own hit window and picture in their panel: " PAD_OWN " held on the main menu.",
       "The bands and guests of the songs of other Guitar Hero games, from the characters you imported.",
       "Nothing here yet: import another Guitar Hero game's characters in the launcher.",
       "BACKGROUND", "SHAPE", "LOOK", "NOTE EFFECTS", "HIT WINDOW", "NOTES", "LYRICS", "SCREEN EFFECTS", "IMAGE",
       "Applies at once", "From the next song", "The next time you open the game",
-      "THE LAUNCHER'S SETTINGS. ANYWHERE: HOLD START + BACK"};
+      "THE LAUNCHER'S SETTINGS. ANYWHERE: HOLD " PAD_START " + " PAD_BACK ""};
   static const Texts kGerman = {
       "Einstellungen", "Highway", "Spielweise", "Bands der Songs", "Grafik",
-      "In der Pause eines Songs öffnet BACK diese Werte mit Blick auf den Highway.",
-      "Für alle. Jeder Spieler kann sein eigenes Trefferfenster und Bild in seinem Feld wählen: BACK im Hauptmenü halten.",
+      "In der Pause eines Songs öffnet " PAD_OWN " diese Werte mit Blick auf den Highway.",
+      "Für alle. Jeder Spieler kann sein eigenes Trefferfenster und Bild in seinem Feld wählen: " PAD_OWN " im Hauptmenü halten.",
       "Die Bands und Gäste der Songs anderer Guitar-Hero-Spiele, aus den importierten Charakteren.",
       "Noch nichts: Importiere im Launcher die Charaktere eines anderen Guitar Hero.",
       "HINTERGRUND", "FORM", "AUSSEHEN", "NOTENEFFEKTE", "TREFFERFENSTER", "NOTEN", "SONGTEXT", "BILDEFFEKTE", "BILD",
       "Gilt sofort", "Ab dem nächsten Song", "Beim nächsten Start des Spiels",
-      "DIE EINSTELLUNGEN DES LAUNCHERS. ÜBERALL: START + BACK HALTEN"};
+      "DIE EINSTELLUNGEN DES LAUNCHERS. ÜBERALL: " PAD_START " + " PAD_BACK " HALTEN"};
   static const Texts kFrench = {
       "Réglages", "Highway", "Jeu", "Groupes des chansons", "Graphismes",
-      "Dans la pause d'une chanson, BACK les ouvre avec le highway en vue.",
-      "Pour tout le monde. Chaque joueur peut choisir sa fenêtre de frappe et son image dans son panneau : BACK maintenu "
+      "Dans la pause d'une chanson, " PAD_OWN " les ouvre avec le highway en vue.",
+      "Pour tout le monde. Chaque joueur peut choisir sa fenêtre de frappe et son image dans son panneau : " PAD_OWN " maintenu "
       "dans le menu principal.",
       "Les groupes et les invités des chansons des autres Guitar Hero, parmi les personnages importés.",
       "Rien pour l'instant : importez dans le launcher les personnages d'un autre Guitar Hero.",
       "FOND", "FORME", "ASPECT", "EFFETS DES NOTES", "FENÊTRE DE FRAPPE", "NOTES", "PAROLES", "EFFETS D'ÉCRAN", "IMAGE",
       "S'applique aussitôt", "Dès la prochaine chanson", "Au prochain lancement du jeu",
-      "LES RÉGLAGES DU LAUNCHER. PARTOUT : MAINTENIR START + BACK"};
+      "LES RÉGLAGES DU LAUNCHER. PARTOUT : MAINTENIR " PAD_START " + " PAD_BACK ""};
   static const Texts kSpanish = {
       "Ajustes", "Highway", "Jugabilidad", "Bandas de las canciones", "Gráficos",
-      "En la pausa de una canción, BACK los abre con el highway a la vista.",
-      "Para todos. Cada jugador puede elegir su ventana de golpeo y su fondo en su panel: BACK mantenido en el menú "
+      "En la pausa de una canción, " PAD_OWN " los abre con el highway a la vista.",
+      "Para todos. Cada jugador puede elegir su ventana de golpeo y su fondo en su panel: " PAD_OWN " mantenido en el menú "
       "principal.",
       "Las bandas y los invitados de las canciones de otros Guitar Hero, con los personajes que importaste.",
       "Todavía no hay nada: importa en el launcher los personajes de otro Guitar Hero.",
       "FONDO", "FORMA", "ASPECTO", "EFECTOS DE LAS NOTAS", "VENTANA DE GOLPEO", "NOTAS", "LETRA", "EFECTOS DE PANTALLA",
       "IMAGEN", "Se aplica al momento", "Desde la próxima canción", "La próxima vez que abras el juego",
-      "LOS AJUSTES DEL LAUNCHER. EN CUALQUIER SITIO: MANTÉN START + BACK"};
+      "LOS AJUSTES DEL LAUNCHER. EN CUALQUIER SITIO: MANTÉN " PAD_START " + " PAD_BACK ""};
   static const Texts kItalian = {
       "Impostazioni", "Highway", "Gioco", "Band dei brani", "Grafica",
-      "Nella pausa di un brano, BACK le apre con l'highway in vista.",
-      "Per tutti. Ogni giocatore può scegliere la sua finestra di colpo e il suo sfondo nel suo pannello: BACK tenuto "
+      "Nella pausa di un brano, " PAD_OWN " le apre con l'highway in vista.",
+      "Per tutti. Ogni giocatore può scegliere la sua finestra di colpo e il suo sfondo nel suo pannello: " PAD_OWN " tenuto "
       "premuto nel menu principale.",
       "Le band e gli ospiti dei brani degli altri Guitar Hero, dai personaggi importati.",
       "Ancora niente: importa nel launcher i personaggi di un altro Guitar Hero.",
       "SFONDO", "FORMA", "ASPETTO", "EFFETTI DELLE NOTE", "FINESTRA DI COLPO", "NOTE", "TESTO", "EFFETTI SCHERMO",
       "IMMAGINE", "Si applica subito", "Dal prossimo brano", "Alla prossima apertura del gioco",
-      "LE IMPOSTAZIONI DEL LAUNCHER. OVUNQUE: TIENI PREMUTI START + BACK"};
+      "LE IMPOSTAZIONI DEL LAUNCHER. OVUNQUE: TIENI PREMUTI " PAD_START " + " PAD_BACK ""};
   switch (language) {
     case 3:
       return kGerman;
@@ -232,40 +252,6 @@ bool SameValue(const std::string& a, const std::string& b) {
   return !*end_a && !*end_b && x == y;
 }
 
-// The launcher's help of a choice: a text, or "all|the first value|the second...", what each one does.
-std::pair<std::string, std::vector<std::string>> SplitHelp(const char* help) {
-  std::vector<std::string> parts;
-  std::string_view rest = help ? help : "";
-  for (size_t at; (at = rest.find('|')) != std::string_view::npos; rest.remove_prefix(at + 1)) {
-    parts.emplace_back(rest.substr(0, at));
-  }
-  parts.emplace_back(rest);
-  std::string all = std::move(parts.front());
-  parts.erase(parts.begin());
-  return {std::move(all), std::move(parts)};
-}
-
-// A switch on, or a choice away from its default (the perspective, for the notes' speed).
-bool IsOn(const std::string& key) {
-  for (const game::Choice& choice : game::kChoices) {
-    if (key == choice.cvar) return !SameValue(Value(key, choice.default_value), choice.default_value);
-  }
-  for (const game::Toggle& toggle : game::kToggles) {
-    if (key == toggle.cvar) return Value(key, toggle.default_value ? "true" : "false") == "true";
-  }
-  return true;
-}
-
-// Whether the launcher would have a choice's row open.
-bool ChoiceShown(const game::Choice& choice) {
-  if (choice.needs && !IsOn(choice.needs)) return false;
-  // Governed by a preset: the player's own only with Custom.
-  if (choice.preset && Value(choice.preset, "") != game::kPresetCustom) return false;
-  if (!choice.shown_row) return true;
-  const std::string shown = "|" + std::string(choice.shown_values) + "|";
-  return shown.find("|" + Value(choice.shown_row, "") + "|") != std::string::npos;
-}
-
 Row Group(const char* label) {
   Row row;
   row.kind = Row::Kind::kGroup;
@@ -276,7 +262,7 @@ Row Group(const char* label) {
 // Rows from the launcher's tables and texts.
 class Builder {
  public:
-  Builder(uint32_t language, const Texts& t) : t_(t), texts_(game::GameTextsFor(language)) {}
+  explicit Builder(const Texts& t) : t_(t) {}
 
   const char* WhenText(When when) const {
     return when == When::kNow ? t_.now : when == When::kNextSong ? t_.next_song : t_.restart;
@@ -291,13 +277,8 @@ class Builder {
     row.label = label;
     row.hint = hint ? hint : "";
     row.when = WhenText(when);
-    auto [all, each] = SplitHelp(help ? help : hint);
-    row.help = std::move(all);
-    if (!each.empty()) {
-      row.value_help = [each = std::move(each)](int32_t index) {
-        return index >= 0 && size_t(index) < each.size() ? each[size_t(index)] : std::string();
-      };
-    }
+    const std::string_view all = help ? help : hint ? hint : "";
+    row.help = std::string(all.substr(0, all.find('|')));
     row.values = std::move(names);
     const auto index_of = [values](const std::string& value) {
       const auto found =
@@ -315,193 +296,147 @@ class Builder {
     return row;
   }
 
-  // A row of the launcher's tables by its key, shown where the launcher would have it open.
-  Row Option(std::string_view key, When when, void (*apply)() = nullptr) const {
-    for (size_t i = 0; i < game::kToggles.size(); ++i) {
-      const game::Toggle& toggle = game::kToggles[i];
-      if (key != toggle.cvar) continue;
-      Row row;
-      row.kind = Row::Kind::kSwitch;
-      row.label = texts_.toggles[2 * i];
-      row.hint = texts_.toggles[2 * i + 1];
-      row.help = texts_.toggle_help[i] ? texts_.toggle_help[i] : texts_.toggles[2 * i + 1];
-      row.when = WhenText(when);
-      const std::string name = toggle.cvar;
-      const bool on = toggle.default_value;
-      row.default_index = on ? 1 : 0;
-      row.get = [name, on] { return Value(name, on ? "true" : "false") == "true" ? 1 : 0; };
-      row.set = [name, when, apply](int32_t value) { Set(name, value ? "true" : "false", false, when, apply); };
-      if (toggle.needs) row.shown = [needs = std::string(toggle.needs)] { return IsOn(needs); };
-      return row;
-    }
-    for (size_t i = 0; i < game::kChoices.size(); ++i) {
-      const game::Choice& choice = game::kChoices[i];
-      if (key != choice.cvar) continue;
-      std::vector<std::string> values, names;
-      for (size_t v = 0; v < choice.values.size(); ++v) {
-        values.emplace_back(choice.values[v]);
-        const char* name = v < texts_.choice_values[i].size() ? texts_.choice_values[i][v] : nullptr;
-        names.push_back(name ? std::string(name) : std::string(choice.values[v]) + choice.suffix);
-      }
-      Row row = Choice(choice.cvar, std::move(values), std::move(names), choice.default_value, choice.quoted,
-                       texts_.choices[2 * i], texts_.choices[2 * i + 1], texts_.choice_help[i], when, apply);
-      row.shown = [&choice] { return ChoiceShown(choice); };
-      return row;
-    }
-    REXLOG_WARN("[settings menu] {} is not in the launcher's tables", key);
-    return {};
-  }
-
  private:
   const Texts& t_;
-  const game::GameTexts& texts_;
 };
 
-// --- The sections.
+// --- The sections, from the table both places have (src/settings_table.cpp): values read and written by
+// src/web_settings.cpp.
 
-// Not in a song: its pause has the highway's own menu (BACK, src/ingame_menu.cpp), with the highway in view.
-Section HighwaySection(const Builder& b, const Texts& t, uint32_t language) {
-  Section section;
-  section.title = t.highway;
-  section.subtitle = player_choices::On() ? t.own_sub : t.highway_sub;
-  std::vector<Row> pictures = ingame_menu::PictureRows(language);
-  if (!pictures.empty()) section.rows.push_back(Group(t.background));
-  for (Row& row : pictures) {
-    row.when = t.now;
-    section.rows.push_back(std::move(row));
-  }
-  constexpr auto kShape = [] { ingame_menu::ApplyHighway(Highway::kShape); };
-  constexpr auto kLook = [] { ingame_menu::ApplyHighway(Highway::kLook); };
-  section.rows.push_back(Group(t.shape));
-  for (const char* key : {"ghwor_highway_scale", "ghwor_highway_width", "ghwor_highway_length",
-                          "ghwor_highway_perspective", "ghwor_highway_keep_speed"}) {
-    section.rows.push_back(b.Option(key, When::kNextSong, kShape));
-  }
-  section.rows.push_back(Group(t.look));
-  section.rows.push_back(b.Option("ghwor_highway_opacity", When::kNextSong, kLook));
-  section.rows.push_back(Group(t.effects));
-  for (const char* key : {"ghwor_fx_hit_burst", "ghwor_fx_star_power_burst", "ghwor_fx_sustain", "ghwor_fx_open_note"}) {
-    section.rows.push_back(b.Option(key, When::kNow));
-  }
-  return section;
-}
+namespace table = settings_table;
 
-Section GameplaySection(const Builder& b, const Texts& t) {
-  Section section;
-  section.title = t.gameplay;
-  if (player_choices::On()) section.subtitle = t.own_sub;
-  section.rows.push_back(Group(t.hit_window));
-  for (const char* key : {"ghwor_hit_preset", "ghwor_hit_window", "ghwor_hit_window_ms", "ghwor_hit_window_min_ms",
-                          "ghwor_strum_leniency_ms", "ghwor_strum_miss_overstrum", "ghwor_anti_ghosting",
-                          "ghwor_infinite_front_end", "ghwor_hit_window_centered"}) {
-    section.rows.push_back(b.Option(key, When::kNow));
-  }
-  section.rows.push_back(b.Option("ghwor_hit_window_band", When::kRestart));
-  section.rows.push_back(Group(t.notes));
-  section.rows.push_back(b.Option("ghwor_sustain_leniency_ms", When::kNow));
-  section.rows.push_back(Group(t.lyrics));
-  for (const char* key : {"ghwor_show_lyrics", "ghwor_lyrics_size"}) {
-    section.rows.push_back(b.Option(key, ingame_menu::SongPaused() ? When::kNow : When::kNextSong,
-                                    [] { ingame_menu::ApplyHighway(Highway::kLyrics); }));
-  }
-  for (const char* key : {"ghwor_lyrics_font", "ghwor_lyrics_color", "ghwor_lyrics_outline"}) {
-    section.rows.push_back(b.Option(key, When::kNow, [] { lyrics::LookChanged(); }));
-  }
-  section.rows.push_back(Group("HUD"));  // so in every language
-  section.rows.push_back(b.Option("ghwor_song_time", When::kNow,
-                                  [] { SetInt("ghwor_song_time", GetSettings().song_time.Get() ? 1 : 0); }));
-  return section;
-}
-
-// Custom Settings' Special Characters (src/custom_settings.cpp), from the same globals: the scripts read them at each
-// song, and $ghwor_cs_save has them written into the options file.
-Section BandsSection(const Texts& t) {
-  Section section;
-  section.title = t.bands;
-  const uint8_t* base = guest_qb::GuestBase();
-  const uint32_t array = base ? guest_qb::GlobalArray(base, "ghwor_cs_character_rows") : 0;
-  const std::vector<uint32_t> rows = array ? guest_qb::ArrayStructs(base, array) : std::vector<uint32_t>();
-  if (rows.empty()) {
-    Row none;
-    none.label = t.bands_none;
-    section.rows.push_back(std::move(none));
-    return section;
-  }
-  section.subtitle = t.bands_sub;
-  const std::map<std::string, std::string> texts = custom_settings::MenuTexts();
-  const auto text = [&texts](const char* key) {
-    const auto found = texts.find(key);
-    return found == texts.end() ? std::string() : found->second;
-  };
-  // "Band of %a: %b" without its value, for the row's label.
-  const auto label = [&text](const char* key, const std::string& name) {
-    std::string out = text(key);
-    const char* const value = out.find("%b") != std::string::npos ? "%b" : "%a";
-    if (const size_t at = out.find(value); at != std::string::npos) out.erase(at);
-    while (!out.empty() && (out.back() == ' ' || out.back() == ':')) out.pop_back();
-    if (const size_t at = out.find("%a"); at != std::string::npos) out.replace(at, 2, name);
-    return out;
-  };
-  const auto choice = [&](std::string row_label, const std::string& global, const std::vector<uint32_t>& values,
-                          std::vector<std::string> names) {
-    Row row;
-    row.kind = Row::Kind::kChoice;
-    row.label = std::move(row_label);
-    row.values = std::move(names);
-    row.help = t.bands_sub;
-    row.when = t.next_song;
-    row.get = [global, values] {
-      const auto found = std::find(values.begin(), values.end(), uint32_t(GetInt(global)));
-      return found == values.end() ? 0 : int32_t(found - values.begin());
-    };
-    row.set = [global, values](int32_t index) {
-      if (index < 0 || size_t(index) >= values.size()) return;
-      SetInt(global, values[size_t(index)]);
-      SetInt("ghwor_cs_save", 1);
-    };
-    section.rows.push_back(std::move(row));
-  };
-  const auto key = [](std::string_view name) { return guest_qb::QbKey(name); };
-  choice(label("who", ""), "imported_auto_assign", {key("all"), key("bots"), key("off")},
-         {text("who_all"), text("who_bots"), text("who_off")});
-  for (const uint32_t row : rows) {
-    const auto field = [&](const char* name) {
-      const uint32_t c = guest_qb::Component(base, row, guest_qb::QbKey(name));
-      return c ? guest_qb::L32(base, c + 8) : 0u;
-    };
-    const uint32_t kind = field("kind"), id = field("game"), wide = field("name");
-    if (!id || !wide) continue;
-    const std::string game_id = reinterpret_cast<const char*>(base + id);
-    std::string name;  // ASCII (src/imported_characters.cpp's kGames), a big-endian UTF-16 unit a letter
-    for (uint32_t at = wide; name.size() < 64 && (base[at] || base[at + 1]); at += 2) name += char(base[at + 1]);
-    if (kind == key("band")) {
-      std::vector<uint32_t> values = {key("off"), key("normal"), key("alternate")};
-      std::vector<std::string> names = {text("v_off"), text("v_normal"), text(game_id == "ghm" ? "v_80s" : "v_young")};
-      if (game_id == "ghm") {
-        values.push_back(key("zombie"));
-        names.push_back(text("v_zombie"));
-      }
-      choice(label("band_row", name), "imported_band_look_now_" + game_id, values, std::move(names));
-    } else if (kind == key("guests")) {
-      choice(label("guests_row", name), "imported_guests_now_" + game_id, {0, 1}, {text("v_off"), text("v_on")});
-    } else if (kind == key("kit")) {
-      choice(label("kit_row", name), "imported_kit_now_ghvh", {1, 2, 3, 4, 5}, {"1", "2", "3", "4", "5"});
+// English names of the table's choices; a switch, a choice or, for lists of stages and characters, a line that opens them.
+void AddRow(Section& section, const Texts& t, const table::Row& entry, const std::shared_ptr<bool>& open) {
+  if (!web_settings::Has(entry)) return;
+  const std::string_view values = entry.values;
+  const char* const when = entry.when == table::When::kNow       ? t.now
+                           : entry.when == table::When::kNextSong ? t.next_song
+                                                                  : t.restart;
+  const auto shown = [&entry, open] { return (!open || *open) && web_settings::Shown(entry); };
+  if (values == "@list") {
+    const std::vector<web_settings::Item> items = web_settings::Items(entry.name);
+    if (items.empty()) return;
+    // The ids that are off, as the row's switches have them now.
+    const auto off = std::make_shared<std::set<std::string>>();
+    const std::string now = web_settings::Read(entry);
+    for (size_t at = 0; at < now.size();) {
+      const size_t end = std::min(now.find('|', at), now.size());
+      if (end > at) off->insert(now.substr(at, end - at));
+      at = end + 1;
     }
+    const auto list = std::make_shared<bool>(false);
+    Row head;
+    head.kind = Row::Kind::kButton;
+    head.label = entry.label;
+    head.hint = std::to_string(std::count_if(items.begin(), items.end(),
+                                             [&](const web_settings::Item& item) { return !off->contains(item.id); })) +
+                " of " + std::to_string(items.size()) + " on";
+    head.help = std::string(entry.help) + " Press to open or close the list.";
+    head.when = when;
+    head.shown = shown;
+    head.press = [list] { *list = !*list; };
+    section.rows.push_back(std::move(head));
+    std::string group;
+    for (const web_settings::Item& item : items) {
+      if (item.group != group && !item.group.empty()) {
+        Row title = Group(item.group.c_str());
+        title.shown = [list, shown] { return *list && shown(); };
+        section.rows.push_back(std::move(title));
+      }
+      group = item.group;
+      Row row;
+      row.kind = Row::Kind::kSwitch;
+      row.label = item.name;
+      row.help = entry.help;
+      row.when = when;
+      row.default_index = 1;
+      row.shown = [list, shown] { return *list && shown(); };
+      row.get = [off, id = item.id] { return off->contains(id) ? 0 : 1; };
+      row.set = [off, id = item.id, &entry](int32_t value) {
+        if (value) off->erase(id);
+        else off->insert(id);
+        std::string all;
+        for (const std::string& one : *off) all += (all.empty() ? "" : "|") + one;
+        web_settings::Write(entry, all);
+      };
+      section.rows.push_back(std::move(row));
+    }
+    return;
   }
-  return section;
+  std::vector<web_settings::Choice> choices = web_settings::ChoicesOf(entry);
+  const std::string standard = web_settings::Default(entry);
+  // One that is not of the row's steps (a measured lag, two keys for a button) stays in it.
+  const auto keep = [&](const std::string& value) {
+    if (std::any_of(choices.begin(), choices.end(),
+                    [&](const web_settings::Choice& c) { return SameValue(c.value, value); })) {
+      return;
+    }
+    web_settings::Choice extra{value, value + entry.unit};
+    if (values == "@keys") {
+      extra.text.clear();
+      for (size_t at = 0; at < value.size();) {
+        const size_t end = std::min(value.find(',', at), value.size());
+        const std::string key = value.substr(at, end - at);
+        const auto found = std::find_if(choices.begin(), choices.end(),
+                                        [&](const web_settings::Choice& c) { return c.value == key; });
+        extra.text += (extra.text.empty() ? "" : " / ") + (found == choices.end() ? key : found->text);
+        at = end + 1;
+      }
+      if (extra.text.empty()) extra.text = "None";
+      choices.insert(choices.begin(), std::move(extra));
+      return;
+    }
+    const double number = std::strtod(value.c_str(), nullptr);
+    const auto after = std::find_if(choices.begin(), choices.end(), [&](const web_settings::Choice& c) {
+      return std::strtod(c.value.c_str(), nullptr) > number;
+    });
+    choices.insert(after, std::move(extra));
+  };
+  // The game's own values come a moment after the menu opens, so theirs are not looked at here.
+  const bool lag = std::string_view(entry.name).starts_with("game.lag_");
+  if (values == "@keys") {
+    std::vector<web_settings::Choice> single = choices;
+    keep(standard);
+    if (web_settings::Read(entry) != standard) keep(web_settings::Read(entry));
+  }
+  Row row;
+  row.kind = values.empty() ? Row::Kind::kSwitch : Row::Kind::kChoice;
+  row.label = entry.label;
+  row.help = entry.help;
+  row.when = when;
+  row.shown = shown;
+  std::vector<std::string> raw;
+  for (const web_settings::Choice& choice : choices) {
+    raw.push_back(choice.value);
+    if (row.kind == Row::Kind::kChoice) row.values.push_back(choice.text);
+  }
+  const auto index_of = [raw, lag](const std::string& value) {
+    for (size_t i = 0; i < raw.size(); ++i) {
+      if (SameValue(raw[i], value)) return int32_t(i);
+    }
+    if (!lag) return -1;
+    // A measured lag between two steps: the nearest.
+    int32_t best = 0;
+    for (size_t i = 0; i < raw.size(); ++i) {
+      if (std::abs(std::atoi(raw[i].c_str()) - std::atoi(value.c_str())) <
+          std::abs(std::atoi(raw[size_t(best)].c_str()) - std::atoi(value.c_str()))) {
+        best = int32_t(i);
+      }
+    }
+    return best;
+  };
+  row.default_index = index_of(standard);
+  row.get = [&entry, index_of] { return std::max(0, index_of(web_settings::Read(entry))); };
+  row.set = [&entry, raw](int32_t index) {
+    if (index >= 0 && size_t(index) < raw.size()) web_settings::Write(entry, raw[size_t(index)]);
+  };
+  section.rows.push_back(std::move(row));
 }
 
-Section GraphicsSection(const Builder& b, const Texts& t, const launcher::Texts& l) {
-  Section section;
-  section.title = t.graphics;
-  section.rows.push_back(Group(t.screen_effects));
-  for (const char* key : {"ghwor_fx_bloom", "ghwor_fx_color", "ghwor_fx_grain", "ghwor_fx_vignette",
-                          "ghwor_fx_depth_of_field_strength", "ghwor_fx_motion_blur_strength"}) {
-    section.rows.push_back(b.Option(key, When::kNow));
-  }
+// Only where the native renderer draws the game (not on a PS5).
+void AddRenderer(Section& section, const Builder& b, const Texts& t, const launcher::Texts& l) {
+  if (!native_x_renderer::Renders()) return;
   section.rows.push_back(Group(t.image));
-  section.rows.push_back(b.Option("ghwor_scene_every_frame", When::kRestart));
-  if (!native_x_renderer::Renders()) return section;
   // The launcher's Graphics page: NativeXRenderer reads them as it starts. With DLSS or FSR 3.1 the antialiasing is
   // theirs, chosen in the launcher.
   const std::string antialiasing = Value("native_x_renderer_antialiasing", "smaa");
@@ -523,27 +458,104 @@ Section GraphicsSection(const Builder& b, const Texts& t, const launcher::Texts&
                                   When::kRestart));
   section.rows.push_back(b.Choice("anisotropic_override", {"0", "2", "3", "4", "5"}, {l.off, "2×", "4×", "8×", "16×"},
                                   "5", false, l.anisotropic, l.anisotropic_hint, nullptr, When::kRestart));
-  return section;
 }
+
+// Which section the next opening starts in: "sound" from a song's pause, else none.
+std::atomic<const char*> g_start{nullptr};
 
 rex::ui::GameMenuPage Build(uint32_t language) {
   const Texts& t = TextsFor(language);
+  SetInt("ghwor_set_ask", 1);
   g_file = ingame_menu::ReadOptions();
-  const Builder builder(language, t);
+  const char* const start = g_start.exchange(nullptr);
+  const bool song = InSong();
   rex::ui::GameMenuPage page;
-  page.eyebrow = "GHWoR: ULTIMATE EDITION";
+  page.eyebrow = "GH: INFINITY";
   page.title = t.title;
-  if (!InSong()) page.sections.push_back(HighwaySection(builder, t, language));
-  page.sections.push_back(GameplaySection(builder, t));
-  page.sections.push_back(BandsSection(t));
-  page.sections.push_back(GraphicsSection(builder, t, launcher::TextsFor(language)));
-  REXLOG_INFO("[settings menu] opened{}", !InSong() ? "" : PartyPlay() ? " in Party Play" : " over a song's pause");
+  std::string_view id;
+  std::shared_ptr<bool> open;  // the fold the rows are in
+  bool in = false;             // the section is shown
+  const auto rows = table::Table();
+  for (size_t i = 0; i < rows.size(); ++i) {
+    const table::Row& entry = rows[i];
+    if (entry.kind == table::Kind::kHeading) {
+      if (in && id == "graphics") AddRenderer(page.sections.back(), Builder(t), t, launcher::TextsFor(language));
+      id = entry.name;
+      open.reset();
+      // Not in a song: its pause has the highway's own menu (BACK, src/ingame_menu.cpp), with the highway in view, and
+      // the notes are made as it starts.
+      in = !song || (id != "highway" && id != "cheats");
+      if (!in) continue;
+      Section section;
+      section.title = entry.label;
+      section.subtitle = (id == "highway" || id == "gameplay") && player_choices::On() ? t.own_sub : entry.help;
+      if (start && id == start) page.start_section = int32_t(page.sections.size());
+      page.sections.push_back(std::move(section));
+      continue;
+    }
+    if (!in) continue;
+    Section& section = page.sections.back();
+    if (entry.kind == table::Kind::kRow) {
+      AddRow(section, t, entry, open);
+      continue;
+    }
+    if (entry.kind == table::Kind::kAction) {
+      if (std::string_view(entry.name) == "pad_default") {
+        Row row;
+        row.kind = Row::Kind::kButton;
+        row.label = entry.label;
+        row.help = entry.help;
+        row.press = [] {
+          for (const table::Row& one : table::Table()) {
+            if (one.kind == table::Kind::kRow && std::string_view(one.name).starts_with(song_buttons::kPrefix)) {
+              web_settings::Write(one, web_settings::Default(one));
+            }
+          }
+        };
+        section.rows.push_back(std::move(row));
+        continue;
+      }
+#ifdef __PROSPERO__
+      if (song) continue;
+      Row row;
+      row.kind = Row::Kind::kButton;
+      row.label = entry.label;
+      row.help = entry.help;
+      row.press = [] {
+        guitar_screen::Open();
+        if (rex::ui::IUISystem* ui = g_ui.load(std::memory_order_acquire)) ui->CloseSettingsMenu();
+      };
+      section.rows.push_back(std::move(row));
+#endif
+      continue;
+    }
+    open.reset();
+    // Shown while a row after it is.
+    std::vector<const table::Row*> after;
+    for (size_t k = i + 1; k < rows.size() && rows[k].kind == table::Kind::kRow; ++k) {
+      if (web_settings::Has(rows[k])) after.push_back(&rows[k]);
+    }
+    const auto any = [after] {
+      return std::any_of(after.begin(), after.end(), [](const table::Row* row) { return web_settings::Shown(*row); });
+    };
+    Row title = Group(entry.label);
+    title.shown = any;
+    if (entry.kind == table::Kind::kFold) {
+      open = std::make_shared<bool>(false);
+      title.kind = Row::Kind::kButton;
+      title.help = "Press to open or close.";
+      title.press = [open] { *open = !*open; };
+    }
+    section.rows.push_back(std::move(title));
+  }
+  REXLOG_INFO("[settings menu] opened{}", !song ? "" : PartyPlay() ? " in Party Play" : " over a song's pause");
   return page;
 }
 
 void Closed() {
   ingame_menu::Save();  // the pictures' rows are its own
   ingame_menu::SaveOptions(std::exchange(g_changed, {}));
+  if (GetInt("ghwor_set_save") == 1) SetInt("ghwor_set_save", 2);  // ghwor_set_watch has the game save it
 }
 
 // F1, where the menu may open at once.
@@ -583,27 +595,47 @@ void Register(rex::ui::IUISystem& ui) {
   REXLOG_INFO("[settings menu] START + BACK held, or F1, opens the settings (ghwor.settings_menu = false turns it off)");
 }
 
-uint32_t GlobalsBytes() { return 4 * 20 + 512; }
+// Sound and Cheats, the game's own, and the first player's lag and lefty modes. The game keeps the values in its save and
+// its players' info, so its scripts read and set them (ghwor_set_watch, src/imported_scripts.cpp): asked for as the menu
+// opens, each change marked in $ghwor_set_todo (src/web_settings.cpp).
+constexpr uint32_t kVolumes = 9;  // the ninth: the microphone's EQ
+constexpr uint32_t kCheats = 17;  // ghwor_set_cheat_names' order
+constexpr uint32_t kPlayer = 4;   // the audio lag, the video lag, lefty guitar, lefty drums
+
+uint32_t GlobalsBytes() { return 4 * 20 + 512 + 6 * 20 + 4 * 16 + 4 * (2 * (kVolumes + kCheats + kPlayer)); }
 
 void SetGlobals(uint8_t* base, guest_qb::Arena& arena) {
   using guest_qb::QbKey;
   using guest_qb::SetGlobal;
   const Texts& t = TextsFor(SettingValue<uint32_t>("kernel.user_language", 1));
-  const bool ok = SetGlobal(base, arena, QbKey("ghwor_settings_on"), guest_qb::kTypeInteger,
+  const auto zeros = [&](const char* name, uint32_t count) {
+    return SetGlobal(base, arena, QbKey(name), guest_qb::kTypeArray,
+                     guest_qb::MakeArray(base, arena, guest_qb::kTypeInteger, std::vector<uint32_t>(count, 0), 0));
+  };
+  const bool ok = zeros("ghwor_set_volumes", kVolumes) && zeros("ghwor_set_cheats", kCheats) &&
+                  zeros("ghwor_set_player", kPlayer) && zeros("ghwor_set_todo", kVolumes + kCheats + kPlayer) &&
+                  SetGlobal(base, arena, QbKey("ghwor_set_ask"), guest_qb::kTypeInteger, 0) &&
+                  SetGlobal(base, arena, QbKey("ghwor_set_dirty"), guest_qb::kTypeInteger, 0) &&
+                  SetGlobal(base, arena, QbKey("ghwor_set_save"), guest_qb::kTypeInteger, 0) &&
+                  SetGlobal(base, arena, QbKey("ghwor_settings_on"), guest_qb::kTypeInteger,
                             GetSettings().settings_menu.Get() ? 1 : 0) &&
                   SetGlobal(base, arena, QbKey("ghwor_settings_open"), guest_qb::kTypeInteger, 0) &&
                   SetGlobal(base, arena, QbKey("ghwor_settings_text"), guest_qb::kTypeWideString,
-                            guest_qb::GuestWideString(base, arena, "Ultimate Edition")) &&
+                            guest_qb::GuestWideString(base, arena, "Infinity")) &&
                   SetGlobal(base, arena, QbKey("ghwor_settings_help"), guest_qb::kTypeWideString,
                             guest_qb::GuestWideString(base, arena, t.item_help));
   if (!ok) REXLOG_WARN("[settings menu] the scripts' globals not made: no item in Options");
 }
 
+bool OnMenu() { return MayOpen() && !InSong(); }
+void KeepMenu() { SetInt("ghwor_slots_busy", 1); }
+
 void OnMainFrame() {
   rex::ui::IUISystem* ui = g_ui.load(std::memory_order_acquire);
   if (!ui) return;
-  if (GetInt("ghwor_settings_open") == 1) {
+  if (const int32_t open = GetInt("ghwor_settings_open"); open == 1 || open == 2) {
     SetInt("ghwor_settings_open", 0);
+    g_start = open == 2 ? "sound" : nullptr;
     ui->OpenSettingsMenu(0);
   }
   if (!ui->IsSettingsMenuOpen()) return;

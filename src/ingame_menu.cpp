@@ -20,12 +20,14 @@
 #include "gem_colors.h"
 #include "guest_call.h"
 #include "guest_qb.h"
+#include "phone_page.h"
 #include "highway_images.h"
 #include "hit_window_band.h"
 #include "lyrics.h"
 #include "mods.h"
 #include "player_choices.h"
 #include "player_gem_colors.h"
+#include "safe_file.h"
 #include "settings.h"
 #include <native_x_renderer/native_x_renderer.h>
 #include <rex/kernel/title_runtime.h>
@@ -292,22 +294,9 @@ void WriteOptions(std::map<std::string, std::string> changed) {
   }
   std::string out;
   for (const std::string& line : lines) out += line + newline;
-  std::filesystem::path temporary = path;
-  temporary += ".tmp";
-  {
-    std::ofstream file(temporary, std::ios::binary | std::ios::trunc);
-    file << out;
-    if (!file.flush()) {
-      REXLOG_WARN("[ingame menu] {} not written: the values stay for this session ({})", temporary.string(), summary);
-      return;
-    }
-  }
-  std::error_code error;
-  std::filesystem::rename(temporary, path, error);
-  if (error) {
-    REXLOG_WARN("[ingame menu] {} not replaced ({}): the values stay for this session ({})", path.string(),
-                error.message(), summary);
-    std::filesystem::remove(temporary, error);
+  // Without a previous one: the SDK reads this file, and would not look for it.
+  if (const std::string error = ghwor::safe_file::Replace(path, out, false); !error.empty()) {
+    REXLOG_WARN("[ingame menu] {} not written ({}): the values stay for this session ({})", path.string(), error, summary);
     return;
   }
   REXLOG_INFO("[ingame menu] {}: {}", path.filename().string(), summary);
@@ -558,6 +547,7 @@ rex::ui::GameMenuPage BuildPage(uint32_t language) {
 
   page.rows.push_back(Group(t.group_look));
   if (player_choices::On() && player_gem_colors::Ready()) {
+    page.rows.push_back(player_choices::LaneStyleRow(g_opener, language));
     page.rows.push_back(player_choices::NoteColorsRow(g_opener, language));
   }
   page.rows.push_back(ShapeRow(t.opacity, kOpacities, s.highway_opacity, "ghwor_highway_opacity", 100, true));
@@ -613,6 +603,7 @@ rex::ui::GameMenuPage BuildPage(uint32_t language) {
       if (player_choices::On()) {
         player_choices::SetPicture(g_opener, player_choices::kOriginal);
         player_choices::SetNoteColors(g_opener, gem_colors::kGameColors);
+        player_choices::SetLaneStyle(g_opener, player_choices::kClassic);
       } else if (Change(s.highway_image, std::string(), "ghwor_highway_image", "\"\"")) {
         highway::Reconfigure();
       }
@@ -783,6 +774,28 @@ std::map<std::string, std::string> ReadOptions() {
 
 void SaveOptions(std::map<std::string, std::string> values) { WriteOptions(std::move(values)); }
 
+void Apply(std::string_view name) {
+  if (name == "highway_scale" || name == "highway_width" || name == "highway_length" || name == "highway_perspective" ||
+      name == "highway_keep_speed") {
+    ApplyShape();
+  } else if (name == "highway_opacity") {
+    ApplyLook();
+  } else if (name == "highway_image") {
+    if (native_x_renderer::Renders()) highway::Reconfigure();
+    else ApplyLook();
+  } else if (name == "lane_style") {
+    player_choices::LauncherChanged();
+  } else if (name == "highway_dim") {
+    highway::Reconfigure();
+  } else if (name == "lyrics_size" || name == "show_lyrics") {
+    ApplyLyrics();
+  } else if (name == "lyrics_font" || name == "lyrics_color" || name == "lyrics_outline") {
+    lyrics::LookChanged();
+  } else if (name == "song_time") {
+    SetInt("ghwor_song_time", GetSettings().song_time.Get() ? 1 : 0);
+  }
+}
+
 void OnMainFrame(PPCRegister& r1) {
   // The shape changed with no highway paused (the settings menu): the next song's highways are made with it, and the
   // targets the game works out once a session (init_morph_targets) again then.
@@ -829,7 +842,19 @@ void Register(rex::ui::IUISystem& ui, const std::filesystem::path& options_path)
     config.button = rex::hid::kPadBack;
     config.hold_seconds = 0.0f;  // BACK does nothing in the pause menu: its press opens ours
     config.dim = 0.0f;           // the highway behind is what the rows change
+#ifdef __PROSPERO__
+    // Neither device has a button named BACK, and some have none that acts as it (docs/PS5.md, controllers without a
+    // touch pad).
+    config.card_label = "Highway settings";
+    config.card_rows = {{"Guitar", "YELLOW FRET"}, {"Controller", "TRIANGLE"}};
+    config.other_button = rex::hid::kPadY;  // the pause has no use for it, and every controller has it
+    if (const std::string address = phone_page::Address(); !address.empty()) {
+      config.card_rows.push_back({"Phone", address});
+      config.card_rows.push_back({"Phone PIN", phone_page::Pin()});
+    }
+#else
     config.card_label = "Highway";
+#endif
     ui.SetGameMenu(std::move(config));
     REXLOG_INFO("[ingame menu] BACK in a song's pause opens the highway's menu (ui.game_menu = false turns it off)");
   });

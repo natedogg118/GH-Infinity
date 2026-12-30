@@ -27,6 +27,8 @@ static_assert(kMaxLooks < kProfileArrays * kProfilesPerArray);
 // are patched.
 void SetSongMocap(bool on);
 
+// The boot's logo video is not played (ghwor.skip_intro): the still loading picture is shown instead. Before Patch.
+void SetSkipIntro(bool on);
 // The songs that do not load told to the host, named in the game's message and left out of the random picks
 // (src/broken_songs.cpp). On unless set off before the scripts are patched.
 void SetBrokenSongs(bool on);

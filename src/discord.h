@@ -3,6 +3,14 @@
 
 namespace ghwor::discord {
 
+#ifdef __PROSPERO__
+// The PS5 has no Discord program: nothing is built of it.
+inline void Start() {}
+inline void SongStarted() {}
+inline void SongEnded() {}
+inline void Stop() {}
+#else
+
 // The game started: Discord's program looked for, on a thread of its own. OnTitleLaunch.
 void Start();
 
@@ -14,5 +22,7 @@ void SongEnded();
 
 // The game ends: guest memory is not read any more. OnTitleExit, OnShutdown.
 void Stop();
+
+#endif
 
 }  // namespace ghwor::discord

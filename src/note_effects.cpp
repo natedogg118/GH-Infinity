@@ -18,6 +18,7 @@
 //   already live with that), and fastdestroy2dparticlesystem finds no system of that id.
 
 #include "gem_colors.h"
+#include "highway_hits.h"
 #include "mods.h"
 #include "settings.h"
 #include <rex/logging/log_category.h>
@@ -117,8 +118,9 @@ std::atomic<bool> g_open_logged{false};
 bool GHWoRNoteFxHook(PPCRegister& r28, PPCRegister& r31) {
   const bool shown = r28.u32 != 0 ? StarPowerBurst() : HitBurst();
   if (shown) {
-    ghwor::mods::ScaleHitBurst(Base(), r31.u32);
-    return false;
+    uint8_t* base = Base();
+    ghwor::mods::ScaleHitBurst(base, r31.u32);
+    return base && ghwor::highway_hits::Hit(base, r31.u32, r28.u32 != 0);
   }
   if (r28.u32 != 0) {
     LogOnce(g_star_logged, "Star Power's burst on a hit (ghwor_fx_star_power_burst)");
@@ -131,8 +133,14 @@ bool GHWoRNoteFxHook(PPCRegister& r28, PPCRegister& r31) {
 // [[midasm_hook]] 0x821E6AAC (WhammyFXOn, sub_821E6A20: after sub_822BC8E0, before the loop over the pattern's frets at
 // [r1 + 84]): the pattern read as 0 by the loop, so no fret's effect starts.
 void GHWoRWhammyFxHook(PPCRegister& r1) {
-  if (Sustain()) return;
-  if (uint8_t* base = Base()) {
+  uint8_t* own = Base();
+  if (Sustain()) {  // the Modern highway style's own (src/highway_hits.cpp), or the game's
+    if (own && ghwor::highway_hits::Hold(Load32(own, r1.u32 + 80), Load32(own, r1.u32 + 84), true)) {
+      std::memset(own + r1.u32 + 84, 0, 4);
+    }
+    return;
+  }
+  if (uint8_t* base = own) {
     std::memset(base + r1.u32 + 84, 0, 4);
     LogOnce(g_sustain_logged, "a sustain's sparks (ghwor_fx_sustain)");
   }
