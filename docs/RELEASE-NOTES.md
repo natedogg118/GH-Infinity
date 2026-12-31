@@ -1,5 +1,27 @@
 # Release notes
 
+## 1.2.0
+
+Build 155. New since 1.1.0 (build 153):
+
+**Import screen on the TV**
+
+- Settings, System, "Import games and songs" imports your discs and song packages in the game, with the controller. You need no phone and no network.
+- It lists the disc images, Xbox 360 song packages and Rock Band packages in the `import` folder and at the top level of USB drives, and the games that you imported.
+- Scan again, add new packages, import a disc, cancel. It shows the progress and the reason when something does not work.
+- Without files, it says where to put them.
+
+**Corrections**
+
+- Imports also work when the phone page is off.
+
+**Only on the phone page:** delete a disc image, discard an import, turn an imported game on or off.
+
+**Not tested yet:** a disc import that is started from the new screen (packages are tested), the new screen with a real guitar, imports with the phone page off, and all that 1.1.0 names below.
+
+**Update:** close the game and replace the folder `homebrew/PPSA99883`, or update in RecompStore. Never delete the folder `ghwor-infinity`: it has your saves and songs. If the folders
+`userdata` and `assets` are inside `PPSA99883`, copy the new files over the old ones and delete nothing.
+
 ## 1.1.0
 
 Build 153. New since 1.0.0 (build 143):

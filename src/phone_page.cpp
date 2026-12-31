@@ -147,6 +147,12 @@ void BeforeLibrary() {
 }
 
 void Start() {
+#ifdef __PROSPERO__
+  // Before the page and also without it: the TV has an import screen of its own (src/ps5/import_screen.cpp).
+  song_manager::Start(SongsFolder(), LibraryFolder(), [](const std::string& line) { REXLOG_INFO("{}", line); },
+                      [] { return clonehero_songs::Prepare() >= 0; });
+  game_import::Start(ImportFolders(), kConverter, [](const std::string& line) { REXLOG_INFO("{}", line); });
+#endif
   if (!ghwor::GetSettings().phone_page.Get()) return;
   const int port = ghwor::GetSettings().phone_page_port.Get();
   if (port < 1024 || port > 65535) {
@@ -164,9 +170,6 @@ void Start() {
   }
   g_pin = LoadPin();
 #ifdef __PROSPERO__
-  song_manager::Start(SongsFolder(), LibraryFolder(), [](const std::string& line) { REXLOG_INFO("{}", line); },
-                      [] { return clonehero_songs::Prepare() >= 0; });
-  game_import::Start(ImportFolders(), kConverter, [](const std::string& line) { REXLOG_INFO("{}", line); });
   // For tests without the page: a disc image named in ps5-env.txt is imported as soon as it is found.
   if (const char* const image = std::getenv("GHWOR_TEST_IMPORT")) {
     std::thread([path = std::string(image)] {
@@ -250,11 +253,11 @@ std::string Address() { return g_on ? g_address : ""; }
 std::string Pin() { return g_on ? g_pin : ""; }
 
 void Playing(const std::string& title, const std::string& artist) {
+  g_song_plays = !title.empty();
+  song_manager::SetPlaying(!title.empty());  // the imports wait, with or without the page
+  game_import::SetPlaying(!title.empty());
   if (!g_on) return;
   phone::Server::SetPlaying(title, artist);
-  g_song_plays = !title.empty();
-  song_manager::SetPlaying(!title.empty());
-  game_import::SetPlaying(!title.empty());
   LogTrouble();
 }
 

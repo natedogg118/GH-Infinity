@@ -139,7 +139,6 @@ void Start() {
 
 void SongStarted() {
   const bool phone = !phone_page::Address().empty();
-  if (!On() && !phone) return;
   uint8_t* base = GuestBase();
   if (!base) return;
   const uint32_t song = SongPlaying(base);
@@ -153,7 +152,7 @@ void SongStarted() {
     REXLOG_INFO("[streamer] song {:08X} has no props: nothing written", song);
     return;
   }
-  if (phone) phone_page::Playing(texts->title, texts->artist);
+  phone_page::Playing(texts->title, texts->artist);
   if (!On()) return;
   const std::string text = Formatted(ghwor::GetSettings().streamer_format.Get(), *texts);
   REXLOG_INFO("[streamer] now playing: {} - {}{}", texts->title, texts->artist,

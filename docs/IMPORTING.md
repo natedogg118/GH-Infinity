@@ -16,20 +16,20 @@ Not possible: the first Guitar Hero, Rocks the 80s, the handheld games, and Rock
 ## From a disc
 
 1. Put the image in the `import` folder of `<drive>/ghwor-infinity/PPSA99883/`, or at the top level of a USB drive.
-2. Start the game and open the phone page, tab **Import**.
-3. Press **Import** at the game. You can play meanwhile. The work waits while a song plays.
-4. Restart the game when the page asks for it. The songs are in Quickplay+, under the name of their game.
-5. **Delete image** appears when the import is in place. It deletes the image from the PS5 for good.
+2. Start the game. On the TV, open **Settings, System, Import games and songs**. Or open the phone page, tab **Import**.
+3. Select the image and press Cross, or press **Import** on the phone page. You can play meanwhile. The work waits while a song plays.
+4. Restart the game when the screen or the page asks for it. The songs are in Quickplay+, under the name of their game.
+5. On the phone page, **Delete image** appears when the import is in place. It deletes the image from the PS5 for good.
 
 An import takes from 90 seconds to several minutes. Guitar Hero II, III and Aerosmith have guitar and bass or rhythm, no drums and no vocals.
 
 ## Song packages (DLC)
 
-Xbox 360 song packages of Warriors of Rock, Guitar Hero 5, World Tour and Band Hero: put the files in the same place and press **Add**.
+Xbox 360 song packages of Warriors of Rock, Guitar Hero 5, World Tour and Band Hero: put the files in the same place and select **Add new packages** on the TV, or press **Add** on the phone page.
 
 ## Rock Band packages
 
-Xbox 360 packages with Rock Band songs (RB3 CON, for example `.rb3con`): upload them on the phone page, or put them in the same place and press **Add**. Songs with encrypted
+Xbox 360 packages with Rock Band songs (RB3 CON, for example `.rb3con`): upload them on the phone page, or put them in the same place and add them as above. Songs with encrypted
 audio are not possible.
 
 ## Clone Hero songs

@@ -9,7 +9,7 @@ GH: Infinity adapts **GHWoR: Ultimate Edition** (originally targeting Windows wi
 | Subsystem | Windows (Upstream) | PS5 (GH: Infinity) |
 |---|---|---|
 | **Renderer** | NativeXRenderer (DiligentCore) | ReXGlue Xenos Vulkan renderer on Mesa RADV (`src/ps5/native_x_renderer_stub.cpp` stubs NativeXRenderer queries) |
-| **Launcher** | RecompLauncher desktop app | None—replaced by on-console **Disc Setup**, **Phone Page Import**, and optional `ghwor-import` CLI |
+| **Launcher** | RecompLauncher desktop app | None—replaced by on-console **Disc Setup**, the **Import screen** on the TV, **Phone Page Import**, and optional `ghwor-import` CLI |
 | **Thread Waits** | Win32 events and timers | ReXGlue portable events (`src/thread_waits.cpp`) |
 | **Input** | XInput / GameInput / SDL3 | DualSense (`sdl3`), custom PS5 USB guitar driver (`guitar`, 17 IDs via USB FS), and `libSceKeyboard` (KEYJAM) |
 | **Menus & Assets** | Modified files shipped with launcher | `menus.patch` applied on-console to the user's own extracted disc files on first run or update |

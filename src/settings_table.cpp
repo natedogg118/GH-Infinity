@@ -149,6 +149,7 @@ constexpr Row kTable[] = {
 
     {Kind::kHeading, "system", "System", "The start of the game and the guitar's buttons. Save backups are in Options, Saves, and on the phone page."},
     {Kind::kAction, "controls", "Controller and guitar", "Pictures of your controller and your guitar: choose what each button plays, and test every button."},
+    {Kind::kAction, "import", "Import games and songs", "Discs of other Guitar Hero games and song packages, from a USB drive or the import folder. No phone needed."},
     {Kind::kAction, "guitar_check", "Check the guitar", "For a real guitar on USB: tests each fret, the strum bar, the whammy bar and the tilt, and sets the whammy bar and the tilt to your guitar."},
     {Kind::kGroup, "", "Start"},
     {Kind::kRow, "ghwor.skip_intro", "Skip the intro videos", "", "", When::kRestart},

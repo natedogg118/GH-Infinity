@@ -28,5 +28,7 @@ void OnMainFrame();
 // (no song, also not paused, and nothing loads), and, each frame that it shows, the main menu does not go to Party Play.
 bool OnMenu();
 void KeepMenu();
+/** Opens the menu again as such a screen closes, at this heading of settings_table (a literal). */
+void OpenAt(const char* section);
 
 }  // namespace ghwor::settings_menu

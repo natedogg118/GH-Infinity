@@ -27,6 +27,7 @@
 #ifdef __PROSPERO__
 #include "ps5/guitar/guitar_driver.h"
 #include "ps5/controls_screen.h"
+#include "ps5/import_screen.h"
 #include "ps5/guitar/guitar_screen.h"
 #include "ps5/ps5_keyboard.h"
 #include "ps5/ps5_profile_log.h"
@@ -212,6 +213,7 @@ class GhworApp : public rex::app::TitleApp {
     ghwor::ps5::StartKeyboard();
     ghwor::guitar_screen::Register(GetUI(), GetInput());  // the guitar check
     ghwor::controls_screen::Register(GetUI(), GetInput());
+    ghwor::import_screen::Register(GetUI(), GetInput());
     ghwor::ps5::StartProfileLog();
 #endif
     // Ultrawide's black bars outside a song (src/widescreen.cpp), a dialog of the SDK's ImGui layer for the whole

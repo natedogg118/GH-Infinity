@@ -30,6 +30,7 @@
 #include "widescreen.h"
 #ifdef __PROSPERO__
 #include "ps5/controls_screen.h"
+#include "ps5/import_screen.h"
 #include "ps5/guitar/guitar_screen.h"
 #endif
 
@@ -461,7 +462,7 @@ void AddRenderer(Section& section, const Builder& b, const Texts& t, const launc
                                   "5", false, l.anisotropic, l.anisotropic_hint, nullptr, When::kRestart));
 }
 
-// Which section the next opening starts in: "sound" from a song's pause, else none.
+// Which section the next opening starts in: "sound" from a song's pause, "system" after the import screen, else none.
 std::atomic<const char*> g_start{nullptr};
 
 rex::ui::GameMenuPage Build(uint32_t language) {
@@ -522,8 +523,10 @@ rex::ui::GameMenuPage Build(uint32_t language) {
       row.kind = Row::Kind::kButton;
       row.label = entry.label;
       row.help = entry.help;
-      row.press = [controls = std::string_view(entry.name) == "controls"] {
-        controls ? controls_screen::Open() : guitar_screen::Open();
+      row.press = [name = std::string_view(entry.name)] {
+        if (name == "controls") controls_screen::Open();
+        else if (name == "import") import_screen::Open();
+        else guitar_screen::Open();
         if (rex::ui::IUISystem* ui = g_ui.load(std::memory_order_acquire)) ui->CloseSettingsMenu();
       };
       section.rows.push_back(std::move(row));
@@ -630,6 +633,12 @@ void SetGlobals(uint8_t* base, guest_qb::Arena& arena) {
 
 bool OnMenu() { return MayOpen() && !InSong(); }
 void KeepMenu() { SetInt("ghwor_slots_busy", 1); }
+void OpenAt(const char* section) {
+  rex::ui::IUISystem* const ui = g_ui.load(std::memory_order_acquire);
+  if (!ui) return;
+  g_start = section;
+  ui->OpenSettingsMenu(0);
+}
 
 void OnMainFrame() {
   rex::ui::IUISystem* ui = g_ui.load(std::memory_order_acquire);

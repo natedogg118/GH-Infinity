@@ -462,8 +462,26 @@ void Work() {
 
 Reply Bad(int status, const char* code) { return {status, std::string("{\"error\":\"") + code + "\"}"}; }
 
-std::string LibraryJson() {
+/** The list's inside. Under the lock. */
+std::string JobsJson() {
   static constexpr const char* kStates[] = {"waiting", "loading", "converting", "done", "failed"};
+  std::string out;
+  for (size_t i = 0; i < g_jobs.size(); ++i) {
+    const Job& j = g_jobs[i];
+    out += i ? ",{\"md5\":" : "{\"md5\":";
+    AppendJson(out, j.md5);
+    out += ",\"title\":";
+    AppendJson(out, j.title);
+    out += std::string(",\"state\":\"") + kStates[j.state] + "\",\"percent\":" + std::to_string(j.percent) + ",\"id\":";
+    AppendJson(out, j.song_id);
+    out += ",\"error\":";
+    AppendJson(out, j.error);
+    out += "}";
+  }
+  return out;
+}
+
+std::string LibraryJson() {
   std::lock_guard lock(g_mutex);
   std::string out = "{\"songs\":[";
   bool restart = !g_removed.empty(), first = true;
@@ -492,19 +510,7 @@ std::string LibraryJson() {
     AppendJson(out, l.why);
     out += "}";
   }
-  out += "],\"jobs\":[";
-  for (size_t i = 0; i < g_jobs.size(); ++i) {
-    const Job& j = g_jobs[i];
-    out += i ? ",{\"md5\":" : "{\"md5\":";
-    AppendJson(out, j.md5);
-    out += ",\"title\":";
-    AppendJson(out, j.title);
-    out += std::string(",\"state\":\"") + kStates[j.state] + "\",\"percent\":" + std::to_string(j.percent) + ",\"id\":";
-    AppendJson(out, j.song_id);
-    out += ",\"error\":";
-    AppendJson(out, j.error);
-    out += "}";
-  }
+  out += "],\"jobs\":[" + JobsJson();
   out += "],\"playing\":" + std::string(g_playing ? "true" : "false") + ",\"live\":" + (g_live ? "true" : "false") +
          ",\"restart\":" + (restart ? "true" : "false");
   std::error_code ec;
@@ -651,6 +657,10 @@ void SetPlaying(bool playing) {
 
 Reply Handle(std::string_view method, std::string_view path, const std::string& body) {
   if (method == "GET" && path == "/library") return {200, LibraryJson()};
+  if (method == "GET" && path == "/jobs") {  // only the songs added since the start (src/ps5/import_screen.cpp)
+    std::lock_guard lock(g_mutex);
+    return {200, "{\"jobs\":[" + JobsJson() + "]}"};
+  }
   if (method == "GET" && path == "/playlists") {
     std::lock_guard lock(g_mutex);
     return {200, PlaylistsJson()};

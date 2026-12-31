@@ -71,6 +71,10 @@ The phone page's Controls tab is the same in HTML, with `ps5/phone/ctl-*`. `phon
 `src/ps5/pad_state.cpp` (`GET /api/pad`) gives the controllers' buttons, `GET /api/guitar` the guitars. The PS5 keeps the Create button for itself, so SDL's "Back" is a click of the touch pad.
 The buttons are in [technical/controller-buttons.md](technical/controller-buttons.md).
 
+## The Import screen on the TV
+
+Settings, System, "Import games and songs" (`src/ps5/import_screen.cpp`), only from the main menu. There is no second importer: a thread of the screen asks `game_import::Handle` what the phone page asks, and `song_manager::Handle` for `/jobs`, the songs added since the start. So the thread that draws never waits for a drive. The importers also start with `ghwor.phone_page = false`, and wait while a song plays. `src/ps5/stone_screen.h` has the drawing that this screen and the controller screens share.
+
 ## Rock Band packages
 
 `src/song_import.h`, `src/ps5/song_import.cpp`. A package goes to `songs/Downloads/<name>/<name>.rb3con` and stays there, because the game plays its audio from it. A song of it is

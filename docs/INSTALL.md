@@ -69,6 +69,7 @@ the community site Chorus Encore if you ask it to. The game sends nothing else t
 - **CRKD Gibson Les Paul:** set the switch to P3 and the dial to 1.
 - Connect the guitar or its receiver by USB. Press a button on the guitar first, so that it gets your profile.
 - **Settings, System, Check the guitar** tests the frets, the strum bar, the whammy bar and the tilt.
+- **Settings, System, Import games and songs** adds discs and song packages without a phone.
 - **Settings, System, Controller and guitar** shows and changes the buttons, and tests your controller.
 
 ## It does not start
