@@ -385,6 +385,10 @@ class Settings final : public rex::SettingOwner {
               "A web page for a phone on the home network: search the songs, see the one playing and start one while "
               "the song list is open. Its address and its PIN show in the song list. Not on Windows");
   REX_SETTING(int32_t, phone_page_port, 8085, "The phone page's port, 1024 to 65535");
+  // src/ps5/report_screen.cpp
+  REX_SETTING(bool, report_ask, true,
+              "On a PS5: when the last run ended badly, the main menu asks whether the player wants to report it. The game "
+              "sends nothing by itself");
   // src/intro.cpp
   REX_SETTING(bool, skip_intro, false,
               "No videos at the game's start: the still loading picture while the game loads, not the logo video, and the "

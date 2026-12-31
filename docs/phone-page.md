@@ -45,4 +45,5 @@ A persistent status bar at the top of the phone page shows **Now Playing** and t
 - **Settings:** Shares the exact same unified settings table as the in-game Settings menu (**Gameplay**, **Highway**, **Stages & Bands**, **Graphics**, **Sound**, **Cheats**, **System**). Changes like **Highway Style** (Default, Black, or Modern) and note colors apply live; restart-required settings are clearly flagged.
 - **Import:** Scan `import/` and the root of USB drives (`/mnt/usb0`–`/mnt/usb7`) for Xbox 360 Guitar Hero / Band Hero ISOs, DLC packages and Rock Band packages, start/cancel background disc conversions, toggle imported games on/off, and delete verified source ISOs once imported.
 - **Rewards & Records:** View your profile level, unlocks, statistics, and best scores/stars per instrument and difficulty.
+- **Report a problem:** See the whole report of the last crash or problem, and open it as a filled-in issue on GitHub. Reports there are public.
 - **Save Backups:** View the last 10 automatic save backups (`userdata/save-backups/`) and queue a verified one-click restore for the next launch.

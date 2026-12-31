@@ -396,9 +396,8 @@ class ImportDialog final : public StoneDialog {
     }
   }
   static std::string Folder() {
-    const std::string folder = player_data::Folder().string();
-    if (folder == "/app0") return "the game's folder PPSA99883/import";
-    return folder + "/import";
+    if (!player_data::Current().outside) return "the game's folder PPSA99883/import";
+    return player_data::Folder().string() + "/import";
   }
   void Foot() {
     if (restart_ && !busy_) Text(DialogFont::kBold, 27, 334, 980, kGold, "Close the game and start it again to use what is new.");

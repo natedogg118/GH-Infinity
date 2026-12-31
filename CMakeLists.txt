@@ -160,7 +160,8 @@ if(PS5)
     rexglue_setup_host_library(native_x_renderer)
     target_sources(ghwor PRIVATE src/player_data.cpp src/ps5/player_data_ps5.cpp src/ps5/ps5_title.cpp src/ps5/ps5_libc.cpp
         src/ps5/ps5_audio_log.cpp src/ps5/ps5_keyboard.cpp src/ps5/pad_state.cpp
-        src/ps5/controls_screen.cpp src/ps5/import_screen.cpp
+        src/ps5/controls_screen.cpp src/ps5/import_screen.cpp src/ps5/report_screen.cpp
+        src/problem_report.cpp src/ps5/problem_watch.cpp
         src/ps5/guitar/guitar.cpp src/ps5/guitar/usb_ps5.cpp src/ps5/guitar/guitar_driver.cpp
         src/ps5/guitar/guitar_setup.cpp src/ps5/guitar/guitar_screen.cpp
         src/ps5/ps5_profile_log.cpp src/ps5/ps5_submit.cpp src/ps5/ps5_video_out.cpp)

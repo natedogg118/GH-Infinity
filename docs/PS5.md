@@ -75,6 +75,10 @@ The buttons are in [technical/controller-buttons.md](technical/controller-button
 
 Settings, System, "Import games and songs" (`src/ps5/import_screen.cpp`), only from the main menu. There is no second importer: a thread of the screen asks `game_import::Handle` what the phone page asks, and `song_manager::Handle` for `/jobs`, the songs added since the start. So the thread that draws never waits for a drive. The importers also start with `ghwor.phone_page = false`, and wait while a song plays. `src/ps5/stone_screen.h` has the drawing that this screen and the controller screens share.
 
+## Problem reports
+
+`src/problem_report.cpp` makes the report from an allow list: it never copies text of a log. `src/ps5/problem_watch.cpp` notices a crash, a failed start, a hang (30 s without a frame) and a failed import. `src/ps5/report_screen.cpp` asks and shows the QR code. `ps5/where.py <symbols> <report>` names the functions of a report's addresses, with the linked program of the same build (`ps5-link/link/llvm-pie.elf`). The field ids of `.github/ISSUE_TEMPLATE/report.yml` are part of the address that the game makes: do not rename them. Tests: `ps5/tests/problem-report-test.sh` and `qr-code-test.sh`.
+
 ## Rock Band packages
 
 `src/song_import.h`, `src/ps5/song_import.cpp`. A package goes to `songs/Downloads/<name>/<name>.rb3con` and stays there, because the game plays its audio from it. A song of it is

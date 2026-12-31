@@ -31,6 +31,8 @@
 #ifdef __PROSPERO__
 #include "ps5/controls_screen.h"
 #include "ps5/import_screen.h"
+#include "ps5/report_screen.h"
+#include "problem_notes.h"
 #include "ps5/guitar/guitar_screen.h"
 #endif
 
@@ -524,9 +526,11 @@ rex::ui::GameMenuPage Build(uint32_t language) {
       row.label = entry.label;
       row.help = entry.help;
       row.press = [name = std::string_view(entry.name)] {
-        if (name == "controls") controls_screen::Open();
-        else if (name == "import") import_screen::Open();
-        else guitar_screen::Open();
+        using problem_notes::Did;
+        if (name == "controls") problem_notes::Now(Did::kControls), controls_screen::Open();
+        else if (name == "import") problem_notes::Now(Did::kImports), import_screen::Open();
+        else if (name == "report") report_screen::Open();
+        else problem_notes::Now(Did::kGuitar), guitar_screen::Open();
         if (rex::ui::IUISystem* ui = g_ui.load(std::memory_order_acquire)) ui->CloseSettingsMenu();
       };
       section.rows.push_back(std::move(row));

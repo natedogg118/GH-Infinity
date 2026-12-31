@@ -29,6 +29,8 @@
 #include "ps5/controls_screen.h"
 #include "ps5/import_screen.h"
 #include "ps5/guitar/guitar_screen.h"
+#include "ps5/problem_watch.h"
+#include "ps5/report_screen.h"
 #include "ps5/ps5_keyboard.h"
 #include "ps5/ps5_profile_log.h"
 #if REX_PLATFORM_PS5
@@ -41,6 +43,7 @@
 #include "ingame_menu.h"
 #include "options.h"
 #include "player_slots.h"
+#include "problem_notes.h"
 #include "project.h"
 #include "performance_panel.h"
 #include "quit_prompt.h"
@@ -182,6 +185,12 @@ class GhworApp : public rex::app::TitleApp {
       RunStopped(why);
       return rex::Ok();
     }
+    ghwor::problem_watch::Start(GetInput());
+    if (const std::unique_ptr<rex::ui::IDialog> question = ghwor::report_screen::AtStart(GetUI(), GetInput())) {
+      const auto shown = GetUI().AddDialog(*question);
+      while (ghwor::report_screen::Shown() && RunFrame()) {}
+      if (rex::app::IsShutdownRequested()) return rex::Ok();
+    }
 #endif
 #if REX_PLATFORM_PS5
     if (const auto places = SetupPlaces(game_root); ghwor::game_setup::Needed(places)) {
@@ -214,6 +223,7 @@ class GhworApp : public rex::app::TitleApp {
     ghwor::guitar_screen::Register(GetUI(), GetInput());  // the guitar check
     ghwor::controls_screen::Register(GetUI(), GetInput());
     ghwor::import_screen::Register(GetUI(), GetInput());
+    ghwor::report_screen::Register(GetUI(), GetInput());
     ghwor::ps5::StartProfileLog();
 #endif
     // Ultrawide's black bars outside a song (src/widescreen.cpp), a dialog of the SDK's ImGui layer for the whole
@@ -248,6 +258,9 @@ class GhworApp : public rex::app::TitleApp {
   rex::Result<void> OnTitleLaunch(rex::kernel::TitleRuntime& title) override {
     REX_TRY_VOID(rex::app::TitleApp::OnTitleLaunch(title));
     ghwor::achievements_mirror::Watch(title);
+#if REX_PLATFORM_PS5
+    ghwor::problem_watch::Watch();
+#endif
     ghwor::phone_page::Start();  // the page for a phone (src/phone_page.cpp)
     ghwor::streamer::Start();  // the streamer mode's file emptied (src/streamer.cpp)
     ghwor::discord::Start();   // the song playing on the Discord profile (src/discord.cpp)
@@ -261,6 +274,7 @@ class GhworApp : public rex::app::TitleApp {
     ghwor::discord::Stop();
     REXLOG_INFO("[ghwor] Title exited: {}", rex::kernel::GetTitleExitReasonName(reason));
     ghwor::broken_songs::Stop(reason == rex::kernel::TitleExitReason::kBugCheck);
+    if (reason == rex::kernel::TitleExitReason::kBugCheck) ghwor::problem_notes::Tell(ghwor::problem_notes::Problem::kGameStopped);
     rex::app::TitleApp::OnTitleExit(reason);
   }
 

@@ -1,5 +1,22 @@
 # Release notes
 
+## 1.3.0
+
+Build 161. New since 1.2.0 (build 155):
+
+**Problem reports**
+
+- After a crash or a hang, the main menu asks whether you want to report it: Report, Not now, or Do not ask again.
+- You see the whole report first. A QR code on the TV or the phone page opens GitHub with the form filled in. You submit it with your own free account.
+- Also at any time: Settings, System, "Report a problem", on the TV and on the phone page.
+- The game sends nothing by itself. Reports on GitHub are public. A report has no PIN, no addresses of your network, no names of users and no files. The name of the song is in it only when you add it.
+- Without internet, the report is a text file in the folder `reports` of the game's data.
+
+**Not tested yet:** "Do not ask again", the question after a failed import, and the question before the game loads, after a crash at the start.
+
+**Update:** close the game and replace the folder `homebrew/PPSA99883`, or update in RecompStore. Never delete the folder `ghwor-infinity`: it has your saves and songs. If the folders
+`userdata` and `assets` are inside `PPSA99883`, copy the new files over the old ones and delete nothing.
+
 ## 1.2.0
 
 Build 155. New since 1.1.0 (build 153):

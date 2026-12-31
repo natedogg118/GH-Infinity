@@ -22,6 +22,7 @@
 #ifdef __PROSPERO__
 #include "guest_qb.h"
 #endif
+#include "problem_notes.h"
 #include "safe_file.h"
 
 namespace ghwor::game_import {
@@ -442,6 +443,7 @@ void CopyPackages() {
     error = e.text;
   }
   fs::remove(part, ec);
+  if (!error.empty()) problem_notes::Tell(problem_notes::Problem::kPackages);
   Say(std::to_string(copied) + " of " + std::to_string(files.size()) + " packages copied" + (error.empty() ? "" : ": " + error));
   std::lock_guard lock(g_mutex);
   g_job.state = !error.empty() ? "failed" : g_cancel.load() ? "cancelled" : "ready";
@@ -473,6 +475,7 @@ void AddSongFolders(const game_convert::Game& game) {
 }
 
 void ConvertOne() {
+  problem_notes::Now(problem_notes::Did::kImportRuns);
   Job job;
   {
     std::lock_guard lock(g_mutex);
@@ -512,6 +515,7 @@ void ConvertOne() {
     r = {.ok = false, .error = e.what()};
   }
   if (!r.ok) fs::remove_all(Work(job.game), ec);
+  if (!r.ok && !g_cancel.load()) problem_notes::Tell(problem_notes::Problem::kImport);
   const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - job.begin).count();
   std::lock_guard lock(g_mutex);
   g_job.state = r.ok ? "ready" : g_cancel.load() ? "cancelled" : "failed";

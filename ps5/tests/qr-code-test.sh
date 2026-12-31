@@ -15,6 +15,6 @@ for path in CommandLine.arguments.dropFirst() {
   print((f.first as? CIQRCodeFeature)?.messageString ?? "NOT READ")
 }
 S
-for i in 0 1 2 3 4; do sips -s format png "$out/$i.pgm" --out "$out/$i.png" >/dev/null; done
-swift "$out/read.swift" "$out"/{0,1,2,3,4}.png > "$out/read"
+for i in 0 1 2 3 4 5 6 7 8 9; do sips -s format png "$out/$i.pgm" --out "$out/$i.png" >/dev/null; done
+swift "$out/read.swift" "$out"/{0,1,2,3,4,5,6,7,8,9}.png > "$out/read"
 diff "$out/texts" "$out/read" && echo "qr code: all read back"

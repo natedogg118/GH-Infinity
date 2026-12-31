@@ -76,24 +76,43 @@ std::vector<std::array<int, 4>> Rectangles(const std::vector<std::vector<bool>>&
   return out;
 }
 
-}  // namespace
-
-Code Make(std::string_view text) {
-  static constexpr int kData[] = {16, 28, 44}, kCorrection[] = {10, 16, 26};
-  int v = 0;
-  while (v < 3 && int(text.size()) + 2 > kData[v]) ++v;  // 4 bits of mode, 8 of length, 4 of end
-  if (v == 3) return {};
-  std::vector<uint8_t> words{uint8_t(0x40 | text.size() >> 4)};
+/** Where the small squares are, on both axes (version v + 1). */
+std::vector<int> Marks(int v) {
+  const int version = v + 1;
+  if (version == 1) return {};
+  const int count = version / 7 + 2, step = (version * 4 + count * 2 + 1) / (count * 2 - 2) * 2;
+  std::vector<int> out{6};
+  for (int i = count - 2; i >= 0; --i) out.push_back(version * 4 + 10 - i * step);
+  return out;
+}
+/** The bits that a version has for data and correction. */
+int Room(int v) {
+  const int version = v + 1;
+  int bits = (16 * version + 128) * version + 64;
+  if (version >= 2) {
+    const int count = version / 7 + 2;
+    bits -= (25 * count - 10) * count - 55;
+    if (version >= 7) bits -= 36;
+  }
+  return bits;
+}
+/** Mode, length and text, then the filling up to `size`. `wide`: a length of 16 bits (from version 10). */
+std::vector<uint8_t> Data(std::string_view text, bool wide, int size) {
+  std::vector<uint8_t> words;
+  if (wide) words = {uint8_t(0x40 | text.size() >> 12), uint8_t(text.size() >> 4)};
+  else words = {uint8_t(0x40 | text.size() >> 4)};
   uint8_t left = uint8_t(text.size() << 4);
   for (const char c : text) {
     words.push_back(uint8_t(left | uint8_t(c) >> 4));
     left = uint8_t(uint8_t(c) << 4);
   }
   words.push_back(left);
-  for (uint8_t pad = 0xEC; int(words.size()) < kData[v]; pad ^= 0xEC ^ 0x11) words.push_back(pad);
-  const auto ec = Correction(words, kCorrection[v]);
-  words.insert(words.end(), ec.begin(), ec.end());
+  for (uint8_t pad = 0xEC; int(words.size()) < size; pad ^= 0xEC ^ 0x11) words.push_back(pad);
+  return words;
+}
 
+/** The code of `words`, the correction among them. `level`: 0 for error correction M, 1 for L. */
+Code Draw(const int v, const int level, const std::vector<uint8_t>& words) {
   const int n = 21 + 4 * v;
   std::vector<std::vector<bool>> dark(n, std::vector<bool>(n)), fixed = dark;
   const auto set = [&](int x, int y, bool on) {
@@ -113,12 +132,25 @@ Code Make(std::string_view text) {
       }
     }
   }
-  if (v > 0) {
-    for (int dy = -2; dy <= 2; ++dy)
-      for (int dx = -2; dx <= 2; ++dx) set(n - 7 + dx, n - 7 + dy, std::max(std::abs(dx), std::abs(dy)) != 1);
+  const std::vector<int> marks = Marks(v);
+  for (const int cy : marks) {
+    for (const int cx : marks) {
+      if ((cx == 6 && cy == 6) || (cx == 6 && cy == n - 7) || (cx == n - 7 && cy == 6)) continue;  // the corners
+      for (int dy = -2; dy <= 2; ++dy)
+        for (int dx = -2; dx <= 2; ++dx) set(cx + dx, cy + dy, std::max(std::abs(dx), std::abs(dy)) != 1);
+    }
+  }
+  if (v >= 6) {  // the version itself, twice
+    int rest = v + 1;
+    for (int i = 0; i < 12; ++i) rest = rest << 1 ^ (rest >> 11) * 0x1F25;
+    const int bits = (v + 1) << 12 | rest;
+    for (int i = 0; i < 18; ++i) {
+      const int a = n - 11 + i % 3, b = i / 3;
+      set(a, b, bits >> i & 1), set(b, a, bits >> i & 1);
+    }
   }
   const auto format = [&](int mask) {
-    const int data = 0 << 3 | mask;  // 0: error correction M
+    const int data = level << 3 | mask;
     int rest = data;
     for (int i = 0; i < 10; ++i) rest = rest << 1 ^ (rest >> 9) * 0x537;
     const int bits = (data << 10 | rest) ^ 0x5412;
@@ -157,6 +189,46 @@ Code Make(std::string_view text) {
     if (best.size == 0 || rectangles.size() < best.rectangles.size()) best = {n, dark, std::move(rectangles)};
   }
   return best;
+}
+
+}  // namespace
+
+Code Make(std::string_view text) {
+  static constexpr int kData[] = {16, 28, 44}, kCorrection[] = {10, 16, 26};
+  int v = 0;
+  while (v < 3 && int(text.size()) + 2 > kData[v]) ++v;  // 4 bits of mode, 8 of length, 4 of end
+  if (v == 3) return {};
+  std::vector<uint8_t> words = Data(text, false, kData[v]);
+  const auto ec = Correction(words, kCorrection[v]);
+  words.insert(words.end(), ec.begin(), ec.end());
+  return Draw(v, 0, words);
+}
+
+Code MakeLong(std::string_view text) {
+  static constexpr int kCorrection[] = {7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22};  // of each block
+  static constexpr int kBlocks[] = {1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6};
+  for (int v = 0; v < 15; ++v) {
+    const int all = Room(v) / 8, blocks = kBlocks[v], data = all - blocks * kCorrection[v];
+    if (int(text.size()) + (v >= 9 ? 3 : 2) > data) continue;
+    const std::vector<uint8_t> words = Data(text, v >= 9, data);
+    // The shorter blocks come first. The words of all blocks alternate.
+    const int small = blocks - data % blocks, each = data / blocks;
+    std::vector<std::vector<uint8_t>> parts, corrections;
+    for (int b = 0, at = 0; b < blocks; ++b) {
+      const int size = each + (b >= small);
+      parts.emplace_back(words.begin() + at, words.begin() + at + size);
+      corrections.push_back(Correction(parts.back(), kCorrection[v]));
+      at += size;
+    }
+    std::vector<uint8_t> out;
+    for (int i = 0; i <= each; ++i)
+      for (const auto& part : parts)
+        if (i < int(part.size())) out.push_back(part[size_t(i)]);
+    for (int i = 0; i < kCorrection[v]; ++i)
+      for (const auto& part : corrections) out.push_back(part[size_t(i)]);
+    return Draw(v, 1, out);
+  }
+  return {};
 }
 
 }  // namespace ghwor::qr_code

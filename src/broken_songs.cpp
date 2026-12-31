@@ -23,6 +23,7 @@
 #include "broken_songs.h"
 
 #include "guest_qb.h"
+#include "problem_notes.h"
 #include "settings.h"
 #include "song_texts.h"
 
@@ -201,6 +202,7 @@ void TakeNote(uint8_t* base, uint32_t key, uint32_t what) {
     if (!g_loading) return;
     const Loading lost = *g_loading;
     g_loading.reset();
+    ghwor::problem_notes::Tell(ghwor::problem_notes::Problem::kSongLost);
     Add(lost.key, lost.song,
         GlobalWord(base, "current_song_qpak") == lost.key ? "a file was lost while loading it" : "its files did not load");
     WriteFiles();
@@ -213,8 +215,11 @@ void TakeNote(uint8_t* base, uint32_t key, uint32_t what) {
     if (g_loading && g_loading->key == key) return;  // its files, then the song itself: one load
     g_loading = {key, SongOf(base, key), std::chrono::steady_clock::now()};
     REXLOG_INFO("[songs] loading {:08X} {}", key, Label(g_loading->song));
+    ghwor::problem_notes::Now(ghwor::problem_notes::Did::kSongLoads);
+    ghwor::problem_notes::SetSong(g_loading->song.title, g_loading->song.artist);
     WriteFiles();
   } else if (what == kFilesFailed || what == kAudioFailed) {
+    ghwor::problem_notes::Tell(what == kFilesFailed ? ghwor::problem_notes::Problem::kSongFiles : ghwor::problem_notes::Problem::kSongAudio);
     Add(key, SongOf(base, key), what == kFilesFailed ? "its files did not load" : "its audio did not load");
     g_loading.reset();
     WriteFiles();

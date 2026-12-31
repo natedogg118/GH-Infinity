@@ -45,6 +45,7 @@
   - **Import screen** on the TV: add discs and song packages with the controller, without a phone.
   - **Controller and guitar screens** on the TV and the phone page: choose your buttons on pictures of your controller or guitar, and test every button.
   - **DualSense** support using the Guitar Hero III fret layout, plus **touchpad-free** navigation across all menus (Triangle / Yellow fret).
+- **Problem reports**: after a crash the game asks, shows the whole report, and opens a prefilled GitHub issue on your phone. It sends nothing by itself.
 - **Phone Companion Web App (Port `8085`)**:
   - Mobile-first web UI (**Library**, **Queue**, **Rewards**, **Records**, **Timing**, **Controls**, **Import**, **Settings**) protected by a local PIN and accessible via QR code.
   - Live song queue, Chorus Encore search & download, per-song hit-timing & calibration advice, Rewards & Records, Save Backups & Restore, and live settings.
@@ -64,7 +65,7 @@
 | Guide | Covers |
 |---|---|
 | [Install, step by step](docs/INSTALL.md) | The release package, the first start, updates |
-| [Release notes](docs/RELEASE-NOTES.md) | What is new in version 1.2.0 and what is not tested |
+| [Release notes](docs/RELEASE-NOTES.md) | What is new in version 1.3.0 and what is not tested |
 | [Console Installation & Data](docs/console.md) | Requirements, first-run Disc Setup, updating safely, external player data folder, `ps5-env.txt` |
 | [Guitars & Controls](docs/guitars.md) | Supported USB guitars, CRKD Les Paul (P3 & KEYJAM), DualSense layout, the button screens and tests, Guitar Check calibration, touchpad-free controls |
 | [Phone Companion App](docs/phone-page.md) | Connecting via QR/PIN, Library & Queue, Chorus Encore downloads, Timing advisor, Controls, Rewards/Records, Settings & Backups |
@@ -100,6 +101,7 @@ To be upfront about what has been verified on real hardware (tested on one PS5):
 - **On-console Disc Setup** (base *Warriors of Rock* ISO) and on-console **Import tab** for **Guitar Hero II**, **Guitar Hero III**, and **Band Hero** discs.
 - **Controller and guitar screens** (1.1.0): every page, a button swap, the reset, and the controller test with all 16 buttons and both sticks.
 - **Import screen on the TV** (1.2.0): one Rock Band package, scanned, added and converted without a phone.
+- **Problem reports** (1.3.0): a forced crash and a forced hang, the question at the next start, the QR code, and the prefilled GitHub form.
 - **Rock Band packages** (1.1.0): one package with one song, converted, shown in the list without a restart, and played.
 - **First install from the release package**, with its own player-data folder.
 

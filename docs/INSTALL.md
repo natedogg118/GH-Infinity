@@ -76,4 +76,16 @@ the community site Chorus Encore if you ask it to. The game sends nothing else t
 
 - "Another version": the disc image is not the USA, Europe version.
 - "Damaged or not complete": copy the image again.
-- The file `boot.txt` in `PPSA99883` says how far the start came. Add it to your issue, after you read it.
+- Start the game once more. After a crash it asks whether you want to report it, and shows a QR code.
+- Nothing shows on the TV: the folder `reports` in the game's data may have a file `report-….txt`. It is made to be shared.
+- The file `boot.txt` in `PPSA99883` says how far the start came. Do not share it as it is: it can have the name of a song.
+
+## Report a problem
+
+- After a crash or a hang the main menu asks: **Report**, **Not now** or **Do not ask again**.
+- You can also open **Settings, System, Report a problem** on the TV, or **Settings, System** on the phone page.
+- You see the whole report first. Scan the QR code, or press **Open on GitHub** on the phone page. GitHub opens with the form filled in.
+- You need a free GitHub account. **Reports are public**, with your GitHub name. You can change every field before you submit it.
+- The report has the game's version, the PS5's firmware, the model numbers of your USB controllers, where the program stopped, a few settings, how long the game ran and what
+  you did last in it (for example "song playing 22 s"). It has no PIN, no addresses of your network, no names of users and no files. The name of the song is in it only when you add it.
+- The game sends nothing by itself.

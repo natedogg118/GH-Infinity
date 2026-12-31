@@ -32,6 +32,8 @@
 #ifdef __PROSPERO__
 #include "ps5/controls_screen.h"
 #include "ps5/import_screen.h"
+#include "ps5/problem_watch.h"
+#include "ps5/report_screen.h"
 #include "ps5/guitar/guitar_screen.h"
 #endif
 #include "thread_places.h"
@@ -292,6 +294,8 @@ void GHWoRMainFrameHook(PPCRegister& r1) {
   ghwor::guitar_screen::OnMainFrame();
   ghwor::controls_screen::OnMainFrame();
   ghwor::import_screen::OnMainFrame();
+  ghwor::report_screen::OnMainFrame();
+  ghwor::problem_watch::OnMainFrame();
 #endif
   ghwor::performance_panel::OnMainFrame();
   ghwor::lyrics::OnMainFrame(r1);

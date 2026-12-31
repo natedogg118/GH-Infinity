@@ -33,6 +33,7 @@
 #include <ps5platform/fp.h>
 #include <ps5platform/klog.h>
 
+#include "../problem_notes.h"
 #include "last_run.h"
 #include "ps5_title.h"
 
@@ -40,6 +41,10 @@ extern "C" int sceSystemServiceHideSplashScreen(void);
 extern "C" int sceSystemServiceLoadExec(const char *path, const char *const *argv);
 extern "C" int sceKernelUsleep(uint32_t microseconds);
 extern "C" int sceKernelDebugOutText(int channel, const char *text);
+
+// The program's first byte in memory, and the end of its code (the section with the recompiled game). From the linker.
+extern "C" __attribute__((visibility("hidden"))) const char __ehdr_start[];
+extern "C" __attribute__((visibility("hidden"))) const char __stop_rexguest[];
 
 namespace ghwor::performance_panel {
 bool Restarting();
@@ -62,9 +67,54 @@ void Breadcrumb(const char *line) {
     (void)write(fd, "\n", 1);
     (void)close(fd);
   }
-  char text[512];
-  std::snprintf(text, sizeof(text), "[GHWoR] %s\n", line);
+  char text[512] = "[GHWoR] ";
+  size_t n = 8;
+  for (const char *c = line; *c && n + 2 < sizeof(text); ++c)
+    text[n++] = *c;
+  text[n++] = '\n';
+  text[n] = '\0';
   (void)sceKernelDebugOutText(0, text);
+}
+
+void WriteActivity() {
+  using namespace problem_notes;
+  char line[sizeof(g_song) + 8];
+  const auto put = [&line](const char *name, uint64_t a, bool two, uint64_t b) {
+    char digits[24];
+    size_t n = 0;
+    const auto text = [&](const char *s) {
+      while (*s)
+        line[n++] = *s++;
+    };
+    const auto number = [&](uint64_t value) {
+      size_t at = sizeof(digits);
+      digits[--at] = '\0';
+      do {
+        digits[--at] = char('0' + value % 10);
+      } while (value /= 10);
+      text(digits + at);
+    };
+    text(name);
+    number(a);
+    if (two) {
+      text(" ");
+      number(b);
+    }
+    line[n] = '\0';
+    Breadcrumb(line);
+  };
+  put("ran: ", Second(), false, 0);
+  const uint32_t count = g_did_count.load(std::memory_order_acquire);
+  for (uint32_t i = count > kKept ? count - uint32_t(kKept) : 0; i < count; ++i) {
+    const uint32_t did = g_did[i % kKept].load(std::memory_order_relaxed);
+    put("did: ", did >> 24, true, did & 0xFFFFFF);
+  }
+  if (g_song[0]) {
+    std::memcpy(line, "song: ", 6);
+    std::memcpy(line + 6, g_song, sizeof(g_song));
+    line[6 + sizeof(g_song) - 1] = '\0';
+    Breadcrumb(line);
+  }
 }
 
 [[noreturn]] void ExitTitle(int status) {
@@ -136,25 +186,57 @@ void InitializeTitle() {
 
 constexpr int kFatalSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGSYS, SIGABRT, SIGTRAP};
 
+// A line made without the C library's formatting, which a signal handler may not use.
+class CrashLine {
+ public:
+  CrashLine &Add(const char *text) {
+    while (*text && n_ + 1 < sizeof(text_))
+      text_[n_++] = *text++;
+    return *this;
+  }
+  CrashLine &Dec(uint64_t value) { return Number(value, 10); }
+  CrashLine &Hex(uint64_t value) { return Add("0x").Number(value, 16); }
+  void Write() {
+    text_[n_] = '\0';
+    Breadcrumb(text_);
+    n_ = 0;
+  }
+
+ private:
+  CrashLine &Number(uint64_t value, unsigned base) {
+    char digits[24];
+    size_t at = sizeof(digits);
+    digits[--at] = '\0';
+    do {
+      digits[--at] = "0123456789abcdef"[value % base];
+      value /= base;
+    } while (value);
+    return Add(digits + at);
+  }
+  char text_[256];
+  size_t n_ = 0;
+};
+
 // Before the runtime installs its own handlers (guest MMIO and SEH), and as
-// the fallback after them: where the title died, in boot.txt.
+// the fallback after them: where the title died, in boot.txt. The next start
+// makes a problem report of it (src/problem_report.cpp reads these lines).
 void EarlyCrash(int signal, siginfo_t *info, void *context) {
   const auto *uc = static_cast<const ucontext_t *>(context);
-  const uintptr_t anchor = reinterpret_cast<uintptr_t>(&Breadcrumb);
-  char line[256];
-  std::snprintf(line, sizeof(line),
-                "CRASH signal=%d code=%d addr=%p rip=0x%lx rsp=0x%lx anchor(Breadcrumb)=0x%lx", signal,
-                info ? info->si_code : 0, info ? info->si_addr : nullptr,
-                (unsigned long)uc->uc_mcontext.mc_rip, (unsigned long)uc->uc_mcontext.mc_rsp,
-                (unsigned long)anchor);
-  Breadcrumb(line);
+  const uintptr_t base = reinterpret_cast<uintptr_t>(__ehdr_start);
+  const uintptr_t end = reinterpret_cast<uintptr_t>(__stop_rexguest); // the game's own code is the program's last
+  CrashLine line;
+  line.Add("CRASH signal=").Dec(uint64_t(signal)).Add(" code=").Dec(uint64_t(info ? unsigned(info->si_code) & 0xFFFFFF : 0));
+  line.Add(" addr=").Hex(reinterpret_cast<uintptr_t>(info ? info->si_addr : nullptr));
+  line.Add(" rip=").Hex(uint64_t(uc->uc_mcontext.mc_rip)).Add(" rsp=").Hex(uint64_t(uc->uc_mcontext.mc_rsp));
+  line.Add(" anchor(Breadcrumb)=").Hex(reinterpret_cast<uintptr_t>(&Breadcrumb)).Add(" base=").Hex(base).Add(" end=").Hex(end).Write();
+  WriteActivity();
+  // Last, for the stack may end before that many words.
   const auto *stack = reinterpret_cast<const uintptr_t *>(uc->uc_mcontext.mc_rsp);
   int found = 0;
-  for (int i = 0; i < 512 && found < 24; ++i) {
+  for (unsigned i = 0; i < 512 && found < 24; ++i) {
     const uintptr_t value = stack[i];
-    if (value >= 0x400000 && value < 0x10400000) {
-      std::snprintf(line, sizeof(line), "  stack[%d]=0x%lx", i, (unsigned long)value);
-      Breadcrumb(line);
+    if (value > base && value < end) {
+      line.Add("  stack[").Dec(i).Add("]=").Hex(value).Write();
       ++found;
     }
   }

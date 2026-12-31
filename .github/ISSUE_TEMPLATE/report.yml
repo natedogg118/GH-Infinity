@@ -4,7 +4,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        This is the PS5 port. Do not add game files, disc images, saves or the phone page's PIN.
+        This is the PS5 port. **This issue is public.** Everyone can read it, with your GitHub name.
+        In the game, Settings, System, "Report a problem" fills in this form for you. You can change every field before you submit it.
+        Do not add game files, disc images, saves, whole log files or the phone page's PIN.
   - type: textarea
     id: what
     attributes: {label: What happened, description: "What you did, what you saw, and what you expected."}
@@ -22,4 +24,4 @@ body:
     attributes: {label: Controller or guitar, description: "The exact model, its mode, and cable or receiver."}
   - type: textarea
     id: log
-    attributes: {label: Log, description: "The last lines of the newest file in the logs folder. Read them first and take out what is private, such as addresses."}
+    attributes: {label: Log, description: "The report that the game made, or the text of the newest `reports/report-….txt`. Do not paste files of the logs folder: they can have addresses of your network and names of songs."}

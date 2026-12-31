@@ -9,11 +9,13 @@
 namespace ghwor::qr_code {
 
 struct Code {
-  int size = 0;                              // squares on a side (21, 25 or 29); 0: the text is too long
+  int size = 0;                              // squares on a side (21 to 77); 0: the text is too long
   std::vector<std::vector<bool>> dark;       // [y][x]
   std::vector<std::array<int, 4>> rectangles;  // x, y, width, height: together exactly the dark squares, some covered twice
 };
 /** Versions 1 to 3, error correction M, bytes: at most 42 of them. */
 Code Make(std::string_view text);
+/** Versions 1 to 15, error correction L: at most 520 bytes. For the TV's own screens (src/ps5/report_screen.cpp). */
+Code MakeLong(std::string_view text);
 
 }  // namespace ghwor::qr_code

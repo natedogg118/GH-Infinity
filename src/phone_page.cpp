@@ -9,6 +9,7 @@
 #include "guest_qb.h"
 #include "performance_panel.h"
 #include "phone_server.h"
+#include "problem_notes.h"
 #include "save_backups.h"
 #include "song_import.h"
 #include "song_manager.h"
@@ -20,6 +21,7 @@
 #include "player_data.h"
 #include "ps5/guitar/guitar_driver.h"
 #include "ps5/pad_state.h"
+#include "ps5/problem_watch.h"
 #endif
 #include "venues.h"
 
@@ -220,10 +222,14 @@ void Start() {
     if (path == "/imports" || path.starts_with("/imports/")) return game_import::Handle(method, path, body);
     if (method == "POST" && path == "/restart") {  // with the page's changes, never in a song
       if (g_song_plays) return std::pair<int, std::string>{409, "{\"error\":\"song\"}"};
+      problem_notes::Now(problem_notes::Did::kRestart);
       REXLOG_INFO("[phone page] the game starts again, as asked for on the phone");
       performance_panel::Restart();
       return std::pair<int, std::string>{200, "{}"};
     }
+#if REX_PLATFORM_PS5
+    if (path == "/report" || path.starts_with("/report/")) return problem_watch::Handle(method, path);
+#endif
     if (method == "GET" && path == "/records") return std::pair<int, std::string>{200, player_records::Json()};
 #ifdef __PROSPERO__
     if (method == "GET" && path == "/guitar") return std::pair<int, std::string>{200, ghwor::ps5::GuitarJson()};
@@ -254,6 +260,7 @@ std::string Pin() { return g_on ? g_pin : ""; }
 
 void Playing(const std::string& title, const std::string& artist) {
   g_song_plays = !title.empty();
+  problem_notes::SetSong(title, artist);
   song_manager::SetPlaying(!title.empty());  // the imports wait, with or without the page
   game_import::SetPlaying(!title.empty());
   if (!g_on) return;

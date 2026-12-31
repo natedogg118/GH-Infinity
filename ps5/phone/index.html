@@ -183,6 +183,11 @@ progress{width:100%;height:5px;margin-top:6px;accent-color:var(--fire);border-ra
 .imp-row>div:first-child{flex:1;min-width:200px}
 .imp-row b{overflow-wrap:anywhere}
 .imp-row p{margin:3px 0 0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+#report-body h2{margin:0;font-size:17px}
+.report-what{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:inherit;font:inherit;resize:vertical}
+.report-text{margin:0;padding:12px;border-radius:10px;background:rgba(0,0,0,.45);font-size:12.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.report-song{display:flex;gap:10px;align-items:center;min-height:44px}
+#report-body a.btn{text-decoration:none}
 .imp-row p.warn{color:#f7df8a}
 .imp-acts{display:flex;gap:8px;flex-wrap:wrap}
 .imp-how{margin:6px 0 12px;padding-left:18px;display:grid;gap:6px;font-size:14px}
@@ -650,6 +655,11 @@ body.has-bulk #toast{bottom:calc(var(--nav-h) + 76px)}
       <div id="import-body" class="timing-wrap"></div>
     </section>
 
+    <!-- Report a problem (opened from Settings, System) -->
+    <section id="view-report" aria-label="Report a problem" hidden>
+      <div id="report-body" class="timing-wrap"></div>
+    </section>
+
     <!-- Tab 6: Settings -->
     <section id="view-settings" aria-label="Settings" hidden>
       <div class="set-layout">
@@ -987,13 +997,14 @@ const TABS=[
   {id:'timing',name:'Timing',ico:'timing'},
   {id:'controller',name:'Controls',ico:'controller'},
   {id:'import',name:'Import',ico:'import'},
-  {id:'settings',name:'Settings',ico:'settings'}
+  {id:'settings',name:'Settings',ico:'settings'},
+  {id:'report',name:'Report a problem',hidden:true}
 ];
 function buildNav(){
-  $('desk-nav').replaceChildren(...TABS.map(t=>{
+  $('desk-nav').replaceChildren(...TABS.filter(t=>!t.hidden).map(t=>{
     const b=el('button','',t.name);b.type='button';b.dataset.tab=t.id;b.onclick=()=>goTab(t.id);return b;
   }));
-  $('tabbar').replaceChildren(...TABS.map(t=>{
+  $('tabbar').replaceChildren(...TABS.filter(t=>!t.hidden).map(t=>{
     const b=el('button');b.type='button';b.dataset.tab=t.id;b.append(svgIcon(t.ico),el('span','',t.name));b.onclick=()=>goTab(t.id);return b;
   }));
 }
@@ -1011,6 +1022,7 @@ function goTab(id,push=true){
   else if(id==='import'){readImports('scan')}
   else if(id==='controller'){readSettings();readController()}
   else if(id==='settings'){readSettings()}
+  else if(id==='report'){report=null;readReport()}
   drawAll();
 }
 function syncNavBadges(){
@@ -1701,6 +1713,52 @@ async function readImports(path,body){
   drawImports();drawTopbar();
   clearTimeout(importTimer);
   if(page==='import')importTimer=setTimeout(readImports,imports&&(importBusy()||imports.scanning||imports.files.some(f=>f.game==='?'))?1500:10000);
+}
+// --- Report a problem: the PS5 makes the report, the player reads it, adds to it and sends it from this phone ---
+let report=null,reportSong=false,reportText='';
+async function readReport(){
+  try{const r=await api('report'+(reportSong?'/song':''));if(handleAuth(r))return;report=r.status===200?r.body:{error:true}}catch{report={error:true}}
+  drawReport();
+}
+const reportWhat=()=>[reportText.trim(),report.what].filter(Boolean).join('\n\n');
+const reportFull=()=>[report.title,'','What happened: '+reportWhat(),'Version: '+report.version,'Console: '+report.console,'Controller or guitar: '+report.controller,'',...report.log].join('\n');
+// GitHub refuses an address that is too long: then the last lines of the log are left out.
+function reportUrl(){
+  let u=report.address;
+  for(const k of ['title','what','version','console','controller']){const v=k==='what'?reportWhat().slice(0,2500):report[k];if(v)u+='&'+k+'='+encodeURIComponent(v)}
+  let log='';
+  for(const l of report.log){const more=(log?'%0A':'&log=')+encodeURIComponent(l);if(u.length+log.length+more.length>7000)break;log+=more}
+  return u+log;
+}
+function reportCopy(){
+  // navigator.clipboard needs https, which this page does not have.
+  const t=el('textarea');t.value=reportFull();t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{}
+  t.remove();toast(ok?'Report copied.':'Copy did not work. Select the text and copy it.');
+}
+function drawReport(){
+  if(page!=='report')return;
+  const body=$('report-body'),back=importBtn('Back to Settings',()=>goTab('settings'));
+  if(!report)return body.replaceChildren(el('p','dim','Reading…'));
+  if(report.error)return body.replaceChildren(el('p','dim','The PS5 did not answer.'),importBtn('Retry',readReport),back);
+  const text=Object.assign(el('textarea','report-what'),{value:reportText,rows:5,maxLength:2000,placeholder:'What did you do, what did you see, and what did you expect?'});
+  text.setAttribute('aria-label','What happened');
+  const shown=el('pre','report-text'),go=el('a','btn btn-fire','Open on GitHub');
+  go.target='_blank';go.rel='noopener noreferrer';
+  const fill=()=>{shown.textContent=reportFull();go.href=reportUrl()};
+  text.oninput=()=>{reportText=text.value;fill()};
+  go.onclick=()=>{fill();api('report/opened',true).catch(()=>{})};
+  fill();
+  const acts=el('div','btn-row');acts.append(go,importBtn('Copy the report',reportCopy),back);
+  const out=[el('h2','','What happened?'),text,el('h2','','The whole report'),
+    el('p','dim','Only this text leaves the PS5, and only when you send it on GitHub. It has no PIN, no addresses of your network, no names and no files of yours.'),shown];
+  if(report.song){
+    const box=Object.assign(el('input'),{type:'checkbox',checked:reportSong}),label=el('label','report-song');
+    box.onchange=()=>{reportSong=box.checked;readReport()};
+    label.append(box,el('span','',"Add the name of the song that was playing"));out.push(label);
+  }
+  out.push(el('p','dim','GitHub opens in a new tab with the report filled in. Sign in there with your own free account and add your PS5 model. You can change every field before you submit it. Reports are public: everyone can read them, with your GitHub name.'),acts);
+  body.replaceChildren(...out);
 }
 const importBusy=()=>!!imports&&(imports.job.state==='converting'||imports.job.state==='waiting');
 const importNotes=()=>imports?imports.games.filter(g=>g.ready||g.asked!==null).length+(imports.index?1:0):0;
@@ -2511,6 +2569,12 @@ function drawSettings(){
     }
   }
 
+  if(show('system')&&(!fold($('set-find').value).trim()||fold('report a problem crash bug').includes(fold($('set-find').value).trim()))){
+    const go=el('button','btn btn-sec btn-sm','Open');go.type='button';go.onclick=()=>goTab('report');
+    const row=el('div','opt'), txt=el('div');txt.append(el('div','opt-title','Report a problem'),el('p','opt-help','See a report of the last crash or problem, and open it on GitHub. Nothing is sent by itself.'));
+    row.append(txt,go);blocks.push(cardGroup('Help',[row]));
+  }
+
   // The page's own cards: save backups and the connection
   if(show('system')){
     // Save Backups card
@@ -2794,6 +2858,7 @@ async function tick(initialAuth=false){
       if(page==='timing')readTiming();
       else if(page==='rewards'||page==='records')readRecords();
       else if(page==='import')readImports('scan');
+      else if(page==='report')readReport();
       else if(page==='settings')readSettings();
       else if(page==='controller'){readSettings();readController()}
     }
