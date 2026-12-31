@@ -5,7 +5,8 @@
 <h1 align="center">GH: Infinity</h1>
 
 <p align="center">
-  <a href="https://github.com/natedogg118/GH-Infinity/releases/latest"><img alt="Download for PS5" src="https://img.shields.io/github/v/release/natedogg118/GH-Infinity?style=for-the-badge&label=Download%20for%20PS5&color=ff6a1a&logo=playstation&logoColor=white"></a>
+  <a href="https://recompstore.com/game/PPSA99883"><img alt="Get it on RecompStore" src="https://img.shields.io/badge/Get%20it%20on-RecompStore-0070D1?style=for-the-badge&logo=playstation&logoColor=white"></a>
+  <a href="https://github.com/natedogg118/GH-Infinity/releases/latest"><img alt="Download for PS5" src="https://img.shields.io/github/v/release/natedogg118/GH-Infinity?style=for-the-badge&label=Download%20for%20PS5&color=ff6a1a&logo=github&logoColor=white"></a>
 </p>
 <p align="center">
   <a href="https://github.com/natedogg118/GH-Infinity/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/natedogg118/GH-Infinity/total?style=for-the-badge&label=Downloads&color=30363d"></a>
@@ -75,12 +76,14 @@
 
 ## Quick Start
 
-1. **Install the title folder (`PPSA99883`)** to your PS5 homebrew location (for example `/mnt/usb0/homebrew/PPSA99883/`).
+1. **Install GH: Infinity (`PPSA99883`) on your PS5** — pick one:
+   - **RecompStore (recommended):** Open **RecompStore** on your PS5, find **[GH: Infinity](https://recompstore.com/game/PPSA99883)** (`PPSA99883`), and install it directly on the console. RecompStore also handles future updates cleanly without touching your saves or songs.
+   - **Manual install:** Download the latest `GH-Infinity-PS5-v….zip` from [GitHub Releases](https://github.com/natedogg118/GH-Infinity/releases/latest) and copy `PPSA99883` to your PS5 homebrew location (for example `/mnt/usb0/homebrew/PPSA99883/`).
 2. **Provide your *Warriors of Rock* Xbox 360 ISO**: place it in `<player-data>/import/` or at the top level of a USB drive (`/mnt/usb0`–`/mnt/usb7`).
 3. **Launch GH: Infinity** from the PS5 home screen and follow the on-screen **Disc Setup** prompt.
 4. **Connect a guitar or DualSense**, calibrate audio/video lag once, and optionally open the **Phone Page** shown in the song list (`http://<ps5-ip>:8085`).
 
-See [docs/console.md](docs/console.md) for full details, storage recommendations, and how updates preserve your data.
+See [docs/INSTALL.md](docs/INSTALL.md) and [docs/console.md](docs/console.md) for full details, storage recommendations, and how updates preserve your data.
 
 ---
 

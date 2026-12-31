@@ -1,6 +1,6 @@
 # Console Installation & Data Layout
 
-GH: Infinity runs as a directory-style native PS5 homebrew title (`PPSA99883`).
+GH: Infinity runs as a directory-style native PS5 homebrew title (`PPSA99883`). You can install and update it directly on your PS5 via **[RecompStore](https://recompstore.com/game/PPSA99883)** (recommended) or download the release zip manually from [GitHub Releases](https://github.com/natedogg118/GH-Infinity/releases/latest).
 
 ---
 
@@ -57,7 +57,7 @@ If you move your external folder to a different drive or USB port number, the ga
 ### Updating the Title
 
 1. Close **GH: Infinity** completely (note: if the game is suspended behind the PS5 home screen, close it first).
-2. Replace the `PPSA99883` title folder with the new release.
+2. Update **[GH: Infinity](https://recompstore.com/game/PPSA99883)** in **RecompStore**, or replace the `PPSA99883` title folder manually with the new release.
 3. Launch the game—your external `ghwor-infinity/PPSA99883/` folder is automatically detected and re-linked, and any updated `menus.patch` is applied at startup.
 
 ---

@@ -8,6 +8,14 @@
 
 ## First install
 
+### Option A: RecompStore (recommended)
+
+1. Open **RecompStore** on your PS5 and find **[GH: Infinity](https://recompstore.com/game/PPSA99883)** (`PPSA99883`).
+2. Install it from RecompStore. The tile **GH: Infinity** shows on the home screen.
+3. Continue at **First start and disc setup** below.
+
+### Option B: Manual install
+
 1. Download `GH-Infinity-PS5-v….zip` from the [releases](https://github.com/natedogg118/GH-Infinity/releases). Do not use "Source code".
 2. Unpack it on a computer.
 3. Copy the folder `PPSA99883` to the `homebrew` folder of your PS5's drive:
@@ -20,10 +28,13 @@
 
    `eboot.bin` must be directly in `PPSA99883`. The tests used a USB SSD. The other drives are not tested.
 4. Refresh your homebrew list. The tile **GH: Infinity** shows on the home screen.
-5. Start it. The first screen names the two places for your disc image: a folder on the drive, or the top level of a USB drive.
-6. Close the game, copy the disc image to one of these places, and start the game again.
-7. Press the button that the screen names. The game copies its files and makes its menus. Leave the PS5 on.
-8. The game starts again. On the first start, choose 60 or 120 FPS. Settings, Graphics can change it later.
+
+### First start and disc setup
+
+1. Start **GH: Infinity**. The first screen names the two places for your disc image: a folder on the drive, or the top level of a USB drive.
+2. Close the game, copy the disc image to one of these places, and start the game again.
+3. Press the button that the screen names. The game copies its files and makes its menus. Leave the PS5 on.
+4. The game starts again. On the first start, choose 60 or 120 FPS. Settings, Graphics can change it later.
 
 You can delete the disc image from the PS5 after the game works. Keep your own copy.
 
@@ -38,7 +49,7 @@ A new install keeps your saves, songs, imports and settings outside the program'
 ## Update
 
 1. Close the game.
-2. Replace the folder `homebrew/PPSA99883` with the new one.
+2. Update **[GH: Infinity](https://recompstore.com/game/PPSA99883)** (`PPSA99883`) in **RecompStore**, or replace the folder `homebrew/PPSA99883` manually with the new release.
 3. Leave `ghwor-infinity` as it is.
 4. Start the game.
 
