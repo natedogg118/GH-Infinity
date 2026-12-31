@@ -29,6 +29,7 @@
 #include "web_settings.h"
 #include "widescreen.h"
 #ifdef __PROSPERO__
+#include "ps5/controls_screen.h"
 #include "ps5/guitar/guitar_screen.h"
 #endif
 
@@ -521,8 +522,8 @@ rex::ui::GameMenuPage Build(uint32_t language) {
       row.kind = Row::Kind::kButton;
       row.label = entry.label;
       row.help = entry.help;
-      row.press = [] {
-        guitar_screen::Open();
+      row.press = [controls = std::string_view(entry.name) == "controls"] {
+        controls ? controls_screen::Open() : guitar_screen::Open();
         if (rex::ui::IUISystem* ui = g_ui.load(std::memory_order_acquire)) ui->CloseSettingsMenu();
       };
       section.rows.push_back(std::move(row));

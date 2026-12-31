@@ -34,7 +34,28 @@ Access via **Settings → System → Check the guitar** (outside of a song). Whe
 | Close without saving | Hold **Start** (2 s) / **Red** on result | **Circle** |
 | Save calibration | **Green** fret on result | **Cross** |
 
-A hardware diagnostic report (without usernames or serial numbers) is written to `logs/guitar-check-<vid>-<pid>.txt`. You can also test every button, whammy, and tilt axis live on the **Phone Page → Timing** tab.
+A hardware diagnostic report (without usernames or serial numbers) is written to `logs/guitar-check-<vid>-<pid>.txt`. You can also test every button, whammy, and tilt axis live in **Settings → System → Controller and guitar** or on the **Phone Page → Controls** tab.
+
+---
+
+## Controller and Guitar Screens
+
+**Settings → System → Controller and guitar** on the TV, or the **Controls** tab on the phone page:
+
+![The Notes page: the button of each colour, the open note, Star Power and the whammy bar](images/controls-notes.jpg)
+
+| Section | Pages |
+|---|---|
+| **PS5 controller** | **Notes** and **DualSense** choose the button of each note. **Test** lights up each button that the game receives. |
+| **USB guitar** | **Test** shows the frets, the strum bar, the whammy bar and the tilt. |
+| **Guitar as keyboard** | **Buttons** and **Whammy & Tilt** choose what each part does on dial 9. |
+
+1. **L1 / R1** change the section, and **L2 / R2** change the page.
+2. Select a colour and press **Cross**. Then choose its button. If another note has that button, the two swap.
+3. **Reset buttons** sets the defaults.
+4. **Circle** closes the screen. In the controller test, hold **Circle**.
+
+![The DualSense page: a line from each note to its button](images/controls-dualsense.jpg)
 
 ---
 
@@ -66,7 +87,10 @@ Choose **Guitar** or **Bass** in the lobby. DualSense uses the classic *Guitar H
 | 🔵 Blue | **R2** |
 | 🟠 Orange | **Cross (×)** |
 | Open bass note | **Circle (○)** |
-| Star Power | **D-pad** (or Touch Pad) |
+| Star Power | **D-pad** (or a click of the Touch Pad) |
+| Whammy bar | Move the **left or right stick** during a long note |
+
+You can change all of them except the whammy bar. A stick's click (L3 or R3) can be a button too.
 
 ---
 

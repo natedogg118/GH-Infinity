@@ -13,7 +13,7 @@ struct Song {
   std::string id, title, artist, album, charter, genre, year;
   int duration = 0;
   int levels[4] = {};  // guitar, bass, drums, vocals: 1 to 10, 0 for none
-  std::filesystem::path folder;  // its folder, or its .sng file
+  std::filesystem::path folder;  // its folder, its .sng file, or <its Rock Band package>/<its name in it>
 };
 struct LeftOut {
   std::string why, title;
@@ -31,7 +31,9 @@ struct Result {
 
 // `library`: the folder of library.txt (<user root>/clonehero).
 Library Read(const std::filesystem::path& library);
-// Converts the songs of `chosen` (their folders or .sng files, in `songs`), and takes those of them that are gone out of
+// The titles of the songs in a Rock Band package (an Xbox 360 LIVE, PIRS or CON file, as .rb3con is); none for any other file.
+std::vector<std::string> PackageSongs(const std::filesystem::path& file);
+// Converts the songs of `chosen` (their folders, .sng files or Rock Band packages, each package in a folder of its own, in `songs`), and takes those of them that are gone out of
 // library.txt. Every other song stays as it is, also one that looks changed: the files' dates on the console's drive are not
 // those of the PC that converted them, so without the choice every song would be converted again.
 Result Scan(const std::filesystem::path& songs, const std::filesystem::path& library,

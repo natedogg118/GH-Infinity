@@ -38,13 +38,14 @@
 - **First-Run On-Console Disc Setup**:
   - Drop your *Warriors of Rock* Xbox 360 `.iso` into the `import/` folder or the root of a USB drive and set up the game straight from the PS5 screen—no PC launcher required.
 - **On-Console Game & DLC Importer**:
-  - Import songs, characters, and stages from **Guitar Hero II** (90 song folders incl. co-op), **Guitar Hero III** (75 song folders + 75 characters), **Aerosmith**, **World Tour**, **Metallica**, **Smash Hits**, **Van Halen**, **Guitar Hero 5**, and **Band Hero**, plus Xbox 360 DLC packages and Clone Hero / Rock Band `.sng` charts.
+  - Import songs, characters, and stages from **Guitar Hero II** (90 song folders incl. co-op), **Guitar Hero III** (75 song folders + 75 characters), **Aerosmith**, **World Tour**, **Metallica**, **Smash Hits**, **Van Halen**, **Guitar Hero 5**, and **Band Hero**, plus Xbox 360 DLC packages, Rock Band packages (RB3 CON) and Clone Hero `.sng` charts. New songs show in the song list without a restart.
 - **Real USB Guitars, DualSense & KEYJAM**:
   - Direct PS5 USB guitar driver supporting 17 USB IDs (CRKD Gibson Les Paul in P3/dial 1, PlayStation RIFFMASTER, Gibson SG, Kramer, wired Xbox 360 Xplorer, and more) with analog whammy bar and tilt.
   - Built-in on-TV **Guitar Check** calibration wizard and per-user saved calibration.
+  - **Controller and guitar screens** on the TV and the phone page: choose your buttons on pictures of your controller or guitar, and test every button.
   - **DualSense** support using the Guitar Hero III fret layout, plus **touchpad-free** navigation across all menus (Triangle / Yellow fret).
 - **Phone Companion Web App (Port `8085`)**:
-  - Mobile-first 4-tab web UI (**Library**, **Queue**, **Timing**, **Settings**) protected by a local PIN and accessible via QR code.
+  - Mobile-first web UI (**Library**, **Queue**, **Rewards**, **Records**, **Timing**, **Controls**, **Import**, **Settings**) protected by a local PIN and accessible via QR code.
   - Live song queue, Chorus Encore search & download, per-song hit-timing & calibration advice, Rewards & Records, Save Backups & Restore, and live settings.
 - **Visual Overhaul & Modern Highway Style**:
   - **2560×1440** internal rendering with **FXAA** edge smoothing, **4K Contrast Adaptive Sharpening (CAS)**, async shader compilation, and changed-tile-only texture uploads.
@@ -62,11 +63,11 @@
 | Guide | Covers |
 |---|---|
 | [Install, step by step](docs/INSTALL.md) | The release package, the first start, updates |
-| [Release notes](docs/RELEASE-NOTES.md) | What is in version 1.0.0 and what is not tested |
+| [Release notes](docs/RELEASE-NOTES.md) | What is new in version 1.1.0 and what is not tested |
 | [Console Installation & Data](docs/console.md) | Requirements, first-run Disc Setup, updating safely, external player data folder, `ps5-env.txt` |
-| [Guitars & Controls](docs/guitars.md) | Supported USB guitars, CRKD Les Paul (P3 & KEYJAM), DualSense layout, Guitar Check calibration, touchpad-free controls |
-| [Phone Companion App](docs/phone-page.md) | Connecting via QR/PIN, Library & Queue, Chorus Encore downloads, Timing advisor, Rewards/Records, Settings & Backups |
-| [Disc & DLC Imports](docs/imports.md) | Supported Xbox 360 discs, GH II & GH III on-console conversion, DLC packages, Clone Hero / Rock Band `.sng`, storage |
+| [Guitars & Controls](docs/guitars.md) | Supported USB guitars, CRKD Les Paul (P3 & KEYJAM), DualSense layout, the button screens and tests, Guitar Check calibration, touchpad-free controls |
+| [Phone Companion App](docs/phone-page.md) | Connecting via QR/PIN, Library & Queue, Chorus Encore downloads, Timing advisor, Controls, Rewards/Records, Settings & Backups |
+| [Disc & DLC Imports](docs/imports.md) | Supported Xbox 360 discs, GH II & GH III on-console conversion, DLC packages, Rock Band packages (RB3 CON), Clone Hero `.sng`, storage |
 | [Visuals, Shaders & UI Overhaul](docs/visuals.md) | 1440p + FXAA + 4K CAS pipeline, Modern highway style, redesigned menus, PS5 glyphs & branding |
 | [Performance & Diagnostics](docs/performance.md) | 1440p @ 60/120 Hz, display-synced vblank, 51 verified 120 FPS stages, Chart Guard, Deferred Deletions, logs |
 | [Architecture](docs/architecture.md) | How the PS5 port differs from Windows/NativeXRenderer, ReXGlue + RADV, `menus.patch`, Modern highway style |
@@ -96,12 +97,15 @@ To be upfront about what has been verified on real hardware (tested on one PS5):
 - **DualSense controller** (GH III layout, menus, and touchpad-free Triangle navigation in Party Play).
 - **1 real USB guitar:** **CRKD Gibson Les Paul** in **P3 mode (dial 1)** via both **USB cable** and **2.4 GHz wireless receiver** (including whammy bar and tilt), plus **PC / KEYJAM mode (dial 9)**.
 - **On-console Disc Setup** (base *Warriors of Rock* ISO) and on-console **Import tab** for **Guitar Hero II**, **Guitar Hero III**, and **Band Hero** discs.
+- **Controller and guitar screens** (1.1.0): every page, a button swap, the reset, and the controller test with all 16 buttons and both sticks.
+- **Rock Band packages** (1.1.0): one package with one song, converted, shown in the list without a restart, and played.
 - **First install from the release package**, with its own player-data folder.
 
 ### Not Yet Tested on PS5
 - **Local multiplayer (2+ players):** simultaneous guitars/controllers, second player panel, and multiplayer Quickplay.
 - **Other USB guitars:** PlayStation RIFFMASTER, CRKD Gibson SG, Kramer, wired Xbox 360 Xplorer, and other PS3/PS4/PS5 models (implemented and host-tested, not verified on console).
 - **Drums and vocals / microphones.**
+- **The new screens with a real guitar**, and Rock Band packages with more than one song.
 - **Full on-TV Guitar Check** calibration steps with a real guitar (only the opening screen was checked on console; steps are host-tested).
 - **Hot-plugged USB flash drives** (host-tested; an external USB SSD is tested on console).
 

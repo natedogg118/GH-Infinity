@@ -148,6 +148,7 @@ constexpr Row kTable[] = {
     {Kind::kRow, "game.cheat_all_venues", "All Venues", "The game remembers it.", "", When::kNow, "", "", "", "false"},
 
     {Kind::kHeading, "system", "System", "The start of the game and the guitar's buttons. Save backups are in Options, Saves, and on the phone page."},
+    {Kind::kAction, "controls", "Controller and guitar", "Pictures of your controller and your guitar: choose what each button plays, and test every button."},
     {Kind::kAction, "guitar_check", "Check the guitar", "For a real guitar on USB: tests each fret, the strum bar, the whammy bar and the tilt, and sets the whammy bar and the tilt to your guitar."},
     {Kind::kGroup, "", "Start"},
     {Kind::kRow, "ghwor.skip_intro", "Skip the intro videos", "", "", When::kRestart},
@@ -158,7 +159,7 @@ constexpr Row kTable[] = {
     {Kind::kRow, "ghwor.pad_blue", "Blue", "", "lt|lb|rb|rt|south|east|west|north|dpup|dpdown|dpleft|dpright|ls|rs", When::kNow, "", "lt=L2|lb=L1|rb=R1|rt=R2|south=Cross|east=Circle|west=Square|north=Triangle|dpup=D-pad up|dpdown=D-pad down|dpleft=D-pad left|dpright=D-pad right|ls=L3|rs=R3"},
     {Kind::kRow, "ghwor.pad_orange", "Orange", "", "lt|lb|rb|rt|south|east|west|north|dpup|dpdown|dpleft|dpright|ls|rs", When::kNow, "", "lt=L2|lb=L1|rb=R1|rt=R2|south=Cross|east=Circle|west=Square|north=Triangle|dpup=D-pad up|dpdown=D-pad down|dpleft=D-pad left|dpright=D-pad right|ls=L3|rs=R3"},
     {Kind::kRow, "ghwor.pad_open", "Open note", "", "lt|lb|rb|rt|south|east|west|north|dpup|dpdown|dpleft|dpright|ls|rs", When::kNow, "", "lt=L2|lb=L1|rb=R1|rt=R2|south=Cross|east=Circle|west=Square|north=Triangle|dpup=D-pad up|dpdown=D-pad down|dpleft=D-pad left|dpright=D-pad right|ls=L3|rs=R3"},
-    {Kind::kRow, "ghwor.pad_star", "Star Power", "The Create button always works too.", "dpad|lt|lb|rb|rt|south|east|west|north|dpup|dpdown|dpleft|dpright|ls|rs", When::kNow, "", "dpad=D-pad|lt=L2|lb=L1|rb=R1|rt=R2|south=Cross|east=Circle|west=Square|north=Triangle|dpup=D-pad up|dpdown=D-pad down|dpleft=D-pad left|dpright=D-pad right|ls=L3|rs=R3"},
+    {Kind::kRow, "ghwor.pad_star", "Star Power", "A click of the touch pad always works too.", "dpad|lt|lb|rb|rt|south|east|west|north|dpup|dpdown|dpleft|dpright|ls|rs", When::kNow, "", "dpad=D-pad|lt=L2|lb=L1|rb=R1|rt=R2|south=Cross|east=Circle|west=Square|north=Triangle|dpup=D-pad up|dpdown=D-pad down|dpleft=D-pad left|dpright=D-pad right|ls=L3|rs=R3"},
     {Kind::kAction, "pad_default", "Default buttons", "Sets all seven back: L2, L1, R1, R2, Cross, Circle and the D-pad."},
     {Kind::kFold, "", "CRKD Les Paul buttons (dial 9)"},
     {Kind::kRow, "hid.keybind_a", "Green fret", "", "@keys", When::kRestart, "", "", "", "D"},

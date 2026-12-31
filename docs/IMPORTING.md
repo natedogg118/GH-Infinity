@@ -11,7 +11,7 @@ The PS5 does the import itself, from **your own** disc images. The game's downlo
 | Guitar Hero Smash Hits | ✅ | ✅ | ✅ | |
 | Guitar Hero 5, Band Hero | ✅ | ✅ | ✅ | |
 
-Not possible: the first Guitar Hero, Rocks the 80s, the handheld games, and Rock Band discs.
+Not possible: the first Guitar Hero, Rocks the 80s, the handheld games, and Rock Band discs (single Rock Band songs work, see below).
 
 ## From a disc
 
@@ -27,6 +27,11 @@ An import takes from 90 seconds to several minutes. Guitar Hero II, III and Aero
 
 Xbox 360 song packages of Warriors of Rock, Guitar Hero 5, World Tour and Band Hero: put the files in the same place and press **Add**.
 
+## Rock Band packages
+
+Xbox 360 packages with Rock Band songs (RB3 CON, for example `.rb3con`): upload them on the phone page, or put them in the same place and press **Add**. Songs with encrypted
+audio are not possible.
+
 ## Clone Hero songs
 
-Put each song's folder in `songs` in `<drive>/ghwor-infinity/PPSA99883/`, or use the phone page's **Songs** tab. The songs show after the next start.
+Put each song's folder in `songs` in `<drive>/ghwor-infinity/PPSA99883/`, or use the phone page's **Songs** tab. Songs that you copy there show after the next start. Songs from the phone page show when you leave the song list and open it again. The first own song of all needs a restart.

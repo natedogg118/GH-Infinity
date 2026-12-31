@@ -1,5 +1,34 @@
 # Release notes
 
+## 1.1.0
+
+Build 153. New since 1.0.0 (build 143):
+
+**Controller and guitar screens**
+
+- New screens with pictures, on the TV (Settings, System, "Controller and guitar") and on the phone page (tab "Controls").
+- Choose the button for each colour, the open note and Star Power. If another note has the button, the two swap.
+- A test for all 16 buttons and both sticks of a controller, and one for a USB guitar.
+- The screens show that both sticks are the whammy bar.
+- Choose what each part of a CRKD Les Paul does in keyboard mode (dial 9).
+- A little movement in the game's style. The phone page has a button that turns it off.
+
+**Songs**
+
+- Rock Band packages for the Xbox 360 (RB3 CON, for example `.rb3con`), from the phone page or the Import tab. Guitar, bass and drums.
+- New songs show in the song list without a restart. Leave the list and open it again. The first own song of all, or the first song of some games, still needs a restart.
+
+**Corrections**
+
+- The texts name the touch pad, not Create: the PS5 keeps the Create button for itself.
+
+**Not possible:** Rock Band songs with encrypted audio. The page says so and leaves them out.
+
+**Not tested yet:** the new screens with a real guitar, a Rock Band package with more than one song, and all that 1.0.0 names below.
+
+**Update:** close the game and replace the folder `homebrew/PPSA99883`, or update in RecompStore. Never delete the folder `ghwor-infinity`: it has your saves and songs. If the folders
+`userdata` and `assets` are inside `PPSA99883`, copy the new files over the old ones and delete nothing.
+
 ## 1.0.0
 
 The first public release (build 143), from GHWoR: Ultimate Edition 2.5.0.

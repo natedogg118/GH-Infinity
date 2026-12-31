@@ -30,6 +30,7 @@
 #include "settings_menu.h"
 #include "performance_panel.h"
 #ifdef __PROSPERO__
+#include "ps5/controls_screen.h"
 #include "ps5/guitar/guitar_screen.h"
 #endif
 #include "thread_places.h"
@@ -288,6 +289,7 @@ void GHWoRMainFrameHook(PPCRegister& r1) {
   ghwor::settings_menu::OnMainFrame();
 #ifdef __PROSPERO__
   ghwor::guitar_screen::OnMainFrame();
+  ghwor::controls_screen::OnMainFrame();
 #endif
   ghwor::performance_panel::OnMainFrame();
   ghwor::lyrics::OnMainFrame(r1);

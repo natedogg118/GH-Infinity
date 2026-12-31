@@ -19,6 +19,17 @@ rex::IModule* GuitarModule();
 // What each guitar sends now, for the phone page.
 std::string GuitarJson();
 
+/** The first guitar connected, as GuitarJson has it. */
+struct GuitarNow {
+  const char* name = nullptr;  // null: none
+  uint16_t buttons = 0, seen = 0;
+  int whammy = 0, tilt = 0;  // percent
+  bool setup = false;
+};
+GuitarNow ReadGuitar();
+/** While `quiet` the guitars are at rest for the game and for the UI, and ReadGuitar still has their presses. */
+void QuietGuitars(bool quiet);
+
 // The guitar check (guitar_screen.cpp). Files are read and written on the caller's thread, never with the driver's lock held.
 
 /** Reads the setups of this user of the console. Until then, and for a guitar without one, nothing is calibrated.

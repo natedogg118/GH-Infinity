@@ -49,11 +49,12 @@ struct File {
   uint64_t bytes = 0;
   std::string game;     // a disc's: "" none, "?" not looked at yet
   std::string package;  // a DLC package's name, "" for anything else
+  bool rock_band = false;  // the package is Rock Band's
   bool have = false;    // the package is among the game's already; the disc's import is in place
 };
 struct Job {
   std::string game, file, state, error;  // state: "", "converting", "waiting", "ready", "failed", "cancelled"
-  int done = 0, total = 0;
+  int done = 0, total = 0, songs = 0;  // songs: how many of the `done` packages are Rock Band's
   std::chrono::steady_clock::time_point begin;
 };
 
@@ -297,6 +298,21 @@ bool HavePackage(const fs::path& path, uint64_t bytes) {
   return fs::file_size(g_folders.packages / path.filename(), ec) == bytes && !ec;
 }
 
+/** The name of the Rock Band package in this file: its song's title, or how many it has. "" for any other file. */
+std::string RockBandName(const fs::path& path) {
+  if (!g_converter.rock_band) return {};
+  char magic[4] = {};
+  if (std::ifstream in(path, std::ios::binary); !in.read(magic, 4)) return {};
+  if (const std::string_view m(magic, 4); m != "LIVE" && m != "PIRS" && m != "CON ") return {};
+  const std::vector<std::string> songs = g_converter.rock_band(path);
+  return songs.empty() ? "" : songs.size() == 1 ? songs[0] : std::to_string(songs.size()) + " Rock Band songs";
+}
+
+bool HaveRockBand(const fs::path& path, uint64_t bytes) {
+  std::error_code ec;
+  return fs::file_size(g_converter.rock_band_place(Text(path.filename())), ec) == bytes && !ec;
+}
+
 /** A disc image as import-done.txt names it: another image under the same name does not count as imported. */
 std::string Mark(const fs::path& path, uint64_t bytes) { return std::to_string(bytes) + " " + Text(path); }
 
@@ -319,8 +335,9 @@ void ScanFolder() {
       std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return char(std::tolower(c)); });
       File f{.path = it->path(), .drive = drive, .bytes = uint64_t(it->file_size(no))};
       if (name.ends_with(".iso")) f.game = "?", f.have = std::find(in_place.begin(), in_place.end(), Mark(f.path, f.bytes)) != in_place.end();
-      else if (f.package = PackageName(f.path); f.package.empty()) continue;
-      else f.have = HavePackage(f.path, f.bytes);
+      else if (f.package = PackageName(f.path); !f.package.empty()) f.have = HavePackage(f.path, f.bytes);
+      else if (f.package = RockBandName(f.path); !f.package.empty()) f.rock_band = true, f.have = HaveRockBand(f.path, f.bytes);
+      else continue;
       found.push_back(std::move(f));
     }
   }
@@ -376,7 +393,8 @@ bool Go(int done, int total) {
   return !g_cancel.load();
 }
 
-/** Every new package into the game's folder of packages. The next start makes the index with them. */
+/** Every new package into the game's folder of packages (the next start makes the index with them), a Rock Band one into
+ *  the player's own songs. */
 void CopyPackages() {
   std::vector<File> files;
   uint64_t bytes = 0, done = 0;
@@ -387,7 +405,7 @@ void CopyPackages() {
       if (!f.package.empty() && !f.have && names.insert(f.path.filename()).second) files.push_back(f), bytes += f.bytes;
     }
   }
-  int copied = 0;
+  int copied = 0, songs = 0;
   std::string error;
   std::error_code ec;
   const fs::path part = User() / "import-work" / "package.part";
@@ -396,7 +414,8 @@ void CopyPackages() {
   std::vector<char> block(size_t(4) << 20);
   try {
     for (const File& f : files) {
-      const fs::path to = g_folders.packages / f.path.filename();
+      const std::string name = Text(f.path.filename());
+      const fs::path to = f.rock_band ? g_converter.rock_band_place(name) : g_folders.packages / f.path.filename();
       if (Is(to)) throw Failure{Text(f.path.filename()) + " is there already with another size"};
       std::ifstream in(f.path, std::ios::binary);
       std::ofstream out(part, std::ios::binary | std::ios::trunc);
@@ -410,8 +429,13 @@ void CopyPackages() {
       out.close();
       if (g_cancel.load()) break;
       if (left || !out || fs::file_size(part, ec) != f.bytes || ec) throw Failure{Text(f.path.filename()) + " could not be copied"};
-      if (!copied) NeedIndex();
-      Move(part, to);
+      if (f.rock_band) {
+        g_converter.rock_band_add(part, name);
+        ++songs;
+      } else {
+        if (copied == songs) NeedIndex();
+        Move(part, to);
+      }
       ++copied;
     }
   } catch (const Failure& e) {
@@ -423,6 +447,7 @@ void CopyPackages() {
   g_job.state = !error.empty() ? "failed" : g_cancel.load() ? "cancelled" : "ready";
   g_job.error = error;
   g_job.done = copied;
+  g_job.songs = songs;
   g_scan = true;  // which ones the game has
 }
 
@@ -561,7 +586,7 @@ std::string State() {
   const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - g_job.begin).count();
   return out + "],\"scanning\":" + (g_scan ? "true" : "false") + ",\"playing\":" + (g_playing && !Demo() ? "true" : "false") +
          ",\"job\":{\"game\":" + Json(g_job.game) + ",\"file\":" + Json(g_job.file) + ",\"state\":" + Json(g_job.state) +
-         ",\"done\":" + std::to_string(g_job.done) + ",\"total\":" + std::to_string(g_job.total) +
+         ",\"done\":" + std::to_string(g_job.done) + ",\"songs\":" + std::to_string(g_job.songs) + ",\"total\":" + std::to_string(g_job.total) +
          ",\"seconds\":" + std::to_string(g_start ? seconds : 0) + ",\"error\":" + Json(g_job.error) + "}}";
 }
 

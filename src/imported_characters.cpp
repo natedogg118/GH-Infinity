@@ -2141,6 +2141,7 @@ int LoadScripts(rex::filesystem::IFileSystem* fs, uint8_t* base, rex::kernel::IS
   need += wor_venues::GlobalsBytes(base);       // the game's venues switched off (src/venues.cpp)
   need += 3 * 20 + 512 + 12 + 16 * uint32_t(kPhoneRectangles);  // ghwor_phone_title, _address, _pin (were one text), _qr
   need += 6 * 20;                           // ghwor_start_1 to _6 (src/phone_page.cpp)
+  need += 20;      // ghwor_new_song
   need += 6 * 20;  // ghwor_phone_fresh, _random_draws, _stage_each_song, _stage_auto, _all_stages, ghwor_round_song
   need += ghwor::player_slots::GlobalsBytes();  // the main menu's players (src/player_slots.cpp)
   need += ghwor::own_menus::GlobalsBytes();  // Options and Saves (src/own_menus.cpp)
@@ -2238,6 +2239,7 @@ int LoadScripts(rex::filesystem::IFileSystem* fs, uint8_t* base, rex::kernel::IS
         !SetGlobal(base, arena, QbKey("ghwor_phone_qr"), kTypeArray, MakeArray(base, arena, kTypeFloat, qr, 0x00010000)) ||
         !SetGlobal(base, arena, QbKey("ghwor_phone_song"), kTypeName, QbKey("none")) ||
         !SetGlobal(base, arena, QbKey("ghwor_phone_next"), kTypeName, QbKey("none")) ||
+        !SetGlobal(base, arena, QbKey("ghwor_new_song"), kTypeName, QbKey("none")) ||
         !SetGlobal(base, arena, QbKey("ghwor_phone_current"), kTypeName, QbKey("none")) ||
         !SetGlobal(base, arena, QbKey("ghwor_phone_queue"), kTypeInteger, 0) ||
         !SetGlobal(base, arena, QbKey("ghwor_phone_fresh"), kTypeInteger, 0) ||

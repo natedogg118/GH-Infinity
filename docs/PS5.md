@@ -64,6 +64,24 @@ game draws, so keep `userdata/cache` and `radv-shader-cache`. The display runs a
 `guitar_setup.*` has the steps, `guitar_screen.*` the screen. A setup is saved in `userdata/guitars/`, one for each user of the PS5 and each model. The file has the console's
 local number of the user, never a name. The report is `logs/guitar-check-<vid>-<pid>.txt`.
 
+## The controller and guitar screens
+
+`src/ps5/controls_screen.cpp` draws them on the TV with Dear ImGui, from the pictures `ps5/phone/tv-*`. `tv-lit.jpg` has the lit parts at the same places as `tv-plain.jpg`.
+The phone page's Controls tab is the same in HTML, with `ps5/phone/ctl-*`. `phone_server.cpp` lists its pictures. A phone keeps them for a week, so a changed picture needs a new name.
+`src/ps5/pad_state.cpp` (`GET /api/pad`) gives the controllers' buttons, `GET /api/guitar` the guitars. The PS5 keeps the Create button for itself, so SDL's "Back" is a click of the touch pad.
+The buttons are in [technical/controller-buttons.md](technical/controller-buttons.md).
+
+## Rock Band packages
+
+`src/song_import.h`, `src/ps5/song_import.cpp`. A package goes to `songs/Downloads/<name>/<name>.rb3con` and stays there, because the game plays its audio from it. A song of it is
+`<package>/<its key>` in `library.txt`. Audio is encrypted when the first number of its `.mogg` is not 10. `ps5/tests/rock-band-package-test.sh <package>` tests it on a computer.
+
+## New songs without a restart
+
+When the song list opens, `songlist_create` runs `ghwor_new_songs` before the list is built. It asks `$ghwor_new_song` (`src/phone_page.cpp`) for each new song and sets its first tags.
+`clonehero_songs::ListNew` puts the song into the list of its source. A song without tags stays out, because its end would crash the game. The sources "Clone Hero" and "Rock Band"
+always have a list. A first song of another source shows under "Clone Hero" until the next start.
+
 ## Controllers without a touch pad
 
 Nothing needs a click of the touch pad. TRIANGLE opens the highway's menu in a song's pause, and TRIANGLE held opens a player's panel on the main menu.

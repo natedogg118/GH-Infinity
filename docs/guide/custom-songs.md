@@ -7,7 +7,7 @@ and its crowd. The launcher reads your folders where they are: it converts the c
 
 - **Clone Hero songs:** a folder with `notes.chart` or `notes.mid` and its audio (`.ogg`, `.opus`, `.mp3` or `.wav`,
   one file or one per instrument), or a single `.sng` file.
-- **Rock Band songs:** Xbox 360 packages (LIVE, PIRS or CON), or the same files out of a package (`songs.dta` with the
+- **Rock Band songs:** Xbox 360 packages (LIVE, PIRS or CON, as `.rb3con` files are), or the same files out of a package (`songs.dta` with the
   songs' `.mid` and `.mogg`). Songs with encrypted audio can't be used.
 - **GHWT: Definitive Edition songs:** the song's folder as you have it for that game, with its `song.ini` and its
   `Content` folder. You can add the whole folder where you keep them.

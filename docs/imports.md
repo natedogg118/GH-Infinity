@@ -39,6 +39,17 @@ Place Xbox 360 song DLC packages (Content Type 2 for *Warriors of Rock*, *Guitar
 
 ---
 
+## Rock Band Packages (RB3 CON)
+
+Xbox 360 packages with Rock Band songs (CON, LIVE or PIRS, for example `.rb3con`) work too. Upload one on the phone page, or place it in `import/` or at the top level of a USB drive and tap **Add**.
+
+- They have guitar, bass and drums, and show under **Rock Band** in the song list.
+- Leave the song list and open it again to see a new song.
+- Songs with **encrypted audio** cannot play. The page says so and leaves them out.
+- The game plays the audio from the package, so it keeps the package in `songs/Downloads/`.
+
+---
+
 ## Clone Hero & Rock Band Songs
 
 - Place Clone Hero song folders in `songs/` or download `.sng` packages from Chorus Encore using the Phone Page.

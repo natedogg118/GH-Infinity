@@ -135,8 +135,8 @@ body.locked #art{height:100dvh;opacity:1}
 #restart-bar span{flex:1;min-width:0}
 
 /* Mobile Bottom Nav */
-#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--glass);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
-#tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:12px;color:var(--dim);font-size:11px;font-weight:700;padding:0 2px}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--glass);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:12px;color:var(--dim);font-size:10.5px;letter-spacing:-.02em;font-weight:700;padding:0 2px}
 #tabbar button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tabbar button[aria-current=page]{color:var(--fire-hi)}
 #tabbar .tab-badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--fire);color:var(--on);font-size:11px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
@@ -257,13 +257,105 @@ table.lib-tbl tbody tr.sel{background:linear-gradient(90deg,var(--fire-bg),rgba(
 .pl-top b{font-size:16px;overflow-wrap:anywhere}
 .pl-acts{display:flex;flex-wrap:wrap;gap:6px}
 
+/* Controller: the buttons of a PS5 controller, a USB guitar and a guitar as a keyboard */
+.ctl{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.ctl h2{font:700 24px/1.1 Body,sans-serif;letter-spacing:0}
+.ctl-kinds{display:flex;gap:8px;flex-wrap:wrap}
+.ctl-pill{flex:1 1 0;min-width:0;min-height:48px;padding:6px 14px;font-weight:700;font-size:14px;line-height:1.15;color:#f6ecd2;background:url(ctl-pill.webp) center/100% 100%;border-radius:999px}
+.ctl-pill[aria-current]{background-image:url(ctl-pill-on.webp);box-shadow:0 0 16px rgba(242,90,30,.45)}
+.ctl-tabs{display:flex;gap:8px}
+.ctl-tile{flex:1;min-height:54px;padding:8px;font-weight:700;font-size:15px;color:#f6ecd2;background:url(ctl-tile.webp) center/100% 100%;border-radius:8px}
+.ctl-tile[aria-current]{background-image:url(ctl-tile-on.webp);box-shadow:0 0 16px rgba(242,90,30,.45)}
+.ctl-shield{display:none}
+.ctl-panel{background:#111;border:2px solid #55524e;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px #000}
+.ctl-panel>h3{padding:11px 16px;background:url(ctl-bar.webp) center/cover;border-bottom:2px solid #4a4743;color:#b4aa96;letter-spacing:.07em;text-transform:uppercase;font-size:14px}
+.ctl-body{padding:16px}
+.ctl-cap{color:#b4aa96;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:13px;margin:0 0 8px}
+.ctl-help{color:#f6ecd2;font-weight:700}
+.ctl-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.ctl-foot .ctl-pill{flex:0 0 auto;min-width:160px}.ctl-foot .ctl-help{flex:1 1 300px}
+.ctl-frets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ctl-fret{padding:0;text-align:center;min-width:0}
+.ctl-fret>span{display:block;font-weight:700;font-size:13px;margin-bottom:6px;color:#f6ecd2}
+.ctl-fret>b{display:flex;align-items:center;justify-content:center;aspect-ratio:238/330;padding:10%;border-radius:10%/7%;background:center/100% 100%;font-size:clamp(12px,3.4vw,25px);line-height:1.1;overflow-wrap:anywhere;color:#fff5dd;text-shadow:0 1px 3px #000}
+.ctl-fret.small>b{font-size:clamp(11px,3vw,14px);padding:4%}
+.ctl-fret.on>b{box-shadow:0 0 22px var(--c),inset 0 0 60px var(--c)}
+.ctl-box{--c:#77716a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:54px;padding:7px 10px;text-align:center;font-weight:700;color:#fff5dd;border:2px solid var(--c);border-radius:9px;background:linear-gradient(color-mix(in srgb,var(--c) 24%,transparent),color-mix(in srgb,var(--c) 24%,transparent)),url(ctl-tile.webp) center/118% auto;overflow-wrap:anywhere}
+.ctl-box small{font-weight:700;font-size:12.5px;color:#cfc6b4}
+.ctl-box.glow{box-shadow:0 0 12px color-mix(in srgb,var(--c) 55%,transparent)}
+.ctl-box.on{background:var(--c);color:#fff;box-shadow:0 0 18px var(--c)}
+.ctl-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:18px}
+.ctl-notes{display:grid;gap:22px}
+.ctl-two.three>:last-child{grid-column:1/-1}
+.ctl-ring{position:absolute;width:12.5%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #e8decc;box-shadow:0 0 9px rgba(232,222,204,.5)}
+.ctl-ring::before,.ctl-ring::after{position:absolute;top:50%;transform:translateY(-50%);color:#e8decc;font:700 11px/1 sans-serif}
+.ctl-ring::before{content:'\25c0\fe0e';right:106%}.ctl-ring::after{content:'\25b6\fe0e';left:106%}
+.ctl-ring.live{border:0;box-shadow:none;background:conic-gradient(#ffb45e calc(var(--p)*1%),transparent 0);mask:radial-gradient(closest-side,transparent 82%,#000 84%)}
+.ctl-ring.live::before,.ctl-ring.live::after{content:none}
+.ctl-pad{position:relative;width:100%;max-width:460px;margin:62px auto 0}
+.ctl-bars+.ctl-pad{margin-top:88px}
+.ctl-pad img{display:block;width:100%}
+.ctl-dot{position:absolute;transform:translate(-50%,-50%);background:color-mix(in srgb,var(--c) 62%,transparent);box-shadow:0 0 12px var(--c);display:grid;place-items:center;color:#fff;font:700 11px/1 Body,sans-serif;text-shadow:0 1px 2px #000}
+.ctl-chip{position:absolute;transform:translate(-50%,-50%);min-width:15%;padding:2px 0;text-align:center;border-radius:7px;background:var(--c);color:#fff;font:700 13px/1.1 Body,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.ctl-chip.off,.ctl-dot.off{opacity:.42;box-shadow:none}
+.ctl-chip.on,.ctl-dot.on{outline:3px solid #fff;box-shadow:0 0 22px var(--c)}
+.ctl-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ctl-map .ctl-pad{grid-column:1/-1;margin-bottom:14px}
+.ctl-map svg{display:none}
+.ctl-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.ctl-bar{display:flex;align-items:center;gap:10px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctl-bar>i{flex:1;height:18px;border-radius:9px;border:2px solid #55524e;background:#050505;overflow:hidden}
+.ctl-bar>i>i{display:block;height:100%;background:linear-gradient(#ff9a4a,#d63e0c);box-shadow:0 0 10px #f25a1e}
+.ctl-bar>span{min-width:46px;text-align:right}
+.ctl-cols{display:grid;gap:22px}
+.ctl-part{display:block;margin:0 auto;max-width:100%}
+.ctl-dpad{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);gap:8px;align-items:center}
+.ctl-dpad>:nth-child(1){grid-column:1/-1}.ctl-dpad>:nth-child(5){grid-column:1/-1}
+.ctl-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:9px}
+@media(min-width:900px){
+  .ctl{grid-template-columns:140px minmax(0,1fr);column-gap:28px}
+  .ctl-shield{display:grid;place-items:center;grid-column:1;grid-row:1;height:92px;background:url(ctl-tile.webp) center/100% 100%;border-radius:8px}.ctl-shield img{height:108px}
+  .ctl-top{grid-column:2;grid-row:1;display:flex;align-items:center;gap:20px;justify-content:space-between}
+  .ctl-kinds{flex-wrap:nowrap;flex:0 1 620px}
+  .ctl-tabs{grid-column:1;grid-row:2;flex-direction:column}.ctl-tile{flex:0 0 112px}
+  .ctl-main{grid-column:2;grid-row:2;min-width:0}
+  .ctl h2{font-size:32px}
+  .ctl-body{padding:22px;min-height:430px}
+  .ctl-notes{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:34px}
+  .ctl-notes .ctl-fret>b{aspect-ratio:238/370}
+  .ctl-fret>span{font-size:16px}
+  .ctl-two.three{grid-template-columns:repeat(3,minmax(0,1fr))}.ctl-two.three>:last-child{grid-column:auto}
+  .ctl-map{display:block;position:relative;aspect-ratio:1000/460}
+  .ctl-map svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+  .ctl-map .ctl-pad{position:absolute;left:26%;top:24%;width:48%;max-width:none;margin:0}
+  .ctl-map .ctl-box{position:absolute;width:20%;min-height:50px;padding:4px 8px;left:var(--x);top:var(--y);transform:translateY(-50%)}
+  .ctl-cols{grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:34px}
+}
+@media(max-width:899px){.ctl-top{display:grid;gap:12px}.ctl-main{display:grid;gap:14px}.ctl h2{order:2;display:none}}
+.ctl-main{display:grid;gap:14px;align-content:start}
+/* The Controls tab's movement: the TV has the same (controls_screen.cpp). A device with "reduce motion" starts without it: the switch below the panel. */
+#ctl-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@keyframes ctl-breath{50%{box-shadow:0 0 21px rgba(242,90,30,.55)}}
+@keyframes ctl-in{from{opacity:0;transform:translateX(34px)}}
+@keyframes ctl-rise{from{opacity:0;transform:translateY(46px)}}
+@keyframes ctl-shine{0%,84%{background-position:220% 0}100%{background-position:-120% 0}}
+@keyframes ctl-run{to{stroke-dashoffset:-250}}
+@keyframes ctl-land{from{transform:translateY(-90px);opacity:0}}
+@keyframes ctl-push{0%,50%,100%{transform:none}25%{transform:rotate(9deg)}}
+@keyframes ctl-press{0%,50%,100%{transform:none}25%{transform:scale(.92)}}
+@keyframes ctl-tilt{0%,60%,100%{transform:none}30%{transform:rotate(-17deg)}}
+.ctl-move .ctl-pill[aria-current],.ctl-move .ctl-tile[aria-current]{animation:ctl-breath 2.4s ease-in-out infinite}
+.ctl-move .ctl-enter .ctl-body{animation:ctl-in .34s cubic-bezier(.2,.8,.3,1)}
+.ctl-move .ctl-enter .ctl-fret{animation:ctl-rise .4s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*55ms)}
+.ctl-move .ctl-fret>b{position:relative}
+.ctl-move .ctl-fret>b::after{content:'';position:absolute;inset:9% 11%;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.26) 50%,transparent 58%) 220% 0/220% 100% no-repeat;animation:ctl-shine 5s ease-in infinite;animation-delay:calc(var(--i)*160ms)}
+.ctl-move .ctl-map .beam{animation:ctl-run 3.2s linear infinite}
+.ctl-move .ctl-whammy{transform-origin:12% 45%;animation:ctl-push 3s ease-in-out infinite}
+.ctl-move .ctl-button{animation:ctl-press 3s ease-in-out infinite}
+.ctl-move .ctl-tilt{animation:ctl-tilt 4.5s ease-in-out infinite}
+.ctl-move dialog[open]:has(.ctl-pick){animation:ctl-land .24s ease-in}
+
 /* Timing Report */
-#guitar-body{margin-bottom:16px}#guitar-body:empty{display:none}
-.guitar-keys{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.guitar-key{--key:#8b8f98;border:2px solid var(--key);border-radius:999px;padding:6px 12px;font-size:14px;opacity:.55}
-.guitar-key.seen{opacity:1}.guitar-key.on{background:var(--key);color:#000;opacity:1}
-.guitar-axis{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:14px}.guitar-axis>span:first-child{width:64px}
-.guitar-bar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}.guitar-bar i{display:block;height:100%;background:#ee8722}
 .timing-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .advice-card{padding:18px;border-color:rgba(242,107,58,.4)}
 .advice-card.ok{border-color:rgba(78,202,132,.4)}
@@ -446,8 +538,8 @@ body.has-bulk #toast{bottom:calc(var(--nav-h) + 76px)}
     <section id="view-library" aria-label="Song library">
       <div class="lib-head">
         <div id="lib-seg" class="seg" role="tablist" aria-label="Library mode"></div>
-        <button id="upload-btn" type="button" class="btn btn-sec btn-sm" hidden>Upload .sng</button>
-        <input id="upload-file" type="file" accept=".sng" hidden>
+        <button id="upload-btn" type="button" class="btn btn-sec btn-sm" hidden>Upload song</button>
+        <input id="upload-file" type="file" hidden>
       </div>
 
       <form id="lib-search-form" class="lib-toolbar">
@@ -547,9 +639,11 @@ body.has-bulk #toast{bottom:calc(var(--nav-h) + 76px)}
 
     <!-- Tab 5: Timing -->
     <section id="view-timing" aria-label="Timing report" hidden>
-      <div id="guitar-body" class="timing-wrap"></div>
       <div id="timing-body" class="timing-wrap"></div>
     </section>
+
+    <!-- Tab: Controller -->
+    <section id="view-controller" aria-label="Controller" hidden><div id="controller-body"></div></section>
 
     <!-- Tab: Import -->
     <section id="view-import" aria-label="Import games" hidden>
@@ -622,6 +716,7 @@ const SVG_ICONS={
   queue:'M4 6h16M4 12h10M4 18h10M17 11l4 3-4 3z',
   rewards:'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.700l5.600-.7z',
   records:'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.200 4.500 3.700 4.800M16 6h3.500c0 3-1.200 4.500-3.700 4.800M12 14v4M8.500 20h7',
+  controller:'M7 8h10a4 4 0 0 1 4 4l1 5a2 2 0 0 1-4 1l-2-3H8l-2 3a2 2 0 0 1-4-1l1-5a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 12h.01M18 13h.01',
   timing:'M4 19h16M7 15v-5M12 15V6M17 15v-3',
   import:'M12 3v12M7 10l5 5 5-5M4 19h16',
   settings:'M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6',
@@ -889,7 +984,8 @@ const TABS=[
   {id:'queue',name:'Queue',ico:'queue'},
   {id:'rewards',name:'Rewards',ico:'rewards'},
   {id:'records',name:'Records',ico:'records'},
-  {id:'timing',name:'Timing & Guitar',ico:'timing'},
+  {id:'timing',name:'Timing',ico:'timing'},
+  {id:'controller',name:'Controls',ico:'controller'},
   {id:'import',name:'Import',ico:'import'},
   {id:'settings',name:'Settings',ico:'settings'}
 ];
@@ -906,13 +1002,14 @@ function goTab(id,push=true){
   page=id;
   for(const t of TABS)$('view-'+t.id).hidden=t.id!==id;
   if(id!=='library')closeDetail(false);
-  if(push){const h='#'+id+(id==='settings'?'/'+setSec:'');if(location.hash!==h)history.pushState({tab:id,sec:setSec},'',h)}
+  if(push){const h='#'+id+(id==='settings'?'/'+setSec:id==='controller'?'/'+ctlKind+'/'+ctlTab:'');if(location.hash!==h)history.pushState({tab:id,sec:setSec},'',h)}
   scrollTo(0,0);
   if(id==='library'){readLibrary();readLists()}
   else if(id==='queue'){readLists()}
   else if(id==='rewards'||id==='records'){readRecords()}
   else if(id==='timing'){readTiming()}
   else if(id==='import'){readImports('scan')}
+  else if(id==='controller'){readSettings();readController()}
   else if(id==='settings'){readSettings()}
   drawAll();
 }
@@ -1025,7 +1122,7 @@ function statusTag(s){
   if(s.md5)return findStateOf(s);
   if(s.lib&&s.lib.removed)return'Removal pending restart';
   if(s.lib&&s.lib.new)return readyOf(s.lib);
-  if(s.lib&&s.lib.late)return'New · Playable from phone';
+  if(s.lib&&s.lib.late)return'New · Ready to play';
   if(!s.inGame&&songs.length)return'Hidden (duplicate)';
   return'';
 }
@@ -1195,7 +1292,7 @@ function drawLibrary(){
   $('sel-toggle').textContent=selectMode?'Done':'Select';
   if(isFind){
     const overN=findResults.filter(isOverchart).length;
-    $('lib-count').textContent=findAsking?'Searching Chorus Encore…':findAsked?many(findTotal,'chart')+' found'+(overN&&hideOver?' · '+many(overN,'overchart')+' hidden':''):'Search community charts on Chorus Encore or upload a .sng file.';
+    $('lib-count').textContent=findAsking?'Searching Chorus Encore…':findAsked?many(findTotal,'chart')+' found'+(overN&&hideOver?' · '+many(overN,'overchart')+' hidden':''):'Search community charts on Chorus Encore or upload a .sng or .rb3con file.';
   }else{
     const secs=rows.reduce((t,s)=>t+(s.length||0),0);
     const free=libMode==='custom'&&have&&have.free?' · '+Math.floor(have.free/1024)+' GB free':'';
@@ -1240,12 +1337,12 @@ function drawLibrary(){
   $('song-tbl').hidden=!slice.length;
   $('lib-empty').hidden=!!slice.length||(isFind&&!findAsked);
   if(!$('lib-empty').hidden){
-    $('lib-empty').textContent=isFind?(findResults.length?'All results hidden by filters or Hide overcharts.':'No charts found.'):(libMode==='custom'?'No custom songs installed yet. Switch to Get Songs or upload a .sng file.':'No songs match your search.');
+    $('lib-empty').textContent=isFind?(findResults.length?'All results hidden by filters or Hide overcharts.':'No charts found.'):(libMode==='custom'?'No custom songs installed yet. Switch to Get Songs or upload a .sng or .rb3con file.':'No songs match your search.');
   }
   $('lib-more').hidden=isFind?!(findAsked&&findResults.length&&findResults.length<findTotal):rows.length<=shown;
   $('lib-leftout').hidden=libMode!=='custom'||!have||!have.left_out||!have.left_out.length;
   if(!$('lib-leftout').hidden){
-    $('lib-leftout').textContent=many(have.left_out.length,'file')+' in the songs folder could not be imported: '+have.left_out.slice(0,15).map(x=>x.name).join(', ')+'.';
+    $('lib-leftout').textContent=many(have.left_out.length,'file')+' in the songs folder could not be imported: '+have.left_out.slice(0,15).map(x=>x.name+(/encrypted/.test(x.why)?' ('+x.why+')':'')).join(', ')+'.';
   }
   drawDetail();
   drawBulk();
@@ -1641,16 +1738,16 @@ function drawImports(){
   }
   const j=imports.job,byId=id=>imports.games.find(g=>g.id===id);
   if(j.state){
-    const g=byId(j.game)||{name:'DLC packages'},pct=j.total?Math.min(100,Math.floor(100*j.done/j.total)):0;
+    const g=byId(j.game)||{name:'Song packages'},pct=j.total?Math.min(100,Math.floor(100*j.done/j.total)):0;
     out.push(el('h2','','Current import'));
     if(importBusy()){
       const bar=el('progress');bar.max=100;bar.value=pct;bar.setAttribute('aria-label','Import progress');
       out.push(importRow(g.name,[j.state==='waiting'?'Waits until the song ends · '+pct+'%':pct+'% · '+Math.floor(j.seconds/60)+' min '+j.seconds%60+' s'],[importBtn('Cancel',()=>readImports('cancel'))],[bar]));
-    }else if(j.state==='ready')out.push(importRow(g.name,[j.game==='dlc'?many(j.done,'package')+' added. Restart the game to use them.':'Converted. Restart the game to use it.'],[importBtn('Restart game',importRestart,true)]));
+    }else if(j.state==='ready')out.push(importRow(g.name,[j.game!=='dlc'?'Converted. Restart the game to use it.':many(j.done,'package')+' added. '+(j.songs<j.done?'Restart the game to use them.':'The songs are converted now. See Songs.')],j.game==='dlc'&&j.songs>=j.done?[]:[importBtn('Restart game',importRestart,true)]));
     else out.push(importRow(g.name,[j.state==='cancelled'?'Cancelled.':Object.assign(el('p','warn','Not imported: '+j.error+'.'))],[]));
   }
   out.push(el('h2','','Files on the PS5'));
-  if(!imports.files.length)out.push(el('p','dim',imports.scanning?'Reading the folder…':'No Xbox 360 disc images or DLC files found.'));
+  if(!imports.files.length)out.push(el('p','dim',imports.scanning?'Reading the folder…':'No Xbox 360 disc images or song packages found.'));
   const place=f=>f.usb?' · USB drive':'';
   for(const f of imports.files.filter(f=>!f.dlc)){
     const g=byId(f.game),lines=[gigabytes(f.bytes)+place(f)+' · '+(g?g.name:f.game==='?'?'Reading…':'Not a Guitar Hero disc that can be imported')],b=[];
@@ -1666,11 +1763,11 @@ function drawImports(){
   if(dlc.length){
     const lines=[many(dlc.length,'file')+place(dlc[0])+(fresh.length<dlc.length?' · '+(dlc.length-fresh.length)+' in the game already':'')];
     if(fresh.length)lines.push(fresh.slice(0,6).map(f=>f.dlc).join(', ')+(fresh.length>6?' and '+(fresh.length-6)+' more':''));
-    out.push(importRow('DLC packages',lines,fresh.length?[Object.assign(importBtn('Add '+fresh.length,()=>readImports('dlc'),true),{disabled:importBusy()})]:[]));
+    out.push(importRow('Song packages',lines,fresh.length?[Object.assign(importBtn('Add '+fresh.length,()=>readImports('dlc'),true),{disabled:importBusy()})]:[]));
   }
   const how=el('ul','dim imp-how');
   const li=(...x)=>{const l=el('li');l.append(...x);how.append(l)};
-  li('USB: put the disc image (.iso) or DLC files at the top level of a USB drive, not in a folder. Connect it to the PS5.');
+  li('USB: put the disc image (.iso) or song packages (DLC, .rb3con) at the top level of a USB drive, not in a folder. Connect it to the PS5.');
   li('Or copy them to ',el('code','','PPSA99883/import'),', the import folder where the game is installed.');
   out.push(how,importBtn('Look again',()=>readImports('scan')));
   out.push(el('h2','','Imported games'));
@@ -1690,52 +1787,283 @@ function drawImports(){
   $('import-body').replaceChildren(...out);
 }
 
-// The guitar check: what each USB guitar sends, five times a second while the tab is open.
-let guitarTimer=0;
+// The bits of /api/guitar.
 const GUITAR_PARTS=[['Green',0x1000,'#3fae4a'],['Red',0x2000,'#d8392f'],['Yellow',0x8000,'#e6c229'],['Blue',0x4000,'#2f7fd8'],['Orange',0x100,'#ee8722'],
   ['Strum up',1,''],['Strum down',2,''],['Start',0x10,''],['Star Power',0x20,'']];
-async function readGuitar(){
-  clearTimeout(guitarTimer);
-  if(page!=='timing'||$('app').hidden)return;
-  if(!document.hidden){
-    try{const r=await api('guitar');if(r.status===200&&r.body.guitars)drawGuitar(r.body)}catch{}
-  }
-  clearTimeout(guitarTimer);guitarTimer=setTimeout(readGuitar,200);
+
+// --- Controller: what each button plays, and the live tests ---
+const NOTE_COLORS={green:'#2fb344',red:'#e3242f',yellow:'#e8b90c',blue:'#2464e0',orange:'#f4700f',open:'#a24be0',star:'#26c3e6'};
+const NOTES=['green','red','yellow','blue','orange','open','star'], NOTE_FRETS=NOTES.slice(0,5);
+const FIRE='#f26b3a', PLAIN='#8b867e';
+const noteId=n=>'ghwor.pad_'+n;
+// A button's bit in /api/pad, its place on the picture in percent, and the size of its light.
+const PAD=[['lt',19.6,-17],['lb',19.6,-6],['rb',80.4,-6],['rt',80.4,-17],['south',80.4,38.7,6.5],['east',87.6,28.1,6.5],['west',73.4,28.1,6.5],['north',80.4,17.5,6.5],
+  ['dpup',19.6,20.4,5.6],['dpdown',19.6,35.7,5.6],['dpleft',14.6,28,5.6],['dpright',24.5,28,5.6],['ls',34.8,48.3,11],['rs',65.6,48.3,11],['back',49.9,15,8],['start',72.5,12.6,3]];
+const PAD_NAMES={lt:'L2',lb:'L1',rb:'R1',rt:'R2',south:'Cross',east:'Circle',west:'Square',north:'Triangle',dpup:'Up',dpdown:'Down',dpleft:'Left',dpright:'Right',ls:'L3',rs:'R3',back:'Touch pad',start:'Options',dpad:'D-pad'};
+const PAD_SIGNS={south:'\u2715',east:'\u25cb',west:'\u25a1',north:'\u25b3',dpup:'\u25b2',dpdown:'\u25bc',dpleft:'\u25c0',dpright:'\u25b6',dpad:'\u271a'};
+const CTL_KINDS=[['pad','PS5 controller',[['notes','Notes','Buttons in a song'],['map','Controller','Buttons in a song'],['test','Test','Test the controller']]],
+  ['usb','USB guitar',[['test','Test','Test the guitar']]],
+  ['keys','Guitar as keyboard',[['buttons','Buttons','Guitar buttons'],['bar','Whammy & Tilt','Whammy and tilt']]]];
+let ctlKind='pad', ctlTab='notes', ctlTimer=0, ctlWas='', ctlShown='';
+const buttonText=v=>(PAD_SIGNS[v]?PAD_SIGNS[v]+' ':'')+(PAD_NAMES[v]||v||'None');
+// What a button plays now. A direction that plays a note is not the whole D-pad's.
+function noteOf(button){
+  if(button==='back')return'star';
+  const own=NOTES.find(n=>optVal(noteId(n))===button);
+  return own||(button.startsWith('dp')&&optVal(noteId('star'))==='dpad'?'star':'');
 }
-function drawGuitar(g){
-  const nodes=[];
+function ctlButton(cls,text,act){const b=el('button',cls,text);b.type='button';b.onclick=act;return b}
+function ctlBox(title,sub,color,act){
+  const b=el(act?'button':'div','ctl-box glow');if(act){b.type='button';b.onclick=act}
+  b.style.setProperty('--c',color);b.append(el('span','',title));if(sub)b.append(el('small','',sub));return b;
+}
+function ctlFret(i,text,act,cls=''){
+  const n=NOTE_FRETS[i], f=el(act?'button':'div','ctl-fret '+cls), face=el('b','',text);if(act){f.type='button';f.onclick=act}
+  f.style.setProperty('--i',i);face.style.backgroundImage='url(ctl-fret'+(i+1)+'.webp)';f.style.setProperty('--c',NOTE_COLORS[n]);
+  f.dataset.note=n;f.append(el('span','',n[0].toUpperCase()+n.slice(1)),face);return f;
+}
+const WHAMMY='#e8decc';
+function ctlImg(name,width){const i=el('img','ctl-part');i.src='ctl-'+name+'.webp';i.alt='';i.style.width=width;return i}
+function ctlBar(name,percent){
+  const w=el('div'), b=el('div','ctl-bar'), tube=el('i'), fill=el('i');fill.style.width=percent+'%';tube.append(fill);
+  b.append(tube,el('span','',percent+' %'));w.append(el('p','ctl-cap',name),b);return w;
+}
+// The controller with its lights. `live`: what /api/pad says, otherwise the buttons that play something are lit.
+function padPicture(live){
+  const p=el('div','ctl-pad');const im=el('img');im.src='ctl-pad.webp';im.alt='PS5 controller';p.append(im);
+  // Both sticks are the whammy bar: a ring with arrows, or how far a stick is pushed.
+  for(const [id,x,y] of PAD)if(id==='ls'||id==='rs'){
+    const ring=el('i','ctl-ring'+(live?' live':''));ring.style.cssText='left:'+x+'%;top:'+y+'%;--p:'+(live?(id==='ls'?live.left:live.right):0);p.append(ring);
+  }
+  PAD.forEach(([id,x,y,size],bit)=>{
+    const note=noteOf(id), on=live&&(live.buttons>>bit&1), seen=live&&(live.seen>>bit&1);
+    if(size&&(live?!seen&&!on:!note))return;
+    const d=el('span',(size?'ctl-dot':'ctl-chip')+(on?' on':'')+(live&&!seen&&!on||!live&&!note?' off':''),size?(live?'\u2713':''):(live&&seen?'\u2713 ':'')+PAD_NAMES[id]);
+    d.dataset.bit=bit;d.style.cssText='left:'+x+'%;top:'+y+'%;--c:'+(NOTE_COLORS[note]||(live?FIRE:'#5b5650'));
+    if(size){d.style.width=size+'%';d.style.aspectRatio='1';d.style.borderRadius=id.startsWith('dp')?'22%':'50%'}
+    p.append(d);
+  });
+  return p;
+}
+// The Controls tab's embers, sparks and comets, over the page. Nothing runs while the tab is closed.
+const fx={canvas:null,sparks:[],comets:[],last:0,on:false};
+// The device's wish for less motion counts until the player uses the switch.
+function moves(){let own=null;try{own=localStorage.getItem('ctl-move')}catch{}return own?own==='1':!matchMedia('(prefers-reduced-motion:reduce)').matches}
+function setMoves(on){try{localStorage.setItem('ctl-move',on?'1':'0')}catch{}drawController();readController()}
+function fxStart(){
+  if(fx.on||!moves()||page!=='controller')return;
+  if(!fx.canvas){fx.canvas=el('canvas');fx.canvas.id='ctl-fx';fx.canvas.setAttribute('aria-hidden','true')}
+  document.body.append(fx.canvas);fx.on=true;fx.last=performance.now();requestAnimationFrame(fxFrame);
+}
+function fxEmber(x,y){const life=2+Math.random()*3;fx.sparks.push({x,y,vx:Math.random()*24-12,vy:-28-Math.random()*50,life,whole:life,size:1+Math.random()*1.8,c:'#ff'+(90+Math.random()*90|0).toString(16)+'22',ember:true})}
+function fxBurst(x,y,c,n=26){
+  if(!fx.on)return;
+  fx.sparks.push({x,y,life:.5,whole:.5,c,ring:true});
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,v=50+Math.random()*270,life=.25+Math.random()*.5;fx.sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,life,whole:life,size:1.2+Math.random()*1.6,c:i%3?c:'#fff5dd'})}
+}
+function fxFrame(now){
+  const c=fx.canvas, g=c.getContext('2d'), w=innerWidth, h=innerHeight, r=Math.min(devicePixelRatio||1,2), dt=Math.min(.05,(now-fx.last)/1000);fx.last=now;
+  if(page!=='controller'||!document.documentElement.classList.contains('ctl-move')){fx.on=false;fx.sparks=[];fx.comets=[];c.remove();return}
+  if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.globalCompositeOperation='lighter';g.lineCap='round';
+  if(fx.sparks.length<260&&Math.random()<dt*w/180)fxEmber(Math.random()*w,h+4);
+  for(const s of fx.sparks){
+    s.life-=dt;const t=Math.max(0,s.life/s.whole);g.strokeStyle=g.fillStyle=s.c;
+    if(s.ring){g.globalAlpha=t;g.lineWidth=1+5*t;g.beginPath();g.arc(s.x,s.y,10+62*(1-t*t*t),0,7);g.stroke();continue}
+    if(s.ember)s.vx+=Math.sin(now/330+s.y*.03)*24*dt;else s.vy+=420*dt;
+    s.x+=s.vx*dt;s.y+=s.vy*dt;
+    if(s.ember){const a=Math.min(1,(1-t)*6)*t;g.globalAlpha=a*.2;g.beginPath();g.arc(s.x,s.y,s.size*3.2,0,7);g.fill();g.globalAlpha=a;g.beginPath();g.arc(s.x,s.y,s.size,0,7);g.fill()}
+    else{g.globalAlpha=t;g.lineWidth=s.size;g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x-s.vx*.035,s.y-s.vy*.035);g.stroke()}
+  }
+  fx.sparks=fx.sparks.filter(s=>s.life>0);
+  for(const m of fx.comets){
+    m.age+=dt;
+    for(let i=11;i>=0;i--){const t=Math.min(1,Math.max(0,m.age/.5-i*.022)),e=t*t*(3-2*t);g.globalAlpha=1-i/12;g.fillStyle=i?m.c:'#fff5dd';g.beginPath();g.arc(m.a[0]+(m.b[0]-m.a[0])*e,m.a[1]+(m.b[1]-m.a[1])*e+m.bend*Math.sin(e*Math.PI),9-i*.6,0,7);g.fill()}
+    if(m.age>=.5)fxBurst(m.b[0],m.b[1],m.c,14);
+  }
+  fx.comets=fx.comets.filter(m=>m.age<.5);requestAnimationFrame(fxFrame);
+}
+const middleOf=e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]};
+const notePlace=n=>{const e=document.querySelector('#controller-body [data-note="'+n+'"]');return e?middleOf(e.querySelector('b')||e):null};
+// Two buttons that swap fly past each other.
+async function changeButton(note,v){
+  const s=options.get(noteId(note)), had=noteOf(v), b=had&&had!==note&&notePlace(had);
+  if(!await saveSetting(noteId(note),v))return;
+  toast(s.label+' is '+PAD_NAMES[v]+' now');
+  const a=notePlace(note);
+  if(!fx.on||!a)return;
+  if(b)fx.comets.push({a,b,age:0,bend:-80,c:NOTE_COLORS[note]},{a:b,b:a,age:0,bend:80,c:NOTE_COLORS[had]});
+  else fxBurst(a[0],a[1],NOTE_COLORS[note],14);
+}
+// What is pressed in a test since the last look gives sparks.
+let ctlHeld=0;
+function fxPresses(live){
+  const guitar=ctlKind==='usb', now=(guitar?live&&live.guitars&&live.guitars[0]:live)||{}, held=now.buttons||0, fresh=held&~ctlHeld;ctlHeld=held;
+  if(!fresh)return;
+  if(guitar)NOTE_FRETS.forEach((n,i)=>{const p=fresh&GUITAR_PARTS[i][1]&&notePlace(n);if(p)fxBurst(p[0],p[1],NOTE_COLORS[n])});
+  else for(const d of document.querySelectorAll('#ctl-live [data-bit]'))if(fresh>>d.dataset.bit&1){const p=middleOf(d);fxBurst(p[0],p[1],d.style.getPropertyValue('--c'))}
+}
+function chooseButton(note){
+  const s=options.get(noteId(note));if(!s)return;
+  const grid=el('div','ctl-pick');
+  for(const [v] of s.choices){
+    const has=noteOf(v), mine=s.value===v;
+    const b=ctlBox(buttonText(v),has&&!mine?s.label===options.get(noteId(has)).label?'':options.get(noteId(has)).label:'',has?NOTE_COLORS[has]:PLAIN,()=>{closeDialog();if(!mine)changeButton(note,v)});
+    if(mine){b.classList.add('on');b.setAttribute('aria-pressed','true')}
+    if(!has)b.classList.remove('glow');
+    grid.append(b);
+  }
+  $('dlg').oncancel=null;
+  showDialog('Choose a button: '+s.label,[],[el('p','muted','If another note has the button, the two swap.'),grid],[ctlButton('btn btn-sec','Cancel',closeDialog)],'button');
+}
+// Every control of the CRKD guitar is a key: one key can do more than one thing.
+const keyRows=()=>{for(const h of optLayout)for(const g of h.groups)if(g.rows.includes('hid.keybind_a'))return g.rows;return[]};
+const keysOf=id=>optVal(id).split(',').map(x=>x.trim()).filter(Boolean);
+const keyDoes=key=>keyRows().filter(id=>keysOf(id).includes(key)).map(id=>options.get(id).label);
+function chooseKey(key,name){
+  const list=el('div','ctl-pick');
+  const draw=()=>list.replaceChildren(...keyRows().map(id=>{
+    const have=keysOf(id), on=have.includes(key);
+    const b=ctlBox((on?'\u2713 ':'')+options.get(id).label,'',on?FIRE:PLAIN,async()=>{await saveSetting(id,(on?have.filter(k=>k!==key):[...have,key]).join(','),true);draw()});
+    b.setAttribute('aria-pressed',String(on));if(!on)b.classList.remove('glow');return b;
+  }));
+  draw();$('dlg').oncancel=null;
+  showDialog(name,[],[el('p','muted','Select what this control does. More than one is possible. Changes work from the next start of the game.'),list],[ctlButton('btn btn-fire','Done',closeDialog)],'button');
+}
+function keyBox(key,name,sign=''){
+  const does=keyDoes(key);
+  const b=ctlBox((sign?sign+' ':'')+name,does.join(' + ')||'Nothing',does.length?'#a9683f':PLAIN,()=>chooseKey(key,name));b.classList.remove('glow');return b;
+}
+async function resetNotes(){
+  if(!await confirmModal('Reset the buttons?','L2, L1, R1, R2, Cross, Circle and the D-pad play the notes again.','Reset'))return;
+  for(const n of NOTES){const s=options.get(noteId(n));if(!await postOk('setting/'+noteId(n),s.def))break}
+  await readSettings();toast('Buttons reset');
+}
+async function resetKeys(){
+  if(!await confirmModal('Reset the guitar buttons?','The usual buttons of the CRKD Les Paul (dial 9) come back at the next start.','Reset'))return;
+  for(const id of keyRows())await saveSetting(id,options.get(id).def,false);
+  toast('Buttons reset from the next start');drawController();
+}
+function ctlNotes(){
+  const w=el('div','ctl-notes'), left=el('div'), frets=el('div','ctl-frets'), two=el('div','ctl-two');
+  NOTE_FRETS.forEach((n,i)=>frets.append(ctlFret(i,buttonText(optVal(noteId(n))),()=>chooseButton(n))));
+  for(const [n,t] of [['open','Open note'],['star','Star Power']]){
+    const c=el('div'), b=ctlBox(buttonText(optVal(noteId(n))),n==='star'?'Touch pad works too':'',NOTE_COLORS[n],()=>chooseButton(n));b.dataset.note=n;c.append(el('p','ctl-cap',t),b);two.append(c);
+  }
+  const bar=el('div');bar.append(el('p','ctl-cap','Whammy bar'),ctlBox('Move a stick','Left or right, during a long note',WHAMMY));two.classList.add('three');two.append(bar);
+  left.append(frets,two);w.append(left,padPicture());return w;
+}
+function ctlMap(){
+  const m=el('div','ctl-map'), at=Object.fromEntries(PAD.map(p=>[p[0],p])), sides=[[],[]];
+  const add=(note,button,fixed)=>{const p=at[button==='dpad'?'dpleft':button];if(p)sides[p[1]<50?0:1].push({note,button,fixed,x:p[1],y:p[2]})};
+  for(const n of NOTES)add(n,optVal(noteId(n)));
+  add('star','back',true);
+  add('','ls',true);add('','rs',true);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1000 460');svg.setAttribute('aria-hidden','true');
+  const boxes=[], line=(tag,o)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const k in o)e.setAttribute(k,o[k]);svg.append(e)};
+  sides.forEach((side,right)=>{
+    side.sort((a,b)=>a.y-b.y);
+    side.forEach((s,i)=>{
+      const step=Math.min(100,456/side.length), y=230+(i-(side.length-1)/2)*step;
+      // The picture's box in the map: 480 wide at 260,110, as in the style sheet.
+      const px=260+s.x*4.8+(s.y<0?(right?36:-36):0), py=110.4+s.y*3.143, c=NOTE_COLORS[s.note]||WHAMMY;
+      line('line',{x1:right?800:200,y1:y,x2:px,y2:py,stroke:c,'stroke-width':2.5});line('line',{class:'beam',x1:right?800:200,y1:y,x2:px,y2:py,stroke:'#fff5dd','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':'20 230',style:'animation-delay:-'+(i*.37+right*.2)+'s'});line('circle',{cx:px,cy:py,r:4.5,fill:'#fff'});
+      const b=ctlBox(s.note?options.get(noteId(s.note)).label:'Whammy bar',!s.note?'Move the '+(right?'right':'left')+' stick':s.fixed?'Touch pad (always)':buttonText(s.button),c,s.fixed?null:()=>chooseButton(s.note));
+      if(!s.fixed)b.dataset.note=s.note;b.style.setProperty('--x',right?'80%':'0');b.style.setProperty('--y',y/4.6+'%');boxes.push(b);
+    });
+  });
+  m.append(padPicture(),svg,...boxes);return m;
+}
+function ctlPadTest(d){
+  const w=el('div');
+  if(!d||!d.pads){w.append(el('p','muted',d?'No controller is connected to the PS5.':'Waiting for the PS5\u2026'));return w}
+  const bars=el('div','ctl-bars');bars.append(ctlBar('Left stick (whammy bar)',d.left),ctlBar('Right stick (whammy bar)',d.right));
+  w.append(bars,padPicture(d));return w;
+}
+function ctlGuitarTest(g){
+  const w=el('div','ctl-cols');w.style.setProperty('--n',1);
+  if(!g||!g.guitars){w.append(el('p','muted','Waiting for the PS5\u2026'));return w}
+  if(!g.guitars.length){
+    w.append(ctlImg('guitar','min(100%,520px)'),el('h3','','No guitar connected'),el('p','muted',"Connect the guitar or its receiver to the PS5's USB port. CRKD Les Paul: set the switch to P3 and the dial to 1."));
+    if(g.unknown)w.append(el('p','muted','USB device '+g.unknown+' is not supported yet.'));
+    else if(g.status&&!/^(No supported|Waiting)/.test(g.status))w.append(el('p','muted',g.status));
+    return w;
+  }
   for(const x of g.guitars){
-    const c=el('div','card panel');
-    c.append(el('h3','',x.name));
-    const keys=el('div','guitar-keys');
-    for(const [name,bit,color] of GUITAR_PARTS){
-      const k=el('span','guitar-key'+(x.buttons&bit?' on':'')+(x.seen&bit?' seen':''),(x.seen&bit?'\u2713 ':'')+name);
-      if(color)k.style.setProperty('--key',color);
-      keys.append(k);
-    }
-    c.append(keys);
-    for(const [name,now,most] of [['Whammy',x.whammy,x.most_whammy],['Tilt',x.tilt,x.most_tilt]]){
-      const row=el('div','guitar-axis'),bar=el('div','guitar-bar'),fill=el('i');
-      fill.style.width=now+'%';bar.append(fill);
-      row.append(el('span','',name),bar,el('span','dim',now+' % (highest '+most+' %)'));
-      c.append(row);
-    }
-    c.append(el('p',x.setup?'':'muted',x.setup?'\u2713 Setup saved on the PS5.':'No setup saved. On the TV: Settings, System, Check the guitar.'));
-    c.append(el('p','dim','Press each control once. A tick shows that the game received it.'));
-    nodes.push(c);
+    const c=el('div','ctl-notes'), left=el('div'), right=el('div','ctl-cols'), frets=el('div','ctl-frets');right.style.setProperty('--n',1);
+    const part=i=>{const [,bit]=GUITAR_PARTS[i];return{on:!!(x.buttons&bit),seen:!!(x.seen&bit)}};
+    const box=(i,t)=>{const s=part(i), b=ctlBox(t+(s.seen?' \u2713':''),'',s.on||s.seen?FIRE:PLAIN);b.classList.toggle('on',s.on);if(!s.on)b.classList.remove('glow');return b};
+    NOTE_FRETS.forEach((n,i)=>{const s=part(i);frets.append(ctlFret(i,s.seen?'\u2713':'',null,s.on?'on':''))});
+    const two=el('div','ctl-two');two.append(ctlBar('Whammy bar',x.whammy),ctlBar('Tilt',x.tilt),el('span','dim','Highest '+x.most_whammy+' %'),el('span','dim','Highest '+x.most_tilt+' %'));
+    left.append(frets,two);
+    const strum=el('div','ctl-notes');strum.style.cssText='gap:8px;grid-template-columns:minmax(0,1fr)';strum.append(box(5,'\u25b2 Strum up'),ctlImg('strum','170px'),box(6,'\u25bc Strum down'));
+    const last=el('div','ctl-two');last.style.margin='0';last.append(box(7,'Start'),box(8,'Star Power'));
+    right.append(strum,ctlImg('guitar','100%'),last);
+    c.append(left,right);w.append(el('h3','',x.name),c,el('p',x.setup?'':'muted',x.setup?'\u2713 Setup saved on the PS5.':'No setup saved. On the TV: Settings, System, Check the guitar.'));
   }
-  if(!nodes.length){
-    const c=el('div','card panel');
-    c.append(el('h3','','No guitar connected'),el('p','muted',"Connect the guitar or its receiver to the PS5's USB port. CRKD Les Paul: set the switch to P3 and the dial to 1."));
-    if(g.unknown)c.append(el('p','muted','USB device '+g.unknown+' is not supported yet.'));
-    else if(g.status&&!/^(No supported|Waiting)/.test(g.status))c.append(el('p','muted',g.status));
-    nodes.push(c);
+  return w;
+}
+function ctlKeys(){
+  const w=el('div','ctl-notes'), left=el('div'), right=el('div','ctl-cols'), frets=el('div','ctl-frets');right.style.setProperty('--n',1);
+  const short=k=>{const d=keyDoes(k);return d.length>1?d.length+' things':(d[0]||'Nothing')};
+  ['D','F','J','K','L'].forEach((k,i)=>frets.append(ctlFret(i,short(k),()=>chooseKey(k,NOTE_FRETS[i][0].toUpperCase()+NOTE_FRETS[i].slice(1)+' fret'),'small')));
+  const knob=el('div','ctl-map');knob.style.cssText='display:grid;aspect-ratio:auto;grid-template-columns:repeat(3,minmax(0,1fr))';
+  const kn=[keyBox('Left','Turn left','\u25c0'),keyBox('Escape','Press'),keyBox('Right','Turn right','\u25b6')];kn.forEach(b=>{b.style.position='static';b.style.width='100%';b.style.transform='none'});knob.append(...kn);
+  const cap=el('p','ctl-cap','Knob');cap.style.marginTop='20px';left.append(frets,cap,knob);
+  const strum=el('div');strum.append(el('p','ctl-cap','Strum bar'));const st=el('div','ctl-cols');st.style.cssText='--n:1;gap:8px';st.append(keyBox('Up','Up','\u25b2'),ctlImg('strum','170px'),keyBox('Down','Down','\u25bc'));strum.append(st);
+  const dp=el('div');dp.append(el('p','ctl-cap','D-pad'));const cross=el('div','ctl-dpad');
+  cross.append(keyBox('PageDown','Up','\u25b2'),keyBox('Space','Left','\u25c0'),ctlImg('dpad','92px'),keyBox('Space','Right','\u25b6'),keyBox('B','Down','\u25bc'));dp.append(cross);
+  right.append(strum,dp);w.append(left,right);return w;
+}
+function ctlWhammy(){
+  const w=el('div'), c=el('div','ctl-cols');c.style.setProperty('--n',3);
+  for(const [t,img,width,key,name] of [['Whammy bar','whammy','210px','Slash','Whammy bar'],['CTRL button','button','130px','PageDown','CTRL, tilt and D-pad up'],['Tilt','guitar','100%','PageDown','CTRL, tilt and D-pad up']]){
+    const d=el('div'), hold=el('div');hold.style.cssText='height:130px;display:grid;place-items:center;margin-bottom:10px';const pic=ctlImg(img,width);pic.classList.add({whammy:'ctl-whammy',button:'ctl-button',guitar:'ctl-tilt'}[img]);hold.append(pic);
+    const b=keyBox(key,t);b.onclick=()=>chooseKey(key,name);d.append(el('p','ctl-cap',t),hold,b);c.append(d);
   }
-  $('guitar-body').replaceChildren(...nodes);
+  const n=el('p','muted','The guitar sends one key for the CTRL button, the tilt and D-pad up. They always do the same thing.');n.style.marginTop='20px';
+  w.append(c,n);return w;
+}
+const CTL_HELP={pad_notes:'Select a colour to change its button. A button plays one thing: two colours swap.',pad_map:'Select a label to change its button. The menus keep their buttons.',pad_test:"Press each button once. It gets a tick when the game receives it. The game's menus react too.",
+  usb_test:'Press each control once. A tick shows that the game received it.',keys_buttons:'CRKD Les Paul: switch to PC, dial to 9. Changes work from the next start of the game.',keys_bar:'Select a box to change what the control does. Changes work from the next start of the game.'};
+function drawController(live){
+  if(page!=='controller')return;
+  const kind=CTL_KINDS.find(k=>k[0]===ctlKind)||CTL_KINDS[0], tab=kind[2].find(t=>t[0]===ctlTab)||kind[2][0];ctlKind=kind[0];ctlTab=tab[0];
+  const where=ctlKind+'_'+ctlTab, test=ctlTab==='test';
+  if(live===undefined)ctlWas='';
+  let body;
+  if(!options&&ctlKind!=='usb')body=optErr?ctlButton('btn btn-sec',"Couldn't load the buttons. Retry",readSettings):el('p','muted','Loading\u2026');
+  else body={pad_notes:ctlNotes,pad_map:ctlMap,pad_test:()=>ctlPadTest(live),usb_test:()=>ctlGuitarTest(live),keys_buttons:ctlKeys,keys_bar:ctlWhammy}[where]();
+  if(live!==undefined&&$('ctl-live')){$('ctl-live').replaceChildren(body);fxPresses(live);return}
+  const go=(k,t)=>{ctlKind=k;ctlTab=t;history.replaceState({tab:'controller'},'','#controller/'+k+'/'+t);drawController();readController()};
+  document.documentElement.classList.toggle('ctl-move',moves());
+  const root=el('div','ctl'+(where===ctlShown?'':' ctl-enter')), shield=el('div','ctl-shield'), sh=el('img');sh.src='shield.png';sh.alt='';shield.append(sh);
+  const top=el('div','ctl-top'), kinds=el('div','ctl-kinds'), tabs=el('div','ctl-tabs'), main=el('div','ctl-main');
+  for(const k of CTL_KINDS){const b=ctlButton('ctl-pill',k[1],()=>go(k[0],k[2][0][0]));if(k===kind)b.setAttribute('aria-current','true');kinds.append(b)}
+  for(const t of kind[2]){const b=ctlButton('ctl-tile',t[1],()=>go(ctlKind,t[0]));if(t===tab)b.setAttribute('aria-current','true');tabs.append(b)}
+  top.append(kinds,el('h2','',tab[1]));
+  const panel=el('div','ctl-panel'), inner=el('div','ctl-body');inner.id='ctl-live';inner.append(body);panel.append(el('h3','',tab[2]),inner);
+  const foot=el('div','ctl-foot');foot.append(el('p','ctl-help',CTL_HELP[where]));
+  const move=ctlButton('ctl-pill',moves()?'Movement: on':'Movement: off',()=>setMoves(!moves()));move.setAttribute('aria-pressed',String(moves()));foot.append(move);
+  if(where==='pad_test')foot.append(ctlButton('ctl-pill','Start again',async()=>{await postOk('pad/reset');ctlWas='';readController()}));
+  else if(!test&&options)foot.append(ctlButton('ctl-pill','Reset buttons',ctlKind==='pad'?resetNotes:resetKeys));
+  main.append(panel,foot);root.append(shield,top,tabs,main);$('controller-body').replaceChildren(root);ctlShown=options||ctlKind==='usb'?where:'';fxStart();
+}
+// The live tests: five times a second while one is open.
+async function readController(){
+  clearTimeout(ctlTimer);
+  if(page!=='controller'||ctlTab!=='test'||$('app').hidden)return;
+  const kind=ctlKind;
+  if(!document.hidden){
+    try{
+      const r=await api(kind==='pad'?'pad':'guitar'), now=JSON.stringify(r.body);
+      if(r.status===200&&kind===ctlKind&&ctlTab==='test'&&now!==ctlWas){ctlWas=now;drawController(r.body)}
+    }catch{}
+  }
+  clearTimeout(ctlTimer);ctlTimer=setTimeout(readController,200);
 }
 
 async function readTiming(){
-  readGuitar();
   timingErr=false;
   try{
     const r=await api('timing');
@@ -2140,6 +2468,7 @@ function keyTools(ids){
 }
 
 function drawSettings(){
+  if(page==='controller'&&ctlTab!=='test')return drawController();
   if(page!=='settings')return;
   const searching=!!$('set-find').value.trim();
   $('set-clr').hidden=!searching;
@@ -2168,6 +2497,13 @@ function drawSettings(){
       else if(h.id==='cheats'&&optSong)blocks.push(el('div','card panel','Cheats cannot change during a song.'));
     }
     for(const g of h.groups){
+      // The Controller page has these with pictures. A search still finds each one here.
+      if(!searching&&g.rows.some(k=>k.startsWith('ghwor.pad_')||k.startsWith('hid.'))){
+        if(g.fold)continue;
+        const go=el('button','btn btn-sec btn-sm','Open');go.type='button';go.onclick=()=>goTab('controller');
+        const row=el('div','opt'), txt=el('div');txt.append(el('div','opt-title','Controller and guitar buttons'),el('p','opt-help','Choose what each button plays, and test your controller or guitar.'));
+        row.append(txt,go);blocks.push(cardGroup('Buttons',[row]));continue;
+      }
       const rows=g.rows.map(settingRow);
       if(!g.fold){blocks.push(cardGroup(g.name,rows));continue}
       const keys=g.rows.some(k=>k.startsWith('hid.')), f=foldGroup(g.name,keys?[...keyTools(g.rows),...rows]:rows);
@@ -2397,7 +2733,7 @@ function openPlaylistEditor(pl){
   render();
 }
 
-// --- Upload .sng ---
+// --- Upload a song (.sng, or a Rock Band package) ---
 function startUpload(file){
   if(!file)return;
   if(file.size>MAX_UPLOAD){toast('File is over 400 MB limit.');return}
@@ -2459,6 +2795,7 @@ async function tick(initialAuth=false){
       else if(page==='rewards'||page==='records')readRecords();
       else if(page==='import')readImports('scan');
       else if(page==='settings')readSettings();
+      else if(page==='controller'){readSettings();readController()}
     }
     if(state.revision!==revision){
       const sr=await api('songs');
@@ -2550,6 +2887,7 @@ window.addEventListener('popstate',()=>{
   const h=location.hash.replace('#','').split('/');
   if(h[0]&&TABS.some(t=>t.id===h[0])){
     if(h[0]==='settings'&&/^[a-z]+$/.test(h[1]||''))setSec=h[1];
+    if(h[0]==='controller'&&h[2])[,ctlKind,ctlTab]=h;
     goTab(h[0],false);
   }
 });
@@ -2564,6 +2902,7 @@ buildNav();
   if(h[0]&&TABS.some(t=>t.id===h[0])){
     page=h[0];
     if(page==='settings'&&/^[a-z]+$/.test(h[1]||''))setSec=h[1];
+    if(page==='controller'&&h[2])[,ctlKind,ctlTab]=h;
   }
   for(const t of TABS)$('view-'+t.id).hidden=t.id!==page;
 }

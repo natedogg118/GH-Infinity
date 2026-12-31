@@ -61,6 +61,7 @@ struct Shared {
   std::filesystem::path folder, reports;
   uint32_t user = 0;
   bool checking = false;
+  bool quiet = false;  // the controls screen's live test
   PadDeviceID checked{};  // the guitar that is checked; the rest of its last one stays for the report
   uint16_t vid = 0, pid = 0;
   const char* reader = "";
@@ -161,7 +162,7 @@ class GuitarDriver final : public IInputDriver {
     if (!slot) return rex::Err<PadState>(ErrorCategory::kNotFound, "the guitar is gone");
     slot->reading.Settle(Clock::now());
     PadState state;
-    if (Get().checking) {
+    if (Get().checking || Get().quiet) {
       state.thumb_rx = -32768;  // the whammy bar at rest
       return state;
     }
@@ -192,7 +193,7 @@ class GuitarDriver final : public IInputDriver {
     std::lock_guard lock(Get().mutex);
     Slot* slot = Find(id);
     const rex::u16 presses = slot ? slot->reading.TakePresses() : 0;
-    return Get().checking ? 0 : presses;
+    return Get().checking || Get().quiet ? 0 : presses;
   }
 
  private:
@@ -358,6 +359,22 @@ std::string GuitarJson() {
     first = false;
   }
   return out + "]}";
+}
+
+GuitarNow ReadGuitar() {
+  std::lock_guard lock(Get().mutex);
+  for (const Slot& slot : Get().slots) {
+    if (slot.id == kInvalidPadDeviceID) continue;
+    const gh::GuitarPad pad = gh::to_xinput(slot.state);
+    return {gh::guitar_name(slot.vid, slot.pid), uint16_t(pad.buttons), slot.seen, int(Whammy(pad)), int(Tilt(pad)),
+            slot.setup && slot.setup->saved};
+  }
+  return {};
+}
+
+void QuietGuitars(bool quiet) {
+  std::lock_guard lock(Get().mutex);
+  Get().quiet = quiet;
 }
 
 void LoadGuitarSetups(const std::filesystem::path& folder, uint32_t user, const std::filesystem::path& reports) {

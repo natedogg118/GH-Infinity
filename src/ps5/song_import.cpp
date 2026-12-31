@@ -7,6 +7,7 @@
 
 #include "clonehero_import.h"
 #include "drum_ai.h"
+#include "rockband_import.h"
 
 namespace launcher {
 
@@ -49,7 +50,23 @@ Library Read(const std::filesystem::path& library) {
     out.songs.push_back(std::move(song));
   }
   for (const launcher::CloneHeroLeftOut& l : have.left_out) {
-    out.left_out.push_back({l.detail.empty() ? l.kind : l.kind + ": " + l.detail, l.title, l.folder});
+    const std::string why = l.kind == "encrypted" ? "its audio is encrypted" : l.kind;
+    out.left_out.push_back({l.detail.empty() ? why : why + ": " + l.detail, l.title, l.folder});
+  }
+  return out;
+}
+
+std::vector<std::string> PackageSongs(const std::filesystem::path& file) {
+  std::vector<std::string> out;
+  std::error_code ec;
+  if (!std::filesystem::is_regular_file(file, ec)) return out;
+  try {
+    for (const launcher::RockBandSong& s : launcher::ReadRockBandPackage(file)) {
+      const auto name = s.ini.find("name");
+      out.push_back(name == s.ini.end() || name->second.empty() ? s.key : name->second);
+    }
+  } catch (const std::exception&) {  // damaged: not a package that can be used
+    out.clear();
   }
   return out;
 }
@@ -57,11 +74,22 @@ Library Read(const std::filesystem::path& library) {
 Result Scan(const std::filesystem::path& songs, const std::filesystem::path& library,
             const std::vector<std::filesystem::path>& chosen) {
   launcher::CloneHeroChoice choice;
-  for (const std::filesystem::path& p : chosen) choice.folders.insert(launcher::CloneHeroFolderKey(p));
+  std::vector<std::filesystem::path> files;
+  for (const std::filesystem::path& p : chosen) {
+    // The importer looks for packages in folders, and knows each song of one as <package>/<name>.
+    std::vector<launcher::RockBandSong> inside;
+    std::error_code ec;
+    if (p.extension() != ".sng" && std::filesystem::is_regular_file(p, ec)) inside = launcher::ReadRockBandPackage(p);
+    for (const launcher::RockBandSong& s : inside) {
+      choice.folders.insert(launcher::CloneHeroFolderKey(p / std::filesystem::path(std::u8string(s.key.begin(), s.key.end()))));
+    }
+    if (inside.empty()) choice.folders.insert(launcher::CloneHeroFolderKey(p));
+    files.push_back(inside.empty() ? p : p.parent_path());
+  }
   launcher::CloneHeroScan how;
   how.drums = launcher::CloneHeroDrums::kPlain;
   how.choice = &choice;
-  how.files = chosen;
+  how.files = files;
   const launcher::CloneHeroResult r = launcher::ScanCloneHero({songs}, library, how);
   return {r.ok, r.error, r.songs, r.converted, r.left_out};
 }

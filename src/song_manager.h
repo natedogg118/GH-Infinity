@@ -12,8 +12,10 @@
 
 namespace ghwor::song_manager {
 
+// Where a Rock Band package called `name` goes: a folder of its own, <songs>/Downloads/<name>/<name>.rb3con.
+std::filesystem::path PackagePlace(const std::filesystem::path& songs, const std::string& name);
 // Before the game reads the library: the songs marked for removal are moved out of `songs`, to `<songs>-removed` beside it
-// (never deleted), and the library is written again without them. Returns how many were moved.
+// (never deleted), and the library is written again without them. A Rock Band package moves with the last of its songs. Returns how many were moved.
 int ApplyRemovals(const std::filesystem::path& songs, const std::filesystem::path& library);
 // `log`: a line for the game's log.
 // `converted`: called on the worker's thread after new songs are in the library; whether the running game can take them.
@@ -36,7 +38,7 @@ struct Reply {
 Reply Handle(std::string_view method, std::string_view path, const std::string& body);
 // Where the phone's files go before Received takes them.
 std::filesystem::path UploadFolder();
-// A file of the phone is whole. `name`: as the phone calls it.
+// A file of the phone, or a Rock Band package of the Import tab, is whole. `name`: as the phone calls it.
 void Received(const std::filesystem::path& file, const std::string& name);
 
 }  // namespace ghwor::song_manager

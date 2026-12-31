@@ -2010,7 +2010,7 @@ void PatchSearchPanel(Text& t) {
 void PatchSongListCreate(Text& t) {
   constexpr std::string_view kMoreInfo = "Change g_songlist_show_more_info = <show_more_info>";
   t.Insert(Need(t.Find(kMoreInfo), kMoreInfo),
-           "ghwor_song_search_reset\nSpawnScriptNow ghwor_song_queue_watch\nSpawnScriptNow ghwor_set_watch\nif ( $ghwor_phone_on = 1 )\nSpawnScriptNow ghwor_phone_watch\nendif");
+           "ghwor_new_songs savegame = <savegame>\nghwor_song_search_reset\nSpawnScriptNow ghwor_song_queue_watch\nSpawnScriptNow ghwor_set_watch\nif ( $ghwor_phone_on = 1 )\nSpawnScriptNow ghwor_phone_watch\nendif");
 }
 
 // No GH Tracks (GH Studio's songs, the disc's 17 and any recorded one): this script puts them in the song list's data each
@@ -6231,6 +6231,18 @@ endscript
 
 // A new song list (its first opening, and after a song): no search. The list's component keeps its filterspec
 // between them (with GH Tracks shown, songlist_create sets none), so our condition is taken out of it.
+// The songs converted since the start, before the list is built: each gets the tags that the game gives every song at its
+// start, and the last question puts them into the list (src/phone_page.cpp, ghwor_new_song).
+script ghwor_new_songs
+begin
+    <song> = ( $ghwor_new_song )
+    if ( <song> = none )
+        break
+    endif
+    SetGlobalTags savegame = <savegame> <song> params = ( $ghwor_song_tags )
+repeat
+endscript
+
 script ghwor_song_search_reset
 ghwor_song_search_strip
 if ( <found> = 1 )

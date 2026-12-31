@@ -22,6 +22,8 @@
 #include <deque>
 #include <fstream>
 #include <iterator>
+#include <map>
+#include <map>
 #include <mutex>
 #include <set>
 #include <system_error>
@@ -326,6 +328,19 @@ bool IsSng(const fs::path& file) {
   return in.read(magic, 6) && std::memcmp(magic, "SNGPKG", 6) == 0;
 }
 
+// Whether this is the song of `file`: its folder, its .sng file, or the Rock Band package that it is in.
+bool IsOf(const fs::path& song, const fs::path& file) {
+  const fs::path s = song.lexically_normal(), f = file.lexically_normal();
+  return s == f || (f.extension() == ".rb3con" && s.parent_path() == f);
+}
+
+// The package that a song is in, or nothing.
+fs::path PackageOf(const fs::path& song) {
+  std::error_code ec;
+  const fs::path package = song.parent_path();
+  return package.extension() == ".rb3con" && fs::is_regular_file(package, ec) ? package : fs::path();
+}
+
 // The first job in `state`, and its place. With g_mutex held.
 Job* First(Job::State state) {
   const auto it = std::find_if(g_jobs.begin(), g_jobs.end(), [&](const Job& j) { return j.state == state; });
@@ -382,8 +397,7 @@ void Convert() {
   g_scan_error = r.ok ? "" : r.error.empty() ? "the songs could not be converted" : r.error;
   for (Job& j : g_jobs) {
     if (j.state != Job::kConverting || !j.taken) continue;  // one that came meanwhile: the next time
-    const std::string key = Text(j.file.lexically_normal());
-    const auto is = [&](const auto& s) { return Text(s.folder.lexically_normal()) == key; };
+    const auto is = [&](const auto& s) { return IsOf(s.folder, j.file); };
     if (const auto it = std::find_if(g_have.songs.begin(), g_have.songs.end(), is); it != g_have.songs.end()) {
       j.state = Job::kDone;
       j.song_id = it->id;
@@ -503,6 +517,19 @@ std::string LibraryJson() {
 
 fs::path UploadFolder() { return g_library / "incoming"; }
 
+fs::path PackagePlace(const fs::path& songs, const std::string& name) {
+  std::string stem = name, low = name;
+  std::transform(low.begin(), low.end(), low.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+  for (const std::string_view end : {".rb3con", "_rb3con", ".con", ".live", ".pirs"}) {
+    if (low.size() > end.size() && low.ends_with(end)) {
+      stem.resize(stem.size() - end.size());
+      break;
+    }
+  }
+  stem = FileName(stem);
+  return songs / "Downloads" / stem / (stem + ".rb3con");
+}
+
 int ApplyRemovals(const fs::path& songs, const fs::path& library) {
   const std::set<std::string> marks = ReadMarks(library);
   if (marks.empty()) return 0;
@@ -511,8 +538,24 @@ int ApplyRemovals(const fs::path& songs, const fs::path& library) {
   const fs::path away = songs.parent_path() / (Text(songs.filename()) + "-removed");
   fs::create_directories(away, ec);
   std::set<std::string> left;
-  for (const song_import::Song& s : song_import::Read(library).songs) {
+  const song_import::Library have = song_import::Read(library);
+  std::map<fs::path, bool> packages;  // those with a marked song: false when it could not be moved
+  for (const song_import::Song& s : have.songs) {
     if (!marks.count(s.id) || !Inside(s.folder, songs)) continue;
+    if (const fs::path package = PackageOf(s.folder); !package.empty() || packages.count(s.folder.parent_path())) {
+      const auto [it, first] = packages.emplace(s.folder.parent_path(), true);
+      const bool others = std::any_of(have.songs.begin(), have.songs.end(), [&](const song_import::Song& o) {
+        return !marks.count(o.id) && o.folder.parent_path() == it->first;
+      });
+      if (first && !others) {  // else it stays for its other songs, and this one only leaves the library
+        fs::rename(package, Free(away, package.filename()), ec);
+        it->second = !ec;
+        if (!ec) fs::remove(package.parent_path(), ec);  // its own folder, when nothing else is in it
+      }
+      if (it->second) moved.push_back(s.folder);
+      else left.insert(s.id);
+      continue;
+    }
     fs::rename(s.folder, Free(away, s.folder.filename()), ec);
     if (ec) left.insert(s.id);
     else moved.push_back(s.folder);
@@ -579,13 +622,20 @@ void Start(const fs::path& songs, const fs::path& library, void (*log)(const std
     }
     // Downloads that the game was closed on before it converted them.
     const auto known = [](const auto& list, const fs::path& p) {
-      return std::any_of(list.begin(), list.end(), [&](const auto& s) { return s.folder.lexically_normal() == p.lexically_normal(); });
+      return std::any_of(list.begin(), list.end(), [&](const auto& s) { return IsOf(s.folder, p); });
     };
+    std::vector<fs::path> files;
     for (const auto& entry : fs::directory_iterator(songs / "Downloads", ec)) {
-      if (entry.path().extension() != ".sng" || known(g_have.songs, entry.path()) || known(g_have.left_out, entry.path())) continue;
+      const fs::path package = entry.path() / (Text(entry.path().filename()) + ".rb3con");
+      std::error_code no;
+      if (entry.path().extension() == ".sng") files.push_back(entry.path());
+      else if (fs::is_regular_file(package, no)) files.push_back(package);
+    }
+    for (const fs::path& file : files) {
+      if (known(g_have.songs, file) || known(g_have.left_out, file)) continue;
       Job job;
-      job.title = Text(entry.path().stem());
-      job.file = entry.path();
+      job.title = Text(file.stem());
+      job.file = file;
       job.state = Job::kConverting;
       job.percent = 100;
       g_jobs.push_back(std::move(job));
@@ -668,9 +718,22 @@ void Received(const fs::path& file, const std::string& name) {
   job.title = Text(stem);
   std::error_code ec;
   if (!IsSng(file)) {
-    job.state = Job::kFailed;
-    job.error = "the file is not a .sng chart";
-    fs::remove(file, ec);  // the phone still has it
+    const std::vector<std::string> inside = song_import::PackageSongs(file);
+    const fs::path place = PackagePlace(g_songs, name);
+    if (inside.size() == 1) job.title = inside[0];
+    if (inside.empty()) {
+      job.error = "the file is not a .sng chart or a Rock Band song package";
+    } else if (fs::exists(place, ec)) {
+      job.error = "a package with this name is in the songs folder already";
+    } else {
+      fs::create_directories(place.parent_path(), ec);
+      fs::rename(file, place, ec);
+      if (ec) job.error = "the file cannot be moved: " + ec.message();
+    }
+    job.file = place;
+    job.percent = 100;
+    job.state = job.error.empty() ? Job::kConverting : Job::kFailed;
+    if (!job.error.empty()) fs::remove(file, ec);  // the phone still has it
   } else {
     const fs::path folder = g_songs / "Downloads";
     fs::create_directories(folder, ec);
@@ -696,6 +759,7 @@ void Received(const fs::path& file, const std::string& name) {
 #else
 
 namespace ghwor::song_manager {
+std::filesystem::path PackagePlace(const std::filesystem::path&, const std::string&) { return {}; }
 int ApplyRemovals(const std::filesystem::path&, const std::filesystem::path&) { return 0; }
 void Start(const std::filesystem::path&, const std::filesystem::path&, void (*)(const std::string&), bool (*)()) {}
 std::string Change(const std::filesystem::path&, const std::filesystem::path&, const std::vector<std::filesystem::path>&) { return "not here"; }

@@ -81,7 +81,10 @@ std::string Songs(const std::vector<fs::path>& folders) {
   for (const fs::path& p : folders) ++(fs::exists(p / "notes.chart") ? g_there : g_gone);
   return g_songs_error;
 }
-const Converter kConverter{Games, FindGame, Convert, Index, Songs};
+fs::path RockBandPlace(const std::string& name) { return g_root / "songs/Downloads" / name; }
+const Converter kConverter{Games, FindGame, Convert, Index, Songs,
+                           [](const fs::path& p) { return p.filename().string().starts_with("RB") ? std::vector<std::string>{"Beat It"} : std::vector<std::string>{}; },
+                           RockBandPlace, [](const fs::path& p, const std::string& name) { fs::create_directories(RockBandPlace(name).parent_path()); fs::rename(p, RockBandPlace(name)); }};
 void Line(const std::string& s) { g_log += s + "\n"; }
 std::string State() { return Handle("GET", "/imports", "").second; }
 bool Wait(const std::string& text) {
@@ -122,6 +125,7 @@ int main() {
   Put(g_root / "usb1/HAVE", package("CON ", 0x40));
   Put(g_root / "dlc/HAVE", package("CON ", 0x40));
   Put(g_root / "usb1/HALO", package("LIVE", 0x01));
+  Put(g_root / "usb1/RB_rb3con", package("CON ", 0x14));
   Put(g_root / "usb1/photo.jpg", "x");
   Put(g_root / "usb1/folder/deep.iso", "bh disc");
   Put(g_root / "usb1/STICK.ISO", "bh disc");
@@ -138,6 +142,8 @@ int main() {
   Check(State().find("HALO") == std::string::npos && State().find("photo") == std::string::npos && State().find("deep") == std::string::npos, "nothing else of the stick");
   Check(Post("/imports/dlc") == 200 && Wait("\"state\":\"ready\""), "the packages are copied");
   Check(Read(g_root / "dlc/PACK") == package("LIVE", 0x83) && !fs::exists(g_root / "dlc/HALO") && State().find("\"index\":true") != std::string::npos, "whole, and the next start makes the index");
+  Check(Read(g_root / "songs/Downloads/RB_rb3con") == package("CON ", 0x14) && !fs::exists(g_root / "dlc/RB_rb3con") &&
+            State().find("\"done\":2,\"songs\":1") != std::string::npos, "a Rock Band package goes to the songs");
   Check(Wait("\"scanning\":false") && Post("/imports/dlc") == 409, "and not twice");
   Check(Post("/imports/start", "../userdata/save") == 409, "only files of the list");
 

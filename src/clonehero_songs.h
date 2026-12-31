@@ -72,5 +72,9 @@ struct Added {
 };
 int Prepare();
 std::vector<Added> AddPrepared(uint8_t* base);
+// The added songs that the game's own song list does not have yet, and those of them put into it: on the game's thread,
+// before it builds the list (our ghwor_new_songs in songlist_create), once a song has its tags. How many were put in.
+std::vector<uint32_t> NotListed();
+int ListNew(uint8_t* base, const std::vector<uint32_t>& keys);
 
 }  // namespace clonehero_songs

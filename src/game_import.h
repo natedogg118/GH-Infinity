@@ -31,6 +31,11 @@ struct Converter {
   std::string (*index)(const std::filesystem::path&, const std::filesystem::path&, const std::filesystem::path&);
   /** The game's library of song folders with these new, or without these when they are gone. Returns what went wrong. */
   std::string (*songs)(const std::vector<std::filesystem::path>&);
+  /** Rock Band packages, which go to the player's own songs: the titles in one (none: not one), the place of one with this
+   *  name, and a whole copy of one (moved from there). */
+  std::vector<std::string> (*rock_band)(const std::filesystem::path&) = nullptr;
+  std::filesystem::path (*rock_band_place)(const std::string&) = nullptr;
+  void (*rock_band_add)(const std::filesystem::path&, const std::string&) = nullptr;
 };
 using Log = void (*)(const std::string&);
 

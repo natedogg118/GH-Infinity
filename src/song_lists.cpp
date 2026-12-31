@@ -354,8 +354,16 @@ bool GHWoRSongListSortHook(PPCRegister& r3, PPCRegister& r4, PPCRegister& r5, PP
   const uint8_t* base = GuestBase();
   if (!base || L32(base, r3.u32) != kSongSourceTxt) return false;
   const int a = ListOf(base, *s, r4.u32), b = ListOf(base, *s, r5.u32);
-  if (a < 0 || b < 0 || s->lists[size_t(a)].source != s->lists[size_t(b)].source) return false;
   bool first = a < b;
+  if ((a < 0) != (b < 0)) {
+    // A song in no list (a package's, or one added while the game runs) beside a song of a list: before every list of its
+    // source. The game would compare their titles, and the order would contradict the lists'.
+    static const uint32_t kSource = QbKey("song_source");
+    const uint32_t x = Component(base, r4.u32, kSource), y = Component(base, r5.u32, kSource);
+    if (!x || !y || L32(base, x + 8) != L32(base, y + 8)) return false;
+  } else if (a < 0 || s->lists[size_t(a)].source != s->lists[size_t(b)].source) {
+    return false;
+  }
   if (a == b) {
     const auto x = s->song_rank.find(ChecksumOf(base, r4.u32)), y = s->song_rank.find(ChecksumOf(base, r5.u32));
     if (x == s->song_rank.end() || y == s->song_rank.end() || x->second == y->second) return false;

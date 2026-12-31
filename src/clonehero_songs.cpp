@@ -214,6 +214,8 @@ struct Late {
 std::array<Late, kLateSongs> g_late;
 std::atomic<uint32_t> g_late_count{0};
 std::optional<guest_qb::Arena> g_late_arena;  // made by Register
+rex::kernel::ISystemHeap* g_memory = nullptr;   // Register's
+std::array<bool, kLateSongs> g_late_listed{};    // in the game's own list too (ListNew; the game's thread only)
 uint32_t g_challenges = 0;
 std::vector<Song> g_prepared;  // read, their files laid over game:, not in the game's memory yet
 std::atomic<bool> g_any_prepared{false};
@@ -806,14 +808,15 @@ int Register(uint8_t* base, rex::kernel::ISystemHeap* memory) {
       props.Add(QbKey(song.id), kTypeStruct, SongProps(base, arena, song, challenges));
       list.push_back(QbKey(song.id));
     }
-    if (list.empty()) continue;
+    // The two sources that the phone's songs come under are made empty too: a first song has its place without a restart.
+    if (list.empty() && k != 0 && std::string_view(kind.key) != "rockband") continue;
     StructBuilder source(base, arena);
     source.Add(QbKey("list"), kTypeName, QbKey(kind.list));
     source.Add(QbKey("props"), kTypeName, QbKey(kind.props));
     source.Add(QbKey("frontend_desc"), kTypeWideString, GuestWideString(base, arena, kind.name));
     source.Add(QbKey("crc"), kTypeName, QbKey(*kind.key ? kind.key : "clonehero"));
     if (arena.failed() ||
-        !SetGlobal(base, arena, QbKey(kind.list), kTypeArray, MakeArray(base, arena, kTypeName, list, 0)) ||
+        !SetGlobal(base, arena, QbKey(kind.list), kTypeArray, MakeArray(base, arena, kTypeName, list, 0x00010000)) ||
         !SetGlobal(base, arena, QbKey(kind.props), kTypeStruct, props.address()) ||
         !AppendToArray(base, arena, gh_songlist, {source.address()}) ||
         !AppendComponent(base, arena, gh_songlist_props, 0, kTypeGlobalReference, QbKey(kind.props))) {
@@ -845,6 +848,8 @@ int Register(uint8_t* base, rex::kernel::ISystemHeap* memory) {
     places.reserve(g_songs.size());
     for (const Song& song : g_songs) {
       if (const auto s = song.Get("source"); s == "gh3" || s == "gh2" || s == "gha") continue;  // one row, as another game of the song list
+      // A package from the phone page or the Import tab is in a folder of its own (song_manager::PackagePlace): no row for each.
+      if (const auto& package = song.audio.package.path; !package.empty() && package.parent_path().filename() == package.stem()) continue;
       song_lists::Song place;
       place.checksum = QbKey(song.id);
       place.source = SourceOf(song);
@@ -870,6 +875,7 @@ int Register(uint8_t* base, rex::kernel::ISystemHeap* memory) {
   }
   clonehero_scores::Init(base, memory, ids);
   g_challenges = challenges;
+  g_memory = memory;
   constexpr uint32_t kLateSize = 1024 * kLateSongs;
   if (const uint32_t late = memory->SystemHeapAlloc(kLateSize)) g_late_arena.emplace(base, late, kLateSize);
   return int(g_songs.size());
@@ -887,7 +893,12 @@ int Prepare() {
   }
   std::vector<Song> songs = ReadLibrary(LibraryPath());
   std::erase_if(songs, [&](const Song& song) {
-    if (have.contains(QbKey(song.id)) || !song.audio.package.path.empty()) return true;
+    if (have.contains(QbKey(song.id))) return true;
+    if (const clonehero_audio::PackageAudio& package = song.audio.package; !package.path.empty()) {
+      std::error_code error;
+      const uint64_t size = std::filesystem::file_size(package.path, error);
+      if (error || size != package.size || package.parts.empty()) return true;
+    }
     for (const Song::File& file : song.files) {
       std::error_code error;
       if (std::filesystem::file_size(file.host, error); error) return true;
@@ -941,6 +952,49 @@ std::vector<Added> AddPrepared(uint8_t* base) {
     g_songs.push_back(std::move(song));
   }
   return out;
+}
+
+std::vector<uint32_t> NotListed() {
+  std::vector<uint32_t> keys;
+  const uint32_t count = g_late_count.load(std::memory_order_acquire);
+  for (uint32_t i = 0; i < count; ++i) {
+    if (!g_late_listed[i]) keys.push_back(g_late[i].key);
+  }
+  return keys;
+}
+
+// A new array each time over the same block, which has room for every late song: a script that walks the old one keeps
+// what it had.
+int ListNew(uint8_t* base, const std::vector<uint32_t>& keys) {
+  static std::array<uint32_t, kPropsStructs> blocks{};
+  std::lock_guard lock(g_mutex);
+  if (!g_memory || !g_late_arena) return 0;
+  int listed = 0;
+  const uint32_t late = g_late_count.load(std::memory_order_acquire);
+  for (uint32_t i = 0; i < late; ++i) {
+    const auto& [k, key, component] = g_late[i];
+    if (g_late_listed[i] || std::find(keys.begin(), keys.end(), key) == keys.end()) continue;
+    const uint32_t old = GlobalArray(base, kSources[k].list);
+    if (!old) continue;
+    const uint32_t count = L32(base, old + 4), from = L32(base, old + 8);
+    uint32_t& block = blocks[size_t(k)];
+    if (!block) {
+      block = g_memory->SystemHeapAlloc(4 * (count + kLateSongs));
+      if (!block) break;
+      for (uint32_t n = 0; n < count; ++n) S32(base, block + 4 * n, count == 1 ? from : L32(base, from + 4 * n));
+    }
+    const uint32_t header = g_late_arena->Alloc(12);
+    if (!header) break;
+    S32(base, block + 4 * count, key);
+    S32(base, header, 0x00010000 | (uint32_t(kTypeName) << 8));
+    S32(base, header + 4, count + 1);
+    S32(base, header + 8, count ? block : key);  // one element: in the header itself
+    if (!SetGlobal(base, *g_late_arena, QbKey(kSources[k].list), kTypeArray, header)) break;
+    g_late_listed[i] = true;
+    ++listed;
+    REXLOG_INFO("[clone hero] {:08X} in the song list's \"{}\" source now, {} songs", key, kSources[k].name, count + 1);
+  }
+  return listed;
 }
 
 bool SongTextOf(uint32_t key, SongText& out) {

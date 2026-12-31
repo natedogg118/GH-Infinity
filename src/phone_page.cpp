@@ -10,6 +10,7 @@
 #include "performance_panel.h"
 #include "phone_server.h"
 #include "save_backups.h"
+#include "song_import.h"
 #include "song_manager.h"
 #include "web_settings.h"
 #include "settings.h"
@@ -18,6 +19,7 @@
 #ifdef __PROSPERO__
 #include "player_data.h"
 #include "ps5/guitar/guitar_driver.h"
+#include "ps5/pad_state.h"
 #endif
 #include "venues.h"
 
@@ -35,6 +37,7 @@
 #include <random>
 #include <system_error>
 #include <thread>
+#include <unordered_set>
 #include <vector>
 
 namespace ghwor::phone_page {
@@ -113,7 +116,8 @@ namespace {
 
 #ifdef __PROSPERO__
 constexpr game_import::Converter kConverter{game_convert::Games, game_convert::Find, game_convert::Convert, game_convert::MakeIndex,
-    [](const std::vector<std::filesystem::path>& folders) { return song_manager::Change(SongsFolder(), LibraryFolder(), folders); }};
+    [](const std::vector<std::filesystem::path>& folders) { return song_manager::Change(SongsFolder(), LibraryFolder(), folders); },
+    song_import::PackageSongs, [](const std::string& name) { return song_manager::PackagePlace(SongsFolder(), name); }, song_manager::Received};
 game_import::Folders ImportFolders() { 
   std::vector<std::filesystem::path> drives;
   for (int i = 0; i < 8; ++i) drives.push_back("/mnt/usb" + std::to_string(i));
@@ -174,6 +178,28 @@ void Start() {
       REXLOG_INFO("[import] test import of {}: {}", path, status);
     }).detach();
   }
+  // And the new packages of the import folder, as the page's Add button does, this many seconds after the start.
+  if (const char* const seconds = std::getenv("GHWOR_TEST_ADD")) {
+    std::thread([wait = std::atoi(seconds)] {
+      std::this_thread::sleep_for(std::chrono::seconds(wait));
+      REXLOG_INFO("[import] test add of the new packages: {}", game_import::Handle("POST", "/imports/dlc", "").first);
+    }).detach();
+  }
+  // GHWOR_TEST_PAD=<seconds>: writes what the phone's button test gets, after a change of the green note there and back.
+  if (const char* const seconds = std::getenv("GHWOR_TEST_PAD")) {
+    std::thread([wait = std::atoi(seconds)] {
+      std::this_thread::sleep_for(std::chrono::seconds(wait));
+      for (const char* button : {"rb", "lt"}) {
+        REXLOG_INFO("[pad test] green on {}: {}", button, web_settings::Handle("POST", "/setting/ghwor.pad_green", button).first);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+      }
+      std::string last;
+      for (int i = 0; i < 1500; ++i) {
+        if (std::string now = ghwor::ps5::PadJson(); now != last) REXLOG_INFO("[pad test] {}", last = std::move(now));
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+      }
+    }).detach();
+  }
   phone::Server::SetUploads(song_manager::UploadFolder(), song_manager::Received);
 #endif
   timing_report::Start(ghwor::SettingValue<std::filesystem::path>("app.user_root", {}) / "timing.txt",
@@ -198,6 +224,11 @@ void Start() {
     if (method == "GET" && path == "/records") return std::pair<int, std::string>{200, player_records::Json()};
 #ifdef __PROSPERO__
     if (method == "GET" && path == "/guitar") return std::pair<int, std::string>{200, ghwor::ps5::GuitarJson()};
+    if (method == "GET" && path == "/pad") return std::pair<int, std::string>{200, ghwor::ps5::PadJson()};
+    if (method == "POST" && path == "/pad/reset") {
+      ghwor::ps5::ForgetPads();
+      return std::pair<int, std::string>{200, "{}"};
+    }
 #endif
     if (method == "GET" && path == "/timing") return std::pair<int, std::string>{200, timing_report::Json()};
     song_manager::Reply r = song_manager::Handle(method, path, body);
@@ -225,6 +256,41 @@ void Playing(const std::string& title, const std::string& artist) {
   song_manager::SetPlaying(!title.empty());
   game_import::SetPlaying(!title.empty());
   LogTrouble();
+}
+
+// The songs converted since the start, put into the game's memory (the game's thread). True when there were any.
+std::vector<phone::Song> g_added;
+bool AddNewSongs(uint8_t* base) {
+  std::vector<std::string> ids;
+  for (clonehero_songs::Added& a : clonehero_songs::AddPrepared(base)) {
+    phone::Song& s = g_added.emplace_back();
+    s.id = a.key;
+    s.title = std::move(a.title);
+    s.artist = std::move(a.artist);
+    s.album = std::move(a.album);
+    s.genre = std::move(a.genre);
+    s.source = std::move(a.source);
+    s.numbers = a.numbers;
+    ids.push_back(std::move(a.id));
+  }
+  if (!ids.empty()) song_manager::Added(ids);
+  return !ids.empty();
+}
+
+// $ghwor_new_song, as the song list is made: each new song in turn, for its tags, then none, and those that have them are
+// in the list. A song without tags stays out of it: its end would crash the game.
+uint32_t NextNewSong(uint8_t* base) {
+  static std::vector<uint32_t> songs;
+  static size_t at = 0;
+  if (at == 0) {
+    AddNewSongs(base);
+    songs = clonehero_songs::NotListed();
+  }
+  if (at < songs.size()) return songs[at++];
+  at = 0;
+  std::erase_if(songs, [&](uint32_t key) { return clonehero_scores::NeedsTag(base, key); });
+  if (!songs.empty()) clonehero_songs::ListNew(base, songs);
+  return 0;
 }
 
 bool OnResolve(uint8_t* base, uint32_t component) {
@@ -275,6 +341,13 @@ bool OnResolve(uint8_t* base, uint32_t component) {
     S32(base, component + 8, uint32_t(value));
     return true;
   }
+  static const uint32_t new_song = QbKey("ghwor_new_song");
+  if (name == new_song) {
+    const uint32_t key = NextNewSong(base);
+    base[component + 2] = kTypeName;
+    S32(base, component + 8, key ? key : none);
+    return true;
+  }
   if (name != first && name != next) return false;
   uint32_t song = 0;
   if (g_on && name == next) {
@@ -286,29 +359,24 @@ bool OnResolve(uint8_t* base, uint32_t component) {
     const auto now = std::chrono::steady_clock::now();
     const bool opened = now - last > std::chrono::seconds(2);
     last = now;
-    // The songs converted since the start: in no list of the game, so they are added to the phone's.
-    static std::vector<phone::Song> listed, added;
-    std::vector<std::string> ids;
-    for (clonehero_songs::Added& a : clonehero_songs::AddPrepared(base)) {
-      phone::Song& s = added.emplace_back();
-      s.id = a.key;
-      s.title = std::move(a.title);
-      s.artist = std::move(a.artist);
-      s.album = std::move(a.album);
-      s.genre = std::move(a.genre);
-      s.source = std::move(a.source);
-      s.numbers = a.numbers;
-      ids.push_back(std::move(a.id));
-    }
+    // The songs converted since the start: not in the open list of the game, so they are added to the phone's.
+    static std::vector<phone::Song> listed;
+    static size_t told = 0;
+    AddNewSongs(base);
+    const bool more = g_added.size() != told;
+    told = g_added.size();
     const auto tell = [] {
       std::vector<phone::Song> all = listed;
-      all.insert(all.end(), added.begin(), added.end());
+      std::unordered_set<uint32_t> have;
+      for (const phone::Song& s : listed) have.insert(s.id);
+      for (const phone::Song& s : g_added) {
+        if (!have.contains(s.id)) all.push_back(s);
+      }
       phone::Server::SetSongs(std::move(all));
     };
     std::vector<phone::Song> songs;
     const bool changed = song_search::SongsIfChanged(base, opened, songs);
-    if (!changed && !ids.empty()) tell();
-    if (!ids.empty()) song_manager::Added(ids);
+    if (!changed && more) tell();
     if (changed) {
       const auto with = [&](auto has) { return std::count_if(songs.begin(), songs.end(), has); };
       REXLOG_INFO("[phone page] {} songs: {} with a source, {} a genre, {} a year, {} a length, {} played, {} stars, {} a guitar rating",
